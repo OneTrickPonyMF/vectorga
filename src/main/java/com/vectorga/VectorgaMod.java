@@ -29,6 +29,8 @@ public class VectorgaMod {
         MinecraftForge.EVENT_BUS.register(CityEvents.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.guns.GunFireModeFix.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.trade.TradeDataLoader.class);
+        MinecraftForge.EVENT_BUS.register(com.vectorga.outpost.OutpostEvents.class);
+        com.vectorga.outpost.OutpostEvents.registerProtectedArea();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, VectorgaConfig.SPEC);
         LOGGER.info("Vectorga cargado");
     }

@@ -3,5 +3,8 @@
   "entity.vectorga.comerciante": "Trader",
   "entity.vectorga.comerciante.general": "Trader",
   "entity.vectorga.comerciante.medico": "Medic",
-  "entity.vectorga.comerciante.armero": "Gunsmith"
+  "entity.vectorga.comerciante.armero": "Gunsmith",
+  "vectorga.puesto.cerro": "The outpost closed. It opens at %s:00.",
+  "vectorga.puesto.cierra_pronto": "The outpost closes in one hour",
+  "vectorga.puesto.cerrado": "The outpost is closed. It opens at %s:00."
 }

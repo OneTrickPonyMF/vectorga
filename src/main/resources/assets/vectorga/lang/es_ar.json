@@ -3,5 +3,8 @@
   "entity.vectorga.comerciante": "Comerciante",
   "entity.vectorga.comerciante.general": "Comerciante",
   "entity.vectorga.comerciante.medico": "Médico",
-  "entity.vectorga.comerciante.armero": "Armero"
+  "entity.vectorga.comerciante.armero": "Armero",
+  "vectorga.puesto.cerro": "El puesto cerró. Abre a las %s:00.",
+  "vectorga.puesto.cierra_pronto": "El puesto cierra en una hora",
+  "vectorga.puesto.cerrado": "El puesto está cerrado. Abre a las %s:00."
 }

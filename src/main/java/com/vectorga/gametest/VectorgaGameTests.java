@@ -10,6 +10,7 @@ import com.tacz.guns.api.item.gun.FireMode;
 import com.vectorga.registry.ModItems;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
@@ -697,15 +698,15 @@ public class VectorgaGameTests {
         long time = h.getLevel().getDayTime();
         h.getLevel().setDayTime(6000);
         net.minecraft.server.level.ServerPlayer p = realPlayer(h, inZone(o, 0, 20), false);
-        net.minecraft.world.entity.EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(
-                new ResourceLocation("saqueadores", "saqueador"));
-        net.minecraft.world.entity.Mob s = (net.minecraft.world.entity.Mob) type.create(h.getLevel());
+        com.saqueadores.entity.SaqueadorEntity s = com.saqueadores.registry.ModEntities.SAQUEADOR.get().create(h.getLevel());
         net.minecraft.world.phys.Vec3 a = inZone(o, 0, 28);
         s.moveTo(a.x, p.getY(), a.z, 180F, 0F);
-        s.setNoAi(true);
+        s.setFrozenForTest(true);
+        s.setYHeadRot(180F);
+        s.setYBodyRot(180F);
         h.getLevel().addFreshEntity(s);
         h.runAfterDelay(100, () -> {
-            boolean targeted = s.getTarget() != null || s.isAggressive();
+            boolean targeted = s.state() != com.saqueadores.awareness.AwarenessState.TRANQUILO;
             removePlayer(h, p);
             s.discard();
             h.getLevel().setDayTime(time);
