@@ -715,4 +715,183 @@ public class VectorgaGameTests {
             h.succeed();
         });
     }
+
+    // ---------- Comercio ----------
+
+    static net.minecraft.server.level.ServerPlayer shopper(GameTestHelper h, com.vectorga.outpost.Outpost o,
+                                                           com.vectorga.trade.TraderRole role, int coupons) {
+        BlockPos spot = o.traderSpots().get(role);
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, net.minecraft.world.phys.Vec3.atBottomCenterOf(spot)
+                .add(0, 0, 2), false);
+        p.getInventory().clearContent();
+        if (coupons > 0) {
+            p.getInventory().add(new ItemStack(ModItems.CUPON.get(), coupons));
+        }
+        return p;
+    }
+
+    static int count(net.minecraft.server.level.ServerPlayer p, Item item) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack st = p.getInventory().getItem(i);
+            if (st.is(item)) {
+                n += st.getCount();
+            }
+        }
+        return n;
+    }
+
+    static com.vectorga.outpost.Outpost openOutpost(GameTestHelper h, com.vectorga.outpost.Variant v) {
+        h.getLevel().setDayTime(1000);
+        return com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h), v);
+    }
+
+    @GameTest(template = T, batch = "comercio_comprar", timeoutTicks = 100)
+    public static void buyRemovesCouponsAndStock(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+        int before = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
+        com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        int after = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
+        int coupons = count(p, ModItems.CUPON.get());
+        int bread = count(p, net.minecraft.world.item.Items.BREAD);
+        removePlayer(h, p);
+        removeOutpost(h, o);
+        h.assertTrue(r == com.vectorga.trade.TradeMath.Result.OK, "resultado " + r);
+        h.assertTrue(coupons == 8, "cupones " + coupons);
+        h.assertTrue(bread == 2, "pan " + bread);
+        h.assertTrue(before == 16 && after == 15, "stock " + before + " -> " + after);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "comercio_sin_cupones", timeoutTicks = 100)
+    public static void buyWithoutCouponsFails(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 1);
+        com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        int coupons = count(p, ModItems.CUPON.get());
+        int bread = count(p, net.minecraft.world.item.Items.BREAD);
+        removePlayer(h, p);
+        removeOutpost(h, o);
+        h.assertTrue(r == com.vectorga.trade.TradeMath.Result.SIN_CUPONES, "resultado " + r);
+        h.assertTrue(coupons == 1 && bread == 0, "cambió el inventario: " + coupons + " cupones, " + bread + " pan");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "comercio_lleno", timeoutTicks = 100)
+    public static void buyWithFullInventoryDrops(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+        for (int i = 0; i < 36; i++) {
+            if (p.getInventory().getItem(i).isEmpty()) {
+                p.getInventory().setItem(i, new ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+            }
+        }
+        com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        boolean dropped = !h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                p.getBoundingBox().inflate(4), e -> e.getItem().is(net.minecraft.world.item.Items.BREAD)).isEmpty();
+        h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(4))
+                .forEach(net.minecraft.world.entity.Entity::discard);
+        removePlayer(h, p);
+        removeOutpost(h, o);
+        h.assertTrue(r == com.vectorga.trade.TradeMath.Result.OK, "resultado " + r);
+        h.assertTrue(dropped, "el pan no cayó al piso");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "comercio_ultimo", timeoutTicks = 100)
+    public static void lastLotSellsOnce(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+        com.vectorga.outpost.OutpostData.get(h.getLevel()).stock(o.id()).take("general/vende/0", 15,
+                com.vectorga.outpost.OutpostSchedule.day(h.getLevel().getDayTime()));
+        net.minecraft.server.level.ServerPlayer a = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+        net.minecraft.server.level.ServerPlayer b = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+        com.vectorga.trade.TradeMath.Result ra = com.vectorga.trade.TradeService.buy(a, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        com.vectorga.trade.TradeMath.Result rb = com.vectorga.trade.TradeService.buy(b, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        int paid = 20 - count(a, ModItems.CUPON.get()) - count(b, ModItems.CUPON.get());
+        removePlayer(h, a);
+        removePlayer(h, b);
+        removeOutpost(h, o);
+        h.assertTrue(ra == com.vectorga.trade.TradeMath.Result.OK, "primero " + ra);
+        h.assertTrue(rb == com.vectorga.trade.TradeMath.Result.SIN_STOCK, "segundo " + rb);
+        h.assertTrue(paid == 2, "se cobraron " + paid);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "comercio_tope", timeoutTicks = 100)
+    public static void sellRespectsCap(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        for (int i = 0; i < 3; i++) {
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ROTTEN_FLESH, 64));
+        }
+        int ok = 0;
+        com.vectorga.trade.TradeMath.Result last = null;
+        for (int i = 0; i < 9; i++) {
+            last = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            if (last == com.vectorga.trade.TradeMath.Result.OK) {
+                ok++;
+            }
+        }
+        int coupons = count(p, ModItems.CUPON.get());
+        int flesh = count(p, net.minecraft.world.item.Items.ROTTEN_FLESH);
+        removePlayer(h, p);
+        removeOutpost(h, o);
+        h.assertTrue(ok == 8, "vendió " + ok + " lotes");
+        h.assertTrue(last == com.vectorga.trade.TradeMath.Result.TOPE, "la novena dio " + last);
+        h.assertTrue(coupons == 8, "cupones " + coupons);
+        h.assertTrue(flesh == 192 - 128, "carne " + flesh);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "comercio_calibre", timeoutTicks = 100)
+    public static void sellAmmoMatchesCaliber(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.FEDRA);
+        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.ARMERO, 0);
+        com.vectorga.trade.TradeData armero = com.vectorga.trade.TradeDataLoader.get(com.vectorga.trade.TraderRole.ARMERO);
+        com.vectorga.trade.TradeData.Offer glock = armero.buys().get(0);
+        com.vectorga.trade.TradeData.Offer other = armero.buys().stream()
+                .filter(x -> x.kind().equals("municion_de") && !com.vectorga.trade.OfferStacks.matches(glock,
+                        com.vectorga.trade.OfferStacks.stack(x))).findFirst().get();
+        p.getInventory().add(com.vectorga.trade.OfferStacks.stack(other));
+        com.vectorga.trade.TradeMath.Result wrong = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.ARMERO, 0);
+        p.getInventory().add(com.vectorga.trade.OfferStacks.stack(glock));
+        com.vectorga.trade.TradeMath.Result right = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.ARMERO, 0);
+        removePlayer(h, p);
+        removeOutpost(h, o);
+        h.assertTrue(wrong == com.vectorga.trade.TradeMath.Result.SIN_OBJETOS, "otro calibre dio " + wrong);
+        h.assertTrue(right == com.vectorga.trade.TradeMath.Result.OK, "el calibre correcto dio " + right);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "comercio_cerrado", timeoutTicks = 100)
+    public static void tradeFailsWhenClosed(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+        long time = h.getLevel().getDayTime();
+        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+        h.getLevel().setDayTime(17000);
+        com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        h.getLevel().setDayTime(time);
+        removePlayer(h, p);
+        removeOutpost(h, o);
+        h.assertTrue(r == com.vectorga.trade.TradeMath.Result.CERRADO, "resultado " + r);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "comercio_reponer", timeoutTicks = 100)
+    public static void restockAfterThreeDays(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+        long time = h.getLevel().getDayTime();
+        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+        com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        int mid = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
+        h.getLevel().setDayTime(time + 3 * 24000L);
+        int later = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
+        h.getLevel().setDayTime(time);
+        removePlayer(h, p);
+        removeOutpost(h, o);
+        h.assertTrue(mid == 15, "después de comprar " + mid);
+        h.assertTrue(later == 16, "3 días después " + later);
+        h.succeed();
+    }
 }
