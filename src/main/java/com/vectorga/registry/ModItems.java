@@ -1,0 +1,25 @@
+package com.vectorga.registry;
+
+import com.vectorga.VectorgaMod;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModItems {
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, VectorgaMod.MOD_ID);
+
+    /** Cupón de racionamiento: el dinero del server. Ítem físico, se apila de a 64. */
+    public static final RegistryObject<Item> CUPON = ITEMS.register("cupon",
+            () -> new Item(new Item.Properties().stacksTo(64)));
+
+    private ModItems() {}
+
+    public static void onCreativeTab(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.accept(CUPON);
+        }
+    }
+}

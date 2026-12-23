@@ -1,9 +1,14 @@
 package com.vectorga;
 
 import com.mojang.logging.LogUtils;
+import com.vectorga.command.VectorgaCommand;
+import com.vectorga.registry.ModItems;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
 @Mod(VectorgaMod.MOD_ID)
@@ -12,6 +17,10 @@ public class VectorgaMod {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public VectorgaMod() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModItems.ITEMS.register(modBus);
+        modBus.addListener(ModItems::onCreativeTab);
+        MinecraftForge.EVENT_BUS.addListener(VectorgaCommand::onRegisterCommands);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, VectorgaConfig.SPEC);
         LOGGER.info("Vectorga cargado");
     }
