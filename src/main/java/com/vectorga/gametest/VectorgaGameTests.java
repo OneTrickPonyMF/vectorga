@@ -4,6 +4,9 @@ import com.vectorga.VectorgaMod;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import com.vectorga.command.VectorgaCommand;
+import com.vectorga.guns.GunFireModeFix;
+import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.gun.FireMode;
 import com.vectorga.registry.ModItems;
 import java.util.List;
 import java.util.Set;
@@ -384,6 +387,50 @@ public class VectorgaGameTests {
         int floorY = h.absolutePos(new net.minecraft.core.BlockPos(0, 1, 0)).getY();
         com.vectorga.city.CityEvents.fillFloor(level, origin, floorY, 3, 1.0, 2, 7L);
         before.forEach((p, s) -> h.assertTrue(level.getBlockState(p).equals(s), "un barril pisó un mueble en " + p));
+        h.succeed();
+    }
+
+    private static ItemStack gunWithTag(String snbt) {
+        ItemStack gun = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("tacz", "modern_kinetic_gun")));
+        try {
+            gun.setTag(net.minecraft.nbt.TagParser.parseTag(snbt));
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+        return gun;
+    }
+
+    @GameTest(template = T, batch = "armas")
+    public static void gunWithoutModeGetsOne(GameTestHelper h) {
+        FakePlayer p = FakePlayerFactory.getMinecraft(h.getLevel());
+        p.getInventory().clearContent();
+        p.getInventory().setItem(5, gunWithTag("{GunId:\"tacz:glock_17\"}"));
+        p.getInventory().setItem(6, gunWithTag("{GunId:\"tacz:glock_17\",GunFireMode:\"UNKNOWN\"}"));
+        int fixed = GunFireModeFix.fixInventory(p.getInventory());
+        ItemStack a = p.getInventory().getItem(5);
+        ItemStack b = p.getInventory().getItem(6);
+        FireMode ma = IGun.getIGunOrNull(a).getFireMode(a);
+        FireMode mb = IGun.getIGunOrNull(b).getFireMode(b);
+        p.getInventory().clearContent();
+        h.assertTrue(fixed == 2, "arregló " + fixed);
+        h.assertTrue(ma != FireMode.UNKNOWN, "sin etiqueta quedó en " + ma);
+        h.assertTrue(mb != FireMode.UNKNOWN, "con UNKNOWN quedó en " + mb);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "armas")
+    public static void gunWithModeIsLeftAlone(GameTestHelper h) {
+        FakePlayer p = FakePlayerFactory.getMinecraft(h.getLevel());
+        p.getInventory().clearContent();
+        p.getInventory().setItem(0, gunWithTag("{GunId:\"tacz:glock_17\",GunFireMode:\"AUTO\"}"));
+        p.getInventory().setItem(1, new ItemStack(net.minecraft.world.item.Items.DIRT, 5));
+        int fixed = GunFireModeFix.fixInventory(p.getInventory());
+        String mode = p.getInventory().getItem(0).getTag().getString("GunFireMode");
+        boolean dirtClean = p.getInventory().getItem(1).getTag() == null;
+        p.getInventory().clearContent();
+        h.assertTrue(fixed == 0, "arregló " + fixed);
+        h.assertTrue("AUTO".equals(mode), "el modo cambió a " + mode);
+        h.assertTrue(dirtClean, "le puso etiqueta a la tierra");
         h.succeed();
     }
 }
