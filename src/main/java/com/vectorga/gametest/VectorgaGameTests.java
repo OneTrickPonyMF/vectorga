@@ -5,7 +5,18 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import com.vectorga.command.VectorgaCommand;
 import com.vectorga.registry.ModItems;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.fml.ModList;
@@ -39,6 +50,88 @@ public class VectorgaGameTests {
         p.getInventory().clearContent();
         h.assertTrue(given == 100, "entregó " + given);
         h.assertTrue(count == 100, "en el inventario hay " + count);
+        h.succeed();
+    }
+
+    // ---------- loot de ciudad ----------
+
+    static final ResourceLocation COMUN = new ResourceLocation("vectorga", "chests/ciudad_comun");
+    static final ResourceLocation RARO = new ResourceLocation("vectorga", "chests/ciudad_raro");
+    static final Set<String> TREASURE = Set.of("minecraft:diamond", "minecraft:diamond_sword", "minecraft:emerald",
+            "minecraft:gold_ingot", "minecraft:enchanted_golden_apple");
+
+    static List<ItemStack> roll(GameTestHelper h, ResourceLocation id) {
+        ServerLevel level = h.getLevel();
+        LootTable table = level.getServer().getLootData().getLootTable(id);
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(h.absolutePos(net.minecraft.core.BlockPos.ZERO)))
+                .create(LootContextParamSets.CHEST);
+        return table.getRandomItems(params);
+    }
+
+    static int coupons(List<ItemStack> items) {
+        return items.stream().filter(s -> s.is(ModItems.CUPON.get())).mapToInt(ItemStack::getCount).sum();
+    }
+
+    static String id(Item item) {
+        return String.valueOf(ForgeRegistries.ITEMS.getKey(item));
+    }
+
+    @GameTest(template = T, batch = "loot")
+    public static void cityLootHasNoTreasure(GameTestHelper h) {
+        for (ResourceLocation t : List.of(COMUN, RARO)) {
+            for (int i = 0; i < 200; i++) {
+                for (ItemStack s : roll(h, t)) {
+                    h.assertTrue(!TREASURE.contains(id(s.getItem())), t + " dio " + id(s.getItem()));
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "loot")
+    public static void commonLootGivesCouponsSometimes(GameTestHelper h) {
+        int withCoupons = 0;
+        for (int i = 0; i < 200; i++) {
+            List<ItemStack> items = roll(h, COMUN);
+            int c = coupons(items);
+            long others = items.stream().filter(s -> !s.is(ModItems.CUPON.get())).count();
+            h.assertTrue(c <= 3, "más de 3 cupones: " + c);
+            h.assertTrue(others >= 3 && others <= 6, "objetos fuera de rango: " + others);
+            if (c > 0) {
+                withCoupons++;
+            }
+        }
+        h.assertTrue(withCoupons >= 40 && withCoupons <= 60, "tiradas con cupones: " + withCoupons + " de 200");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "loot")
+    public static void rareLootAlwaysGivesCoupons(GameTestHelper h) {
+        boolean tacz = false;
+        for (int i = 0; i < 200; i++) {
+            List<ItemStack> items = roll(h, RARO);
+            int c = coupons(items);
+            h.assertTrue(c >= 3 && c <= 8, "cupones fuera de rango: " + c);
+            tacz |= items.stream().anyMatch(s -> id(s.getItem()).startsWith("tacz:"));
+        }
+        h.assertTrue(tacz, "ninguna tirada dio algo de TACZ");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "loot")
+    public static void chestlootOverrideWins(GameTestHelper h) {
+        var res = h.getLevel().getServer().getResourceManager()
+                .getResource(new ResourceLocation("lostcities", "lostcities/conditions/chestloot.json"));
+        h.assertTrue(res.isPresent(), "no hay chestloot.json");
+        String text;
+        try (var in = res.get().open()) {
+            text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        h.assertTrue(text.contains("vectorga:chests/ciudad_comun"), "ganó el chestloot.json de Lost Cities");
+        h.assertTrue(!text.contains("minecraft:chests/end_city_treasure"), "quedó un tesoro vanilla");
         h.succeed();
     }
 }
