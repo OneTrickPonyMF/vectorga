@@ -14,6 +14,13 @@ public final class VectorgaConfig {
     public static final ForgeConfigSpec.IntValue FURNITURE_MAX;
     public static final ForgeConfigSpec.IntValue DECAY_MAX;
     public static final ForgeConfigSpec.DoubleValue BARRICADE_CHANCE;
+    public static final ForgeConfigSpec.BooleanValue OUTPOST_WORLDGEN;
+    public static final ForgeConfigSpec.IntValue OUTPOST_DISTANCE;
+    public static final ForgeConfigSpec.IntValue SAFE_RADIUS;
+    public static final ForgeConfigSpec.IntValue OPEN_HOUR;
+    public static final ForgeConfigSpec.IntValue CLOSE_HOUR;
+    public static final ForgeConfigSpec.IntValue WARN_HOURS;
+    public static final ForgeConfigSpec.IntValue RESTOCK_DAYS;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -34,6 +41,17 @@ public final class VectorgaConfig {
         DECAY_MAX = b.comment("Máximo de decoraciones de abandono por piso").defineInRange("maxAbandono", 3, 0, 8);
         BARRICADE_CHANCE = b.comment("Chance de tapar con barricada cada ventana de planta baja y primer piso")
                 .defineInRange("chanceBarricada", 0.15, 0.0, 1.0);
+        b.pop();
+        b.comment("Puestos de comercio").push("puestos");
+        OUTPOST_WORLDGEN = b.comment("Generar puestos con el mundo (fuera de las ciudades)").define("generarConMundo", true);
+        OUTPOST_DISTANCE = b.comment("Distancia aproximada entre puestos generados, en bloques")
+                .defineInRange("distancia", 1000, 300, 10000);
+        SAFE_RADIUS = b.comment("Radio de la zona segura alrededor del centro del puesto, en bloques")
+                .defineInRange("radioZonaSegura", 24, 8, 64);
+        OPEN_HOUR = b.comment("Hora del juego en que abre (0 a 23)").defineInRange("horaApertura", 6, 0, 23);
+        CLOSE_HOUR = b.comment("Hora del juego en que cierra (1 a 24)").defineInRange("horaCierre", 22, 1, 24);
+        WARN_HOURS = b.comment("Horas de juego antes del cierre en que se avisa").defineInRange("avisoCierreHoras", 1, 0, 6);
+        RESTOCK_DAYS = b.comment("Cada cuántos días de juego se repone el stock").defineInRange("reposicionDias", 3, 1, 30);
         b.pop();
         SPEC = b.build();
     }
