@@ -572,4 +572,146 @@ public class VectorgaGameTests {
         h.assertTrue(now == 3, "hay " + now + " roles");
         h.succeed();
     }
+
+    private static final java.util.concurrent.atomic.AtomicInteger PLAYERS = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** Jugador real (en la lista de jugadores) en la posición absoluta dada. */
+    static net.minecraft.server.level.ServerPlayer realPlayer(GameTestHelper h, net.minecraft.world.phys.Vec3 abs,
+                                                              boolean creative) {
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        net.minecraft.server.level.ServerPlayer p = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "prueba" + PLAYERS.incrementAndGet()));
+        net.minecraft.network.Connection connection = new net.minecraft.network.Connection(
+                net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        io.netty.channel.embedded.EmbeddedChannel channel = new io.netty.channel.embedded.EmbeddedChannel(connection);
+        channel.attr(net.minecraft.network.Connection.ATTRIBUTE_PROTOCOL).set(net.minecraft.network.ConnectionProtocol.PLAY);
+        level.getServer().getPlayerList().placeNewPlayer(connection, p);
+        p.setGameMode(creative ? net.minecraft.world.level.GameType.CREATIVE : net.minecraft.world.level.GameType.SURVIVAL);
+        p.teleportTo(level, abs.x, abs.y, abs.z, 0F, 0F);
+        return p;
+    }
+
+    static void removePlayer(GameTestHelper h, net.minecraft.server.level.ServerPlayer p) {
+        h.getLevel().getServer().getPlayerList().remove(p);
+    }
+
+    static net.minecraft.world.phys.Vec3 inZone(com.vectorga.outpost.Outpost o, double dx, double dz) {
+        return new net.minecraft.world.phys.Vec3(o.center().getX() + 0.5 + dx, o.center().getY(), o.center().getZ() + 0.5 + dz);
+    }
+
+    @GameTest(template = T, batch = "zona_dano", timeoutTicks = 100)
+    public static void damageBlockedInZone(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                com.vectorga.outpost.Variant.LUCIERNAGAS);
+        net.minecraft.world.entity.animal.Pig inside = net.minecraft.world.entity.EntityType.PIG.create(h.getLevel());
+        net.minecraft.world.phys.Vec3 a = inZone(o, 6, 0);
+        inside.moveTo(a.x, a.y, a.z);
+        h.getLevel().addFreshEntity(inside);
+        net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+        net.minecraft.world.phys.Vec3 b = inZone(o, 40, 0);
+        z.moveTo(b.x, b.y, b.z);
+        h.getLevel().addFreshEntity(z);
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, inZone(o, 3, 0), false);
+        net.minecraft.world.entity.animal.Pig outside = net.minecraft.world.entity.EntityType.PIG.create(h.getLevel());
+        net.minecraft.world.phys.Vec3 c = inZone(o, 30, 0);
+        outside.moveTo(c.x, c.y, c.z);
+        h.getLevel().addFreshEntity(outside);
+        float before = inside.getHealth();
+        inside.hurt(h.getLevel().damageSources().mobAttack(z), 4F);
+        p.hurt(h.getLevel().damageSources().mobAttack(z), 4F);
+        outside.hurt(h.getLevel().damageSources().playerAttack(p), 4F);
+        boolean insideSafe = inside.getHealth() == before;
+        boolean playerSafe = p.getHealth() == p.getMaxHealth();
+        boolean outsideSafe = outside.getHealth() == outside.getMaxHealth();
+        removePlayer(h, p);
+        inside.discard();
+        outside.discard();
+        z.discard();
+        removeOutpost(h, o);
+        h.assertTrue(insideSafe, "el animal de adentro recibió daño");
+        h.assertTrue(playerSafe, "el jugador de adentro recibió daño");
+        h.assertTrue(outsideSafe, "el jugador de adentro hizo daño afuera");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "zona_bloques", timeoutTicks = 100)
+    public static void breakBlockedInZone(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                com.vectorga.outpost.Variant.LUCIERNAGAS);
+        BlockPos wall = o.center().offset(-7, 1, -9);
+        net.minecraft.server.level.ServerPlayer survival = realPlayer(h, inZone(o, 2, 2), false);
+        net.minecraft.server.level.ServerPlayer admin = realPlayer(h, inZone(o, 2, 3), true);
+        net.minecraftforge.event.level.BlockEvent.BreakEvent e1 = new net.minecraftforge.event.level.BlockEvent.BreakEvent(
+                h.getLevel(), wall, h.getLevel().getBlockState(wall), survival);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(e1);
+        net.minecraftforge.event.level.BlockEvent.BreakEvent e2 = new net.minecraftforge.event.level.BlockEvent.BreakEvent(
+                h.getLevel(), wall, h.getLevel().getBlockState(wall), admin);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(e2);
+        removePlayer(h, survival);
+        removePlayer(h, admin);
+        removeOutpost(h, o);
+        h.assertTrue(e1.isCanceled(), "un jugador común rompió el puesto");
+        h.assertTrue(!e2.isCanceled(), "el administrador en creativo no pudo romper");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "zona_monstruos", timeoutTicks = 120)
+    public static void monsterPushedOut(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                com.vectorga.outpost.Variant.LUCIERNAGAS);
+        net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+        net.minecraft.world.phys.Vec3 a = inZone(o, 0, 14);
+        z.moveTo(a.x, a.y, a.z);
+        z.setNoAi(true);
+        h.getLevel().addFreshEntity(z);
+        h.runAfterDelay(45, () -> {
+            double d = Math.sqrt(Math.pow(z.getX() - o.center().getX() - 0.5, 2) + Math.pow(z.getZ() - o.center().getZ() - 0.5, 2));
+            z.discard();
+            removeOutpost(h, o);
+            h.assertTrue(d > 24, "el zombi sigue adentro, a " + d);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = T, batch = "zona_cierre", timeoutTicks = 120)
+    public static void closedOutpostMovesPlayersOut(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                com.vectorga.outpost.Variant.LUCIERNAGAS);
+        long time = h.getLevel().getDayTime();
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, inZone(o, 1, 1), false);
+        h.getLevel().setDayTime(16500);
+        h.runAfterDelay(45, () -> {
+            double d = p.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(o.exit()));
+            removePlayer(h, p);
+            h.getLevel().setDayTime(time);
+            removeOutpost(h, o);
+            h.assertTrue(d < 2, "el jugador no salió: está a " + d + " de la salida");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = T, batch = "zona_saqueadores", timeoutTicks = 160)
+    public static void saqueadoresIgnorePlayersInZone(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                com.vectorga.outpost.Variant.LUCIERNAGAS);
+        long time = h.getLevel().getDayTime();
+        h.getLevel().setDayTime(6000);
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, inZone(o, 0, 20), false);
+        net.minecraft.world.entity.EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(
+                new ResourceLocation("saqueadores", "saqueador"));
+        net.minecraft.world.entity.Mob s = (net.minecraft.world.entity.Mob) type.create(h.getLevel());
+        net.minecraft.world.phys.Vec3 a = inZone(o, 0, 28);
+        s.moveTo(a.x, p.getY(), a.z, 180F, 0F);
+        s.setNoAi(true);
+        h.getLevel().addFreshEntity(s);
+        h.runAfterDelay(100, () -> {
+            boolean targeted = s.getTarget() != null || s.isAggressive();
+            removePlayer(h, p);
+            s.discard();
+            h.getLevel().setDayTime(time);
+            removeOutpost(h, o);
+            h.assertTrue(!targeted, "el saqueador apuntó al jugador de la zona");
+            h.succeed();
+        });
+    }
 }
