@@ -68,7 +68,7 @@ dependencies {
     runtimeOnly fg.deobf("libs:lostcities:${lostcities_version}")
 
     // Saqueadores: obligatorio (funciones de loot, cupones al morir); no va dentro del .jar
-    runtimeOnly fg.deobf("libs:saqueadores:${saqueadores_version}")
+    implementation fg.deobf("libs:saqueadores:${saqueadores_version}")
 
     // Pruebas de la lógica pura (sin Minecraft)
     testImplementation 'junit:junit:4.13.2'
