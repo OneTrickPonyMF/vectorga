@@ -6,36 +6,75 @@ import com.vectorga.city.BarrelSpots.Cell;
 import java.util.List;
 import mcjty.lostcities.api.ILostChunkInfo;
 import mcjty.lostcities.api.ILostCityInformation;
-import mcjty.lostcities.api.LostCityEvent;
+import mcjty.lostcities.api.ILostCities;
+import mcjty.lostcities.LostCities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.Tags;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.registries.ForgeRegistries;
 
-/** Barriles extra con loot en los pisos de los edificios de Lost Cities, al generarse cada chunk de ciudad. */
+/**
+ * Barriles extra con loot en los pisos de los edificios de Lost Cities. Lost Cities sigue escribiendo el chunk
+ * (ruinas, escombros) después de su evento de generación, así que los chunks nuevos se anotan al cargarse y los
+ * barriles se ponen unos ticks después, con el chunk ya terminado.
+ */
 public final class CityEvents {
     private static volatile boolean warned;
 
     private CityEvents() {}
 
+    /** Chunks por tick que reciben barriles. */
+    static final int PER_TICK = 4;
+    static final ChunkQueue QUEUE = new ChunkQueue();
+    static final ResourceLocation LOOTR_BARREL = new ResourceLocation("lootr", "lootr_barrel");
+
     @SubscribeEvent
-    public static void onPostGen(LostCityEvent.PostGenCityChunkEvent event) {
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        if (event.isNewChunk() && event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+            QUEUE.add(level.dimension().location().toString(), event.getChunk().getPos().x, event.getChunk().getPos().z);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || QUEUE.size() == 0) {
+            return;
+        }
+        MinecraftServer server = event.getServer();
+        for (ChunkQueue.Entry e : QUEUE.poll(PER_TICK)) {
+            ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(e.dimension())));
+            if (level != null && level.hasChunk(e.x(), e.z())) {
+                processChunk(level, e.x(), e.z());
+            }
+        }
+    }
+
+    static void processChunk(ServerLevel level, int cx, int cz) {
         try {
-            WorldGenLevel level = event.getWorld();
-            ILostCityInformation info = event.getLostCities().getLostInfo(level.getLevel());
+            ILostCities api = LostCities.lostCitiesImp;
+            ILostCityInformation info = api == null ? null : api.getLostInfo(level);
             if (info == null) {
                 return;
             }
-            int cx = event.getChunkX();
-            int cz = event.getChunkZ();
             ILostChunkInfo chunk = info.getChunkInfo(cx, cz);
             if (chunk == null || !chunk.isCity() || chunk.getBuildingType() == null) {
                 return;
@@ -59,6 +98,28 @@ public final class CityEvents {
         }
     }
 
+    /** El barril de Lootr (loot propio por jugador) si Lootr está instalado; si no, el de vanilla. */
+    static BlockState barrel(Direction facing) {
+        BlockState vanilla = Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, facing);
+        if (!ModList.get().isLoaded("lootr")) {
+            return vanilla;
+        }
+        Block lootr = ForgeRegistries.BLOCKS.getValue(LOOTR_BARREL);
+        if (lootr == null || lootr == Blocks.AIR) {
+            return vanilla;
+        }
+        BlockState state = lootr.defaultBlockState();
+        Property<?> prop = state.getBlock().getStateDefinition().getProperty("facing");
+        if (prop != null && prop.getValueClass() == Direction.class) {
+            @SuppressWarnings("unchecked")
+            Property<Direction> dir = (Property<Direction>) prop;
+            if (dir.getPossibleValues().contains(facing)) {
+                state = state.setValue(dir, facing);
+            }
+        }
+        return state;
+    }
+
     /**
      * Pone barriles en un piso de 16x16 cuyo suelo está en {@code floorY} (los barriles quedan en floorY + 1),
      * contra una pared y mirando hacia afuera de ella, con la tabla de loot del piso.
@@ -76,9 +137,7 @@ public final class CityEvents {
             int[] wall = BarrelSpots.wallSide(grid, spot[0], spot[1]);
             Direction facing = wall == null ? Direction.NORTH : Direction.fromDelta(-wall[0], 0, -wall[1]);
             BlockPos pos = new BlockPos(chunkOrigin.getX() + spot[0], floorY + 1, chunkOrigin.getZ() + spot[1]);
-            BlockState state = Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING,
-                    facing == null ? Direction.NORTH : facing);
-            level.setBlock(pos, state, 2);
+            level.setBlock(pos, barrel(facing == null ? Direction.NORTH : facing), 2);
             RandomizableContainerBlockEntity.setLootTable(level, RandomSource.create(seed ^ pos.asLong()), pos, table);
         }
     }
