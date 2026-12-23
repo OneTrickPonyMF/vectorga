@@ -1,0 +1,13 @@
+{
+  "vende": [
+    { "item": "firstaid:bandage", "cantidad": 2, "precio": 4, "stock": 12 },
+    { "item": "firstaid:plaster", "cantidad": 4, "precio": 3, "stock": 12 },
+    { "item": "firstaid:morphine", "cantidad": 1, "precio": 12, "stock": 4 },
+    { "item": "minecraft:golden_apple", "cantidad": 1, "precio": 20, "stock": 2 }
+  ],
+  "compra": [
+    { "item": "firstaid:bandage", "cantidad": 2, "precio": 2, "tope": 6 },
+    { "item": "firstaid:plaster", "cantidad": 4, "precio": 1, "tope": 6 },
+    { "item": "firstaid:morphine", "cantidad": 1, "precio": 6, "tope": 2 }
+  ]
+}
