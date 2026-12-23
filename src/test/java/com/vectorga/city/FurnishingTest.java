@@ -131,4 +131,11 @@ public class FurnishingTest {
             assertFalse(id, id.matches(".*(hanging|crucified|impaled|self_terminated|sliced|spiked|beheaded|eyes|herobrine|trig|sound|atmosphere|cursed).*"));
         }
     }
+
+    @Test
+    public void refurbishedFrontIsOppositeOfFacing() {
+        assertTrue(Furnishing.frontOppositeToFacing("refurbished_furniture:light_fridge"));
+        assertFalse(Furnishing.frontOppositeToFacing("horror_element_mod:broken_tv"));
+        assertFalse(Furnishing.frontOppositeToFacing("minecraft:furnace"));
+    }
 }

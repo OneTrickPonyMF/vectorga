@@ -25,11 +25,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /** Amuebla un piso en el mundo según {@link Furnishing}. */
 public final class FurnishingPlacer {
-    /**
-     * Si el frente de los muebles de Refurbished mira hacia su propiedad "facing". Si en el juego quedan de espaldas a
-     * la habitación, se cambia a false.
-     */
-    static final boolean FRONT_FACES_FACING = true;
     static final String[] BARRICADES = {"barricadeoak", "barricadespruce", "barricade_birch", "barricade_darkoak"};
 
     /** Busca el bloque por id en el registro; null si el mod no está. */
@@ -69,7 +64,7 @@ public final class FurnishingPlacer {
             Direction facing;
             if (p.wallSide() != null) {
                 Direction away = Direction.fromDelta(-p.wallSide()[0], 0, -p.wallSide()[1]);
-                facing = FRONT_FACES_FACING ? away : away.getOpposite();
+                facing = Furnishing.frontOppositeToFacing(id) ? away.getOpposite() : away;
             } else {
                 facing = Direction.Plane.HORIZONTAL.getRandomDirection(RandomSource.create(seed + p.x() * 31L + p.z()));
             }

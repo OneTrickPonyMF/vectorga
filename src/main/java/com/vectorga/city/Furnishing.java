@@ -12,6 +12,14 @@ import java.util.Set;
 public final class Furnishing {
     public static final String RF = "refurbished_furniture:";
     public static final String HE = "horror_element_mod:";
+    /**
+     * Los muebles de Refurbished tienen el frente del lado contrario a su propiedad "facing" (en el juego quedaban de
+     * espaldas a la habitación); el resto de los bloques miran hacia su "facing".
+     */
+    public static boolean frontOppositeToFacing(String id) {
+        return id.startsWith(RF);
+    }
+
     public static final String LOOT_COCINA = "vectorga:chests/cocina";
     public static final String LOOT_OFICINA = "vectorga:chests/oficina";
     public static final String LOOT_BOTIQUIN = "vectorga:chests/botiquin";
