@@ -2,6 +2,7 @@ package com.vectorga;
 
 import com.mojang.logging.LogUtils;
 import com.vectorga.command.VectorgaCommand;
+import com.vectorga.loot.SaqueadorDropsEvents;
 import com.vectorga.registry.ModItems;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -21,6 +22,7 @@ public class VectorgaMod {
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModItems::onCreativeTab);
         MinecraftForge.EVENT_BUS.addListener(VectorgaCommand::onRegisterCommands);
+        MinecraftForge.EVENT_BUS.register(SaqueadorDropsEvents.class);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, VectorgaConfig.SPEC);
         LOGGER.info("Vectorga cargado");
     }

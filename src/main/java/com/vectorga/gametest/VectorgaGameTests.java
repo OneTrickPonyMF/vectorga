@@ -134,4 +134,31 @@ public class VectorgaGameTests {
         h.assertTrue(!text.contains("minecraft:chests/end_city_treasure"), "quedó un tesoro vanilla");
         h.succeed();
     }
+
+    // ---------- cupones de saqueador ----------
+
+    @GameTest(template = T, batch = "drops")
+    public static void saqueadorDropsCoupons(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation("saqueadores", "saqueador"));
+        h.assertTrue(type != null, "no está el saqueador");
+        List<net.minecraft.world.entity.Entity> mobs = new java.util.ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            var e = type.create(level);
+            Vec3 pos = h.absoluteVec(new Vec3(1.5 + 3 * (i % 5), 2, 1.5 + 3 * (i / 5)));
+            e.moveTo(pos.x, pos.y, pos.z, 0F, 0F);
+            level.addFreshEntity(e);
+            mobs.add(e);
+        }
+        mobs.forEach(net.minecraft.world.entity.Entity::kill);
+        var box = new net.minecraft.world.phys.AABB(h.absolutePos(net.minecraft.core.BlockPos.ZERO)).inflate(20);
+        List<net.minecraft.world.entity.item.ItemEntity> drops = level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class, box, it -> it.getItem().is(ModItems.CUPON.get()));
+        int total = drops.stream().mapToInt(it -> it.getItem().getCount()).sum();
+        drops.forEach(net.minecraft.world.entity.Entity::discard);
+        h.assertTrue(total > 0, "ningún saqueador soltó cupones");
+        h.assertTrue(drops.stream().allMatch(it -> it.getItem().getCount() <= 3), "un saqueador soltó más de 3");
+        h.assertTrue(total <= 60, "demasiados cupones: " + total);
+        h.succeed();
+    }
 }
