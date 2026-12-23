@@ -161,4 +161,53 @@ public class VectorgaGameTests {
         h.assertTrue(total <= 60, "demasiados cupones: " + total);
         h.succeed();
     }
+
+    // ---------- barriles extra ----------
+
+    @GameTest(template = T, batch = "barriles")
+    public static void fillFloorPutsBarrelsAgainstWalls(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        // habitación de 10x10 (x y z de 2 a 11) con paredes de 3 de alto sobre el piso de la plantilla (y=1)
+        for (int i = 2; i <= 11; i++) {
+            for (int y = 2; y <= 4; y++) {
+                h.setBlock(new net.minecraft.core.BlockPos(i, y, 2), stone);
+                h.setBlock(new net.minecraft.core.BlockPos(i, y, 11), stone);
+                h.setBlock(new net.minecraft.core.BlockPos(2, y, i), stone);
+                h.setBlock(new net.minecraft.core.BlockPos(11, y, i), stone);
+            }
+        }
+        var door = net.minecraft.world.level.block.Blocks.OAK_DOOR.defaultBlockState();
+        h.setBlock(new net.minecraft.core.BlockPos(6, 2, 2), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
+        h.setBlock(new net.minecraft.core.BlockPos(6, 3, 2), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+        net.minecraft.core.BlockPos origin = h.absolutePos(net.minecraft.core.BlockPos.ZERO);
+        int floorY = h.absolutePos(new net.minecraft.core.BlockPos(0, 1, 0)).getY();
+        com.vectorga.city.CityEvents.fillFloor(level, origin, floorY, 0, 1.0, 2, 42L);
+
+        int barrels = 0;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                net.minecraft.core.BlockPos rel = new net.minecraft.core.BlockPos(x, 2, z);
+                if (!level.getBlockState(h.absolutePos(rel)).is(net.minecraft.world.level.block.Blocks.BARREL)) {
+                    continue;
+                }
+                barrels++;
+                boolean wall = false;
+                for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    var n = level.getBlockState(h.absolutePos(rel.relative(d)));
+                    wall |= n.is(net.minecraft.world.level.block.Blocks.STONE);
+                    h.assertTrue(!n.is(net.minecraft.tags.BlockTags.DOORS), "barril al lado de la puerta en " + rel);
+                }
+                h.assertTrue(wall, "barril sin pared al lado en " + rel);
+                var be = level.getBlockEntity(h.absolutePos(rel));
+                h.assertTrue(be != null, "barril sin contenido en " + rel);
+                String table = be.saveWithoutMetadata().getString("LootTable");
+                h.assertTrue("vectorga:chests/ciudad_comun".equals(table), "tabla del barril: " + table);
+            }
+        }
+        h.assertTrue(barrels >= 1 && barrels <= 2, "barriles: " + barrels);
+        h.succeed();
+    }
 }
