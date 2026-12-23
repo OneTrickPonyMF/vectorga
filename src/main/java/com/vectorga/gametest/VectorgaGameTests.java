@@ -467,4 +467,36 @@ public class VectorgaGameTests {
                 .filter(o -> o.kind().equals("municion_de")).findFirst().get(), ammo), "la munición no coincide");
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "comerciante")
+    public static void traderIgnoresDamage(GameTestHelper h) {
+        com.vectorga.entity.TraderEntity t = h.spawn(com.vectorga.registry.ModEntities.COMERCIANTE.get(),
+                new BlockPos(4, 2, 4));
+        t.setRole(com.vectorga.trade.TraderRole.MEDICO);
+        FakePlayer p = FakePlayerFactory.getMinecraft(h.getLevel());
+        t.hurt(h.getLevel().damageSources().playerAttack(p), 50F);
+        t.hurt(h.getLevel().damageSources().generic(), 1000F);
+        h.assertTrue(t.isAlive(), "el comerciante murió");
+        h.assertTrue(t.getHealth() == t.getMaxHealth(), "perdió vida: " + t.getHealth());
+        h.assertTrue(t.role() == com.vectorga.trade.TraderRole.MEDICO, "rol " + t.role());
+        t.kill();
+        h.assertTrue(!t.isAlive(), "/kill no lo saca");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "comerciante", timeoutTicks = 80)
+    public static void traderDoesNotMove(GameTestHelper h) {
+        com.vectorga.entity.TraderEntity t = h.spawn(com.vectorga.registry.ModEntities.COMERCIANTE.get(),
+                new BlockPos(4, 2, 4));
+        net.minecraft.world.phys.Vec3 start = t.position();
+        net.minecraft.world.entity.monster.Zombie z = h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE,
+                new BlockPos(4, 2, 4));
+        h.runAfterDelay(40, () -> {
+            double moved = t.position().distanceTo(start);
+            z.discard();
+            t.discard();
+            h.assertTrue(moved < 0.1, "se movió " + moved);
+            h.succeed();
+        });
+    }
 }
