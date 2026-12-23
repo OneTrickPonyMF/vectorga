@@ -36,8 +36,9 @@ public class ExtraBarrelsTest {
 
     @Test
     public void rareOnHighFloorsAndCellars() {
-        assertEquals("vectorga:chests/ciudad_raro", ExtraBarrels.tableFor(3));
+        assertEquals("vectorga:chests/ciudad_raro", ExtraBarrels.tableFor(5));
         assertEquals("vectorga:chests/ciudad_raro", ExtraBarrels.tableFor(-1));
+        assertEquals("vectorga:chests/ciudad_comun", ExtraBarrels.tableFor(4));
         assertEquals("vectorga:chests/ciudad_comun", ExtraBarrels.tableFor(1));
     }
 }

@@ -17,8 +17,8 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 8,
-                "max": 24
+                "min": 6,
+                "max": 16
               }
             },
             {
@@ -136,11 +136,15 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 3,
-                "max": 8
+                "min": 1,
+                "max": 4
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 1
         }
       ]
     }

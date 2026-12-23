@@ -119,25 +119,32 @@ public class VectorgaGameTests {
             List<ItemStack> items = roll(h, COMUN);
             int c = coupons(items);
             long others = items.stream().filter(s -> !s.is(ModItems.CUPON.get())).count();
-            h.assertTrue(c <= 3, "más de 3 cupones: " + c);
+            h.assertTrue(c <= 2, "más de 2 cupones: " + c);
             h.assertTrue(others >= 3 && others <= 6, "objetos fuera de rango: " + others);
             if (c > 0) {
                 withCoupons++;
             }
         }
-        h.assertTrue(withCoupons >= 30 && withCoupons <= 70, "tiradas con cupones: " + withCoupons + " de 200");
+        // 15 % de 200 = 30, desvío ~5: rango de ±3 desvíos
+        h.assertTrue(withCoupons >= 15 && withCoupons <= 45, "tiradas con cupones: " + withCoupons + " de 200");
         h.succeed();
     }
 
     @GameTest(template = T, batch = "loot")
-    public static void rareLootAlwaysGivesCoupons(GameTestHelper h) {
+    public static void rareLootGivesCouponsHalfTheTime(GameTestHelper h) {
         boolean tacz = false;
+        int withCoupons = 0;
         for (int i = 0; i < 200; i++) {
             List<ItemStack> items = roll(h, RARO);
             int c = coupons(items);
-            h.assertTrue(c >= 3 && c <= 8, "cupones fuera de rango: " + c);
+            h.assertTrue(c <= 4, "más de 4 cupones: " + c);
+            if (c > 0) {
+                withCoupons++;
+            }
             tacz |= items.stream().anyMatch(s -> id(s.getItem()).startsWith("tacz:"));
         }
+        // 50 % de 200 = 100, desvío ~7: rango de ±4 desvíos
+        h.assertTrue(withCoupons >= 72 && withCoupons <= 128, "tiradas con cupones: " + withCoupons + " de 200");
         h.assertTrue(tacz, "ninguna tirada dio algo de TACZ");
         h.succeed();
     }

@@ -35,8 +35,8 @@ public final class ExtraBarrels {
         return h;
     }
 
-    /** Pisos altos (3 en adelante) y sótanos dan el loot raro, como en las reglas de cofres. */
+    /** Pisos altos (5 en adelante) y sótanos dan el loot raro, como en las reglas de cofres. */
     public static String tableFor(int floorIndex) {
-        return floorIndex >= 3 || floorIndex < 0 ? RARE : COMMON;
+        return floorIndex >= 5 || floorIndex < 0 ? RARE : COMMON;
     }
 }
