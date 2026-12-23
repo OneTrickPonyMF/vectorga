@@ -499,4 +499,77 @@ public class VectorgaGameTests {
             h.succeed();
         });
     }
+
+    /** Centro para un puesto de prueba: 48 bloques al este de la plataforma, en una tanda que corre sola. */
+    static BlockPos outpostSpot(GameTestHelper h) {
+        return h.absolutePos(new BlockPos(8, 1, 8)).offset(48, 0, 0);
+    }
+
+    /** Borra el puesto de la prueba: sus comerciantes, el registro y los bloques. */
+    static void removeOutpost(GameTestHelper h, com.vectorga.outpost.Outpost o) {
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        for (com.vectorga.entity.TraderEntity t : level.getEntitiesOfClass(com.vectorga.entity.TraderEntity.class,
+                new net.minecraft.world.phys.AABB(o.center()).inflate(40))) {
+            t.discard();
+        }
+        com.vectorga.outpost.OutpostData.get(level).remove(o.id());
+        BlockPos c = o.center();
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-17, -9, -17), c.offset(17, 12, 17))) {
+            level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+        }
+    }
+
+    static java.util.Set<com.vectorga.trade.TraderRole> roles(GameTestHelper h, com.vectorga.outpost.Outpost o) {
+        java.util.Set<com.vectorga.trade.TraderRole> out = java.util.EnumSet.noneOf(com.vectorga.trade.TraderRole.class);
+        for (com.vectorga.entity.TraderEntity t : h.getLevel().getEntitiesOfClass(com.vectorga.entity.TraderEntity.class,
+                new net.minecraft.world.phys.AABB(o.center()).inflate(40))) {
+            if (t.outpostId() == o.id()) {
+                out.add(t.role());
+            }
+        }
+        return out;
+    }
+
+    @GameTest(template = T, batch = "puesto_fedra", timeoutTicks = 100)
+    public static void placeFedraSpawnsThreeTraders(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                com.vectorga.outpost.Variant.FEDRA);
+        java.util.Set<com.vectorga.trade.TraderRole> r = roles(h, o);
+        boolean registered = com.vectorga.outpost.OutpostData.get(h.getLevel()).all().stream()
+                .anyMatch(x -> x.id() == o.id());
+        boolean exitOutside = !com.vectorga.outpost.SafeZone.inside(o.center().getX(), o.center().getZ(),
+                o.exit().getX(), o.exit().getZ(), 24);
+        boolean noMarkers = BlockPos.betweenClosedStream(o.center().offset(-16, -1, -16), o.center().offset(16, 3, 16))
+                .noneMatch(p -> h.getLevel().getBlockState(p).is(net.minecraft.world.level.block.Blocks.STRUCTURE_BLOCK));
+        removeOutpost(h, o);
+        h.assertTrue(registered, "el puesto no quedó registrado");
+        h.assertTrue(r.equals(java.util.EnumSet.allOf(com.vectorga.trade.TraderRole.class)), "roles " + r);
+        h.assertTrue(exitOutside, "la salida queda adentro de la zona: " + o.exit());
+        h.assertTrue(noMarkers, "quedaron marcadores");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "puesto_luciernagas", timeoutTicks = 100)
+    public static void placeLuciernagasSpawnsGeneral(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                com.vectorga.outpost.Variant.LUCIERNAGAS);
+        java.util.Set<com.vectorga.trade.TraderRole> r = roles(h, o);
+        removeOutpost(h, o);
+        h.assertTrue(r.equals(java.util.EnumSet.of(com.vectorga.trade.TraderRole.GENERAL)), "roles " + r);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "puesto_reponer", timeoutTicks = 100)
+    public static void restockRespawnsMissingTraders(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                com.vectorga.outpost.Variant.FEDRA);
+        h.getLevel().getEntitiesOfClass(com.vectorga.entity.TraderEntity.class,
+                new net.minecraft.world.phys.AABB(o.center()).inflate(40)).get(0).discard();
+        int back = com.vectorga.outpost.OutpostPlacer.respawnMissingTraders(h.getLevel(), o);
+        int now = roles(h, o).size();
+        removeOutpost(h, o);
+        h.assertTrue(back == 1, "volvió a poner " + back);
+        h.assertTrue(now == 3, "hay " + now + " roles");
+        h.succeed();
+    }
 }
