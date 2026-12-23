@@ -32,6 +32,7 @@ public class VectorgaMod {
         MinecraftForge.EVENT_BUS.register(com.vectorga.outpost.OutpostEvents.class);
         com.vectorga.outpost.OutpostEvents.registerProtectedArea();
         com.vectorga.network.ModNetwork.register();
+        MinecraftForge.EVENT_BUS.register(com.vectorga.outpost.OutpostWorldgen.class);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, VectorgaConfig.SPEC);
         LOGGER.info("Vectorga cargado");
     }
