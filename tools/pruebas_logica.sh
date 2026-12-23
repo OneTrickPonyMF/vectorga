@@ -2,7 +2,7 @@
 set -o pipefail
 # Compila y corre las pruebas de lógica pura (sin Minecraft).
 cd "$(dirname "$0")/.."
-CP=/opt/gradle-8.14.3/lib/junit-4.13.2.jar:/opt/gradle-8.14.3/lib/hamcrest-core-1.3.jar
+CP=/opt/gradle-8.14.3/lib/junit-4.13.2.jar:/opt/gradle-8.14.3/lib/hamcrest-core-1.3.jar:/opt/gradle-8.14.3/lib/gson-2.10.jar
 OUT=/tmp/vectorga-pruebas
 rm -rf $OUT && mkdir -p $OUT
 # Clases puras: las que no importan nada de Minecraft ni Forge

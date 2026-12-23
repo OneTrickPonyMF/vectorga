@@ -435,4 +435,36 @@ public class VectorgaGameTests {
         h.assertTrue(dirtClean, "le puso etiqueta a la tierra");
         h.succeed();
     }
+
+    // ---------- Parte 3a: comercio ----------
+
+    @GameTest(template = T, batch = "comercio_datos")
+    public static void tradeDataLoads(GameTestHelper h) {
+        com.vectorga.trade.TradeData general = com.vectorga.trade.TradeDataLoader.get(com.vectorga.trade.TraderRole.GENERAL);
+        h.assertTrue(!general.sells().isEmpty(), "el general no vende nada");
+        h.assertTrue(!general.buys().isEmpty(), "el general no compra nada");
+        for (com.vectorga.trade.TradeData.Offer o : general.sells()) {
+            if (o.kind().equals("item") && o.id().startsWith("minecraft:")) {
+                h.assertTrue(!com.vectorga.trade.OfferStacks.stack(o).isEmpty(), "oferta vacía " + o.id());
+            }
+        }
+        com.vectorga.trade.TradeData armero = com.vectorga.trade.TradeDataLoader.get(com.vectorga.trade.TraderRole.ARMERO);
+        ItemStack gun = ItemStack.EMPTY;
+        ItemStack ammo = ItemStack.EMPTY;
+        for (com.vectorga.trade.TradeData.Offer o : armero.sells()) {
+            if (o.kind().equals("arma") && gun.isEmpty()) {
+                gun = com.vectorga.trade.OfferStacks.stack(o);
+            }
+            if (o.kind().equals("municion_de") && ammo.isEmpty()) {
+                ammo = com.vectorga.trade.OfferStacks.stack(o);
+            }
+        }
+        h.assertTrue(!gun.isEmpty(), "el armero no vende armas");
+        h.assertTrue(IGun.getIGunOrNull(gun).getFireMode(gun) != FireMode.UNKNOWN, "arma sin modo de disparo");
+        h.assertTrue(!ammo.isEmpty() && ammo.getTag() != null && ammo.getTag().contains("AmmoId"), "munición sin calibre");
+        // La munición que vende coincide con la que compra del mismo calibre.
+        h.assertTrue(com.vectorga.trade.OfferStacks.matches(armero.sells().stream()
+                .filter(o -> o.kind().equals("municion_de")).findFirst().get(), ammo), "la munición no coincide");
+        h.succeed();
+    }
 }
