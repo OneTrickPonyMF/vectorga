@@ -6,5 +6,21 @@
   "entity.vectorga.comerciante.armero": "Armero",
   "vectorga.puesto.cerro": "El puesto cerró. Abre a las %s:00.",
   "vectorga.puesto.cierra_pronto": "El puesto cierra en una hora",
-  "vectorga.puesto.cerrado": "El puesto está cerrado. Abre a las %s:00."
+  "vectorga.puesto.cerrado": "El puesto está cerrado. Abre a las %s:00.",
+  "vectorga.comercio.comprar": "Comprar",
+  "vectorga.comercio.vender": "Vender",
+  "vectorga.comercio.encargos": "Encargos",
+  "vectorga.comercio.boton_comprar": "Comprar",
+  "vectorga.comercio.boton_vender": "Vender",
+  "vectorga.comercio.cupones": "Cupones: %s",
+  "vectorga.comercio.encargos_pronto": "Los encargos diarios llegan pronto.",
+  "vectorga.comercio.nada": "No tiene nada por ahora.",
+  "vectorga.comercio.fila_compra": "%s cupones · quedan %s",
+  "vectorga.comercio.fila_venta": "paga %s cupones · compra %s más",
+  "vectorga.comercio.sin_cupones": "No te alcanzan los cupones",
+  "vectorga.comercio.sin_stock": "No queda stock",
+  "vectorga.comercio.sin_objetos": "No tenés lo que pide",
+  "vectorga.comercio.tope": "Ya no compra más hasta la reposición",
+  "vectorga.comercio.cerrado": "El puesto está cerrado",
+  "vectorga.comercio.ok": "Listo"
 }

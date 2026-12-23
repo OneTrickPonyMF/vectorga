@@ -6,5 +6,21 @@
   "entity.vectorga.comerciante.armero": "Gunsmith",
   "vectorga.puesto.cerro": "The outpost closed. It opens at %s:00.",
   "vectorga.puesto.cierra_pronto": "The outpost closes in one hour",
-  "vectorga.puesto.cerrado": "The outpost is closed. It opens at %s:00."
+  "vectorga.puesto.cerrado": "The outpost is closed. It opens at %s:00.",
+  "vectorga.comercio.comprar": "Buy",
+  "vectorga.comercio.vender": "Sell",
+  "vectorga.comercio.encargos": "Jobs",
+  "vectorga.comercio.boton_comprar": "Buy",
+  "vectorga.comercio.boton_vender": "Sell",
+  "vectorga.comercio.cupones": "Coupons: %s",
+  "vectorga.comercio.encargos_pronto": "Daily jobs are coming soon.",
+  "vectorga.comercio.nada": "Nothing for now.",
+  "vectorga.comercio.fila_compra": "%s coupons · %s left",
+  "vectorga.comercio.fila_venta": "pays %s coupons · buys %s more",
+  "vectorga.comercio.sin_cupones": "Not enough coupons",
+  "vectorga.comercio.sin_stock": "Out of stock",
+  "vectorga.comercio.sin_objetos": "You don't have what they want",
+  "vectorga.comercio.tope": "Not buying more until restock",
+  "vectorga.comercio.cerrado": "The outpost is closed",
+  "vectorga.comercio.ok": "Done"
 }

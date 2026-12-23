@@ -71,6 +71,27 @@ public class TraderEntity extends PathfinderMob {
     }
 
     @Override
+    protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        if (level().isClientSide) {
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
+        var outpost = com.vectorga.outpost.OutpostData.get(sp.serverLevel()).byId(outpostId);
+        if (outpost.isEmpty()) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
+        if (!com.vectorga.trade.TradeService.isOpen(sp.serverLevel())) {
+            sp.displayClientMessage(Component.translatable("vectorga.puesto.cerrado",
+                    com.vectorga.VectorgaConfig.OPEN_HOUR.get()), true);
+            return net.minecraft.world.InteractionResult.CONSUME;
+        }
+        com.vectorga.network.ModNetwork.send(sp, com.vectorga.network.TradeStatePacket.of(sp, outpost.get(), role()));
+        return net.minecraft.world.InteractionResult.CONSUME;
+    }
+
+    @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.is(DamageTypes.GENERIC_KILL) || source.is(DamageTypes.FELL_OUT_OF_WORLD)) {
             return super.hurt(source, amount);
