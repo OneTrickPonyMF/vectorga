@@ -25,6 +25,7 @@ public class VectorgaMod {
         MinecraftForge.EVENT_BUS.addListener(VectorgaCommand::onRegisterCommands);
         MinecraftForge.EVENT_BUS.register(SaqueadorDropsEvents.class);
         MinecraftForge.EVENT_BUS.register(CityEvents.class);
+        MinecraftForge.EVENT_BUS.register(com.vectorga.guns.GunFireModeFix.class);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, VectorgaConfig.SPEC);
         LOGGER.info("Vectorga cargado");
     }
