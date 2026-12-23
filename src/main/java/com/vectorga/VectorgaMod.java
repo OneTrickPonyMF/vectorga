@@ -22,6 +22,8 @@ public class VectorgaMod {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModItems::onCreativeTab);
+        com.vectorga.registry.ModEntities.ENTITIES.register(modBus);
+        modBus.addListener(com.vectorga.registry.ModEntities::onAttributes);
         MinecraftForge.EVENT_BUS.addListener(VectorgaCommand::onRegisterCommands);
         MinecraftForge.EVENT_BUS.register(SaqueadorDropsEvents.class);
         MinecraftForge.EVENT_BUS.register(CityEvents.class);

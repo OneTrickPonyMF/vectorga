@@ -1,3 +1,7 @@
 {
-  "item.vectorga.cupon": "Cupón de racionamiento"
+  "item.vectorga.cupon": "Cupón de racionamiento",
+  "entity.vectorga.comerciante": "Trader",
+  "entity.vectorga.comerciante.general": "Trader",
+  "entity.vectorga.comerciante.medico": "Medic",
+  "entity.vectorga.comerciante.armero": "Gunsmith"
 }
