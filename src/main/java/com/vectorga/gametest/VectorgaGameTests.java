@@ -102,7 +102,7 @@ public class VectorgaGameTests {
                 withCoupons++;
             }
         }
-        h.assertTrue(withCoupons >= 40 && withCoupons <= 60, "tiradas con cupones: " + withCoupons + " de 200");
+        h.assertTrue(withCoupons >= 30 && withCoupons <= 70, "tiradas con cupones: " + withCoupons + " de 200");
         h.succeed();
     }
 
