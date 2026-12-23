@@ -138,4 +138,13 @@ public class FurnishingTest {
         assertFalse(Furnishing.frontOppositeToFacing("horror_element_mod:broken_tv"));
         assertFalse(Furnishing.frontOppositeToFacing("minecraft:furnace"));
     }
+
+    @Test
+    public void freezerGoesBelowFridge() {
+        for (int i = 0; i < 20; i++) {
+            Furnishing.Piece first = Furnishing.pieces(Room.COCINA, new java.util.Random(i)).get(0);
+            assertTrue(first.id(), first.id().endsWith("_freezer"));
+            assertTrue(first.above(), first.above().endsWith("_fridge"));
+        }
+    }
 }

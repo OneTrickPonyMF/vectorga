@@ -70,7 +70,8 @@ public final class Furnishing {
         List<Piece> p = new ArrayList<>();
         switch (room) {
             case COCINA -> {
-                p.add(new Piece(RF + tone + "_fridge", true, LOOT_COCINA, RF + tone + "_freezer"));
+                // En Refurbished el freezer va abajo y la heladera arriba.
+                p.add(new Piece(RF + tone + "_freezer", true, LOOT_COCINA, RF + tone + "_fridge"));
                 p.add(new Piece(RF + tone + "_stove", true, null, null));
                 p.add(new Piece(RF + wood + "_kitchen_sink", true, null, null));
                 p.add(new Piece(RF + wood + "_kitchen_storage_cabinet", true, LOOT_COCINA, null));
