@@ -53,6 +53,29 @@ public class VectorgaGameTests {
         h.succeed();
     }
 
+    @GameTest(template = T, batch = "cupones")
+    public static void couponCommandDropsWhatDoesNotFit(GameTestHelper h) {
+        FakePlayer p = FakePlayerFactory.getMinecraft(h.getLevel());
+        p.getInventory().clearContent();
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            p.getInventory().setItem(i, new ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+        }
+        p.getInventory().setItem(0, new ItemStack(ModItems.CUPON.get(), 60));
+        Vec3 at = h.absoluteVec(new Vec3(8, 3, 8));
+        p.moveTo(at.x, at.y, at.z);
+        VectorgaCommand.giveCoupons(p, 10);
+        int inInventory = p.getInventory().countItem(ModItems.CUPON.get());
+        var box = new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(4);
+        var drops = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box,
+                it -> it.getItem().is(ModItems.CUPON.get()));
+        int dropped = drops.stream().mapToInt(it -> it.getItem().getCount()).sum();
+        drops.forEach(net.minecraft.world.entity.Entity::discard);
+        p.getInventory().clearContent();
+        h.assertTrue(inInventory == 64, "en el inventario: " + inInventory);
+        h.assertTrue(dropped == 6, "en el piso: " + dropped);
+        h.succeed();
+    }
+
     // ---------- loot de ciudad ----------
 
     static final ResourceLocation COMUN = new ResourceLocation("vectorga", "chests/ciudad_comun");
