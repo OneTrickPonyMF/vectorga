@@ -87,8 +87,12 @@ public final class CityEvents {
             int first = -Math.max(0, chunk.getNumCellars());
             for (int i = 0; i < ys.size(); i++) {
                 int floorIndex = first + i;
-                fillFloor(level, origin, ys.get(i), floorIndex, chance, max,
-                        ExtraBarrels.seed(level.getSeed(), cx, cz, floorIndex));
+                long seed = ExtraBarrels.seed(level.getSeed(), cx, cz, floorIndex);
+                if (VectorgaConfig.FURNISH_ON.get()
+                        && new java.util.Random(seed ^ 0xF00DL).nextDouble() < VectorgaConfig.FURNISH_CHANCE.get()) {
+                    FurnishingPlacer.furnish(level, origin, ys.get(i), floorIndex, seed, FurnishingPlacer.REGISTRY);
+                }
+                fillFloor(level, origin, ys.get(i), floorIndex, chance, max, seed);
             }
         } catch (RuntimeException e) {
             if (!warned) {

@@ -9,6 +9,11 @@ public final class VectorgaConfig {
     public static final ForgeConfigSpec.IntValue BARREL_MAX;
     public static final ForgeConfigSpec.IntValue COUPON_DROP_MIN;
     public static final ForgeConfigSpec.IntValue COUPON_DROP_MAX;
+    public static final ForgeConfigSpec.BooleanValue FURNISH_ON;
+    public static final ForgeConfigSpec.DoubleValue FURNISH_CHANCE;
+    public static final ForgeConfigSpec.IntValue FURNITURE_MAX;
+    public static final ForgeConfigSpec.IntValue DECAY_MAX;
+    public static final ForgeConfigSpec.DoubleValue BARRICADE_CHANCE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -21,6 +26,14 @@ public final class VectorgaConfig {
                 .defineInRange("cuponesSaqueadorMin", 0, 0, 64);
         COUPON_DROP_MAX = b.comment("Cupones máximos que suelta un saqueador al morir")
                 .defineInRange("cuponesSaqueadorMax", 3, 0, 64);
+        b.pop();
+        b.comment("Amueblado de los edificios de Lost Cities (Refurbished Furniture y Horror Element)").push("amueblado");
+        FURNISH_ON = b.comment("Amueblar los pisos de los edificios nuevos").define("activado", true);
+        FURNISH_CHANCE = b.comment("Chance de amueblar cada piso (0 a 1)").defineInRange("chancePiso", 0.8, 0.0, 1.0);
+        FURNITURE_MAX = b.comment("Máximo de muebles por piso (se ponen de 3 a este número)").defineInRange("maxMuebles", 6, 0, 12);
+        DECAY_MAX = b.comment("Máximo de decoraciones de abandono por piso").defineInRange("maxAbandono", 3, 0, 8);
+        BARRICADE_CHANCE = b.comment("Chance de tapar con barricada cada ventana de planta baja y primer piso")
+                .defineInRange("chanceBarricada", 0.15, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }

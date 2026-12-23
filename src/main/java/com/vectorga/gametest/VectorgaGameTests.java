@@ -240,4 +240,150 @@ public class VectorgaGameTests {
         h.assertTrue(barrels >= 1 && barrels <= 2, "barriles: " + barrels);
         h.succeed();
     }
+
+    // ---------- loot de muebles ----------
+
+    @GameTest(template = T, batch = "loot")
+    public static void furnitureLootIsSmall(GameTestHelper h) {
+        for (String t : List.of("cocina", "oficina", "botiquin")) {
+            ResourceLocation id = new ResourceLocation("vectorga", "chests/" + t);
+            for (int i = 0; i < 200; i++) {
+                List<ItemStack> items = roll(h, id);
+                h.assertTrue(items.size() >= 1 && items.size() <= 4, t + " dio " + items.size() + " stacks");
+                h.assertTrue(items.stream().noneMatch(s -> id(s.getItem()).startsWith("tacz:")), t + " dio algo de TACZ");
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "loot")
+    public static void officeCouponsAreRare(GameTestHelper h) {
+        int with = 0;
+        for (int i = 0; i < 200; i++) {
+            if (coupons(roll(h, new ResourceLocation("vectorga", "chests/oficina"))) > 0) {
+                with++;
+            }
+        }
+        // 10 % de 200 = 20, desvío ~4
+        h.assertTrue(with >= 8 && with <= 36, "tiradas con cupones: " + with);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "loot")
+    public static void medicineCabinetHasHealing(GameTestHelper h) {
+        for (int i = 0; i < 200; i++) {
+            List<ItemStack> items = roll(h, new ResourceLocation("vectorga", "chests/botiquin"));
+            h.assertTrue(items.stream().allMatch(s -> id(s.getItem()).startsWith("firstaid:")
+                    || s.is(net.minecraft.world.item.Items.PAPER) || s.is(net.minecraft.world.item.Items.HONEY_BOTTLE)),
+                    "el botiquín dio otra cosa");
+        }
+        h.succeed();
+    }
+
+    // ---------- amueblado ----------
+
+    /** Bloques vanilla en lugar de los de Refurbished y Horror Element, que no están en las pruebas. */
+    static net.minecraft.world.level.block.state.BlockState vanilla(String id) {
+        if (id.startsWith("horror_element_mod:")) {
+            return net.minecraft.world.level.block.Blocks.COBWEB.defaultBlockState();
+        }
+        if (id.matches(".*(fridge|freezer|storage_cabinet|drawer)$")) {
+            return net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState();
+        }
+        if (id.matches(".*(table|chair)$")) {
+            return net.minecraft.world.level.block.Blocks.CRAFTING_TABLE.defaultBlockState();
+        }
+        return net.minecraft.world.level.block.Blocks.FURNACE.defaultBlockState();
+    }
+
+    /** Habitación de 10x10 (x y z de 2 a 11) con paredes de piedra de 3 de alto y una puerta en (6, 2, 2). */
+    static void buildRoom(GameTestHelper h) {
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        for (int i = 2; i <= 11; i++) {
+            for (int y = 2; y <= 4; y++) {
+                h.setBlock(new net.minecraft.core.BlockPos(i, y, 2), stone);
+                h.setBlock(new net.minecraft.core.BlockPos(i, y, 11), stone);
+                h.setBlock(new net.minecraft.core.BlockPos(2, y, i), stone);
+                h.setBlock(new net.minecraft.core.BlockPos(11, y, i), stone);
+            }
+        }
+        var door = net.minecraft.world.level.block.Blocks.OAK_DOOR.defaultBlockState();
+        h.setBlock(new net.minecraft.core.BlockPos(6, 2, 2), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
+        h.setBlock(new net.minecraft.core.BlockPos(6, 3, 2), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+    }
+
+    /** Amuebla probando semillas hasta que salga un ambiente con muebles; devuelve cuántos puso. */
+    static int furnishSomething(GameTestHelper h,
+                                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> resolver) {
+        net.minecraft.core.BlockPos origin = h.absolutePos(net.minecraft.core.BlockPos.ZERO);
+        int floorY = h.absolutePos(new net.minecraft.core.BlockPos(0, 1, 0)).getY();
+        int placed = 0;
+        for (long seed = 1; seed <= 40 && placed == 0; seed++) {
+            placed = com.vectorga.city.FurnishingPlacer.furnish(h.getLevel(), origin, floorY, 3, seed, resolver);
+        }
+        return placed;
+    }
+
+    @GameTest(template = T, batch = "amueblado")
+    public static void furnishPlacesAgainstWalls(GameTestHelper h) {
+        buildRoom(h);
+        int placed = furnishSomething(h, VectorgaGameTests::vanilla);
+        h.assertTrue(placed >= 3 && placed <= 6, "muebles: " + placed);
+        ServerLevel level = h.getLevel();
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                net.minecraft.core.BlockPos rel = new net.minecraft.core.BlockPos(x, 2, z);
+                var state = level.getBlockState(h.absolutePos(rel));
+                boolean furnace = state.is(net.minecraft.world.level.block.Blocks.FURNACE);
+                boolean barrel = state.is(net.minecraft.world.level.block.Blocks.BARREL);
+                if (!furnace && !barrel && !state.is(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE)) {
+                    continue;
+                }
+                for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    h.assertTrue(!level.getBlockState(h.absolutePos(rel.relative(d))).is(net.minecraft.tags.BlockTags.DOORS),
+                            "mueble al lado de la puerta en " + rel);
+                }
+                if (furnace) {
+                    var facing = state.getValue(net.minecraft.world.level.block.FurnaceBlock.FACING);
+                    h.assertTrue(level.getBlockState(h.absolutePos(rel.relative(facing.getOpposite())))
+                            .is(net.minecraft.world.level.block.Blocks.STONE), "mueble de espaldas a la pared en " + rel);
+                }
+                if (barrel) {
+                    String table = level.getBlockEntity(h.absolutePos(rel)).saveWithoutMetadata().getString("LootTable");
+                    h.assertTrue(table.startsWith("vectorga:chests/") && !table.contains("ciudad"), "tabla del mueble: " + table);
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "amueblado")
+    public static void missingBlocksAreSkipped(GameTestHelper h) {
+        buildRoom(h);
+        h.assertTrue(furnishSomething(h, id -> null) == 0, "puso muebles sin bloques");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "amueblado")
+    public static void barrelsNeverReplaceFurniture(GameTestHelper h) {
+        buildRoom(h);
+        furnishSomething(h, VectorgaGameTests::vanilla);
+        ServerLevel level = h.getLevel();
+        java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> before = new java.util.HashMap<>();
+        for (int x = 3; x <= 10; x++) {
+            for (int z = 3; z <= 10; z++) {
+                var p = h.absolutePos(new net.minecraft.core.BlockPos(x, 2, z));
+                if (!level.getBlockState(p).isAir()) {
+                    before.put(p, level.getBlockState(p));
+                }
+            }
+        }
+        net.minecraft.core.BlockPos origin = h.absolutePos(net.minecraft.core.BlockPos.ZERO);
+        int floorY = h.absolutePos(new net.minecraft.core.BlockPos(0, 1, 0)).getY();
+        com.vectorga.city.CityEvents.fillFloor(level, origin, floorY, 3, 1.0, 2, 7L);
+        before.forEach((p, s) -> h.assertTrue(level.getBlockState(p).equals(s), "un barril pisó un mueble en " + p));
+        h.succeed();
+    }
 }
