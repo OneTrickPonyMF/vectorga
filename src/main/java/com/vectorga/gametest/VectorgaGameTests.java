@@ -350,8 +350,10 @@ public class VectorgaGameTests {
                 }
                 if (furnace) {
                     var facing = state.getValue(net.minecraft.world.level.block.FurnaceBlock.FACING);
-                    h.assertTrue(level.getBlockState(h.absolutePos(rel.relative(facing.getOpposite())))
-                            .is(net.minecraft.world.level.block.Blocks.STONE), "mueble de espaldas a la pared en " + rel);
+                    // El horno hace de mueble de Refurbished: su "facing" apunta a la pared porque el frente de
+                    // esos muebles es el lado contrario (Furnishing.frontOppositeToFacing).
+                    h.assertTrue(level.getBlockState(h.absolutePos(rel.relative(facing)))
+                            .is(net.minecraft.world.level.block.Blocks.STONE), "mueble de espaldas a la habitación en " + rel);
                 }
                 if (barrel) {
                     String table = level.getBlockEntity(h.absolutePos(rel)).saveWithoutMetadata().getString("LootTable");
