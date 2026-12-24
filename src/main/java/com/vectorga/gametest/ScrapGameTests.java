@@ -164,4 +164,23 @@ public class ScrapGameTests {
         h.assertTrue("tacz:glock_17".equals(gun.getGunId(out).toString()), "da otra arma: " + gun.getGunId(out));
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "chatarra_recetas")
+    public static void noGunSmithRecipeGivesAir(GameTestHelper h) {
+        java.util.List<String> empty = new java.util.ArrayList<>();
+        int total = 0;
+        for (Recipe<?> r : h.getLevel().getRecipeManager().getRecipes()) {
+            if (r instanceof GunSmithTableRecipe g) {
+                total++;
+                net.minecraft.world.item.ItemStack out = g.getOutput();
+                if (out == null || out.isEmpty()) {
+                    empty.add(g.getId().toString());
+                }
+            }
+        }
+        h.assertTrue(total > 50, "pocas recetas de la mesa de armas: " + total);
+        h.assertTrue(empty.isEmpty(), empty.size() + " de " + total + " recetas dan aire, por ejemplo "
+                + empty.subList(0, Math.min(5, empty.size())));
+        h.succeed();
+    }
 }
