@@ -35,10 +35,10 @@ public final class ScrapperClick {
     }
 
     @SubscribeEvent
-    public static void onOverlay(net.minecraftforge.client.event.RenderGuiOverlayEvent.Post event) {
+    public static void onOverlay(net.minecraftforge.client.event.RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!event.getOverlay().id().equals(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.CROSSHAIR.id())
-                || mc.player == null || mc.level == null || mc.screen != null
+        // RenderGuiEvent y no la mira: TACZ esconde la mira de Minecraft cuando tenés un arma en la mano.
+        if (mc.player == null || mc.level == null || mc.screen != null
                 || !(mc.hitResult instanceof BlockHitResult hit)) {
             return;
         }

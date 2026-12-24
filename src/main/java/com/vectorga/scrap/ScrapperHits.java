@@ -17,18 +17,23 @@ public final class ScrapperHits {
 
     @SubscribeEvent
     public static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
-        if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START
+        // Solo del lado del servidor: si se cancela en el cliente, el golpe ni siquiera le llega al servidor.
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START
                 || !ScrapperBridge.isHammer(event.getEntity().getMainHandItem())) {
             return;
         }
-        BlockPos main = ScrapperBridge.mainPos(event.getLevel().getBlockState(event.getPos()), event.getPos());
+        BlockPos main = ScrapperBridge.mainPos(level.getBlockState(event.getPos()), event.getPos());
         if (main == null) {
             return;
         }
         event.setCanceled(true);
-        if (event.getLevel() instanceof ServerLevel level
-                && COOLDOWN.tryHit(event.getEntity().getUUID(), level.getGameTime())) {
+        if (COOLDOWN.tryHit(event.getEntity().getUUID(), level.getGameTime())) {
             net.minecraft.world.item.ItemStack in = ScrapperBridge.input(level, main);
+            if (!in.isEmpty()) {
+                com.vectorga.VectorgaMod.LOGGER.info("Vectorga: golpe de martillo en la mesa: {}",
+                        ScrapperBridge.diagnose(in));
+            }
             if (!in.isEmpty() && !ScrapperBridge.scrappable(in)) {
                 com.vectorga.VectorgaMod.LOGGER.warn("Vectorga: la mesa no reconoce lo que tiene puesto: {}",
                         ScrapperBridge.diagnose(in));
