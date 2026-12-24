@@ -1,0 +1,24 @@
+{
+ "filler": "#",
+ "rubble": "}",
+ "minfloors": 1,
+ "maxfloors": 1,
+ "mincellars": 1,
+ "maxcellars": 1,
+ "parts": [
+  {
+   "part": "vectorga:armeria_planta",
+   "ground": true,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:armeria_techo",
+   "top": true
+  },
+  {
+   "part": "vectorga:armeria_sotano",
+   "cellar": true
+  }
+ ]
+}

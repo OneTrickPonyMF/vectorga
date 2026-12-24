@@ -1,0 +1,14 @@
+{
+ "dimx": 2,
+ "dimz": 2,
+ "buildings": [
+  [
+   "vectorga:supermercado00",
+   "vectorga:supermercado01"
+  ],
+  [
+   "vectorga:supermercado10",
+   "vectorga:supermercado11"
+  ]
+ ]
+}

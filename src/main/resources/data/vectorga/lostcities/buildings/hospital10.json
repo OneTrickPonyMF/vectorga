@@ -1,0 +1,32 @@
+{
+ "filler": "#",
+ "rubble": "}",
+ "minfloors": 4,
+ "maxfloors": 6,
+ "mincellars": 0,
+ "maxcellars": 0,
+ "parts": [
+  {
+   "part": "vectorga:hospital_10_planta",
+   "ground": true,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:hospital_10_sala",
+   "ground": false,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:hospital_10_quirofano",
+   "ground": false,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:hospital_10_techo",
+   "top": true
+  }
+ ]
+}

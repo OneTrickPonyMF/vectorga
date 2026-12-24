@@ -1,0 +1,26 @@
+{
+ "filler": "#",
+ "rubble": "}",
+ "minfloors": 1,
+ "maxfloors": 2,
+ "mincellars": 0,
+ "maxcellars": 0,
+ "parts": [
+  {
+   "part": "vectorga:supermercado_00_planta",
+   "ground": true,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:supermercado_00_piso",
+   "ground": false,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:supermercado_00_techo",
+   "top": true
+  }
+ ]
+}

@@ -1,0 +1,146 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": [
+  {
+   "char": "w",
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "char": "f",
+   "block": "minecraft:polished_andesite"
+  },
+  {
+   "char": "C",
+   "block": "minecraft:chest[facing=east]",
+   "loot": "chestloot"
+  },
+  {
+   "char": "c",
+   "block": "minecraft:chest[facing=west]",
+   "loot": "chestloot"
+  },
+  {
+   "char": "s",
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "char": "h",
+   "block": "minecraft:ladder[facing=west]"
+  },
+  {
+   "char": "n",
+   "block": "minecraft:lantern[hanging=true]"
+  }
+ ],
+ "slices": [
+  [
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff"
+  ],
+  [
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w   s  s  s    w",
+   "wC  s  s  s  c w",
+   "w   s  s  s    w",
+   "w              w",
+   "wC           c w",
+   "w              w",
+   "w              w",
+   "wC             w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w             hw",
+   "wwwwwwwwwwwwwwww"
+  ],
+  [
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w   s  s  s    w",
+   "w   s  s  s    w",
+   "w   s  s  s    w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w             hw",
+   "wwwwwwwwwwwwwwww"
+  ],
+  [
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w             hw",
+   "wwwwwwwwwwwwwwww"
+  ],
+  [
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w             hw",
+   "wwwwwwwwwwwwwwww"
+  ],
+  [
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w      n       w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w             hw",
+   "wwwwwwwwwwwwwwww"
+  ]
+ ]
+}

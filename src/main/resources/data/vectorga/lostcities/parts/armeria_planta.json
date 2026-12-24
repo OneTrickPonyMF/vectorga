@@ -1,0 +1,165 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": [
+  {
+   "char": "w",
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "char": "f",
+   "block": "minecraft:polished_andesite"
+  },
+  {
+   "char": "v",
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "char": "a",
+   "block": "minecraft:polished_andesite"
+  },
+  {
+   "char": "b",
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "char": "s",
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "char": "l",
+   "block": "minecraft:barrel[facing=up]",
+   "loot": "chestloot"
+  },
+  {
+   "char": "o",
+   "block": "minecraft:barrel[facing=up]"
+  },
+  {
+   "char": "i",
+   "block": "minecraft:iron_door[facing=north,half=lower,hinge=left]"
+  },
+  {
+   "char": "I",
+   "block": "minecraft:iron_door[facing=north,half=upper,hinge=left]"
+  },
+  {
+   "char": "L",
+   "block": "minecraft:lever[face=wall,facing=north]"
+  },
+  {
+   "char": "h",
+   "block": "minecraft:ladder[facing=west]"
+  }
+ ],
+ "slices": [
+  [
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffhf",
+   "ffffffffffffffff"
+  ],
+  [
+   "wwwwwww  wwwwwww",
+   "w              w",
+   "w              w",
+   "wl             w",
+   "w              w",
+   "w aaaaaaaaaaa  w",
+   "ws             w",
+   "ws            lw",
+   "ws      Lo     w",
+   "wwwwwwwiwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w             hw",
+   "wwwwwwwwwwwwwwww"
+  ],
+  [
+   "wwwvvww  wwvvwww",
+   "w              w",
+   "w              w",
+   "v              v",
+   "v              v",
+   "w bbbbbbbbbbb  w",
+   "ws             w",
+   "vs             v",
+   "vs             v",
+   "wwwwwwwIwwwwwwww",
+   "w              w",
+   "v              v",
+   "v              v",
+   "w              w",
+   "w              w",
+   "wwwvvwwvvwwvvwww"
+  ],
+  [
+   "wwwvvwwvvwwvvwww",
+   "w              w",
+   "w              w",
+   "v              v",
+   "v              v",
+   "w bbbbbbbbbbb  w",
+   "w              w",
+   "v              v",
+   "v              v",
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "v              v",
+   "v              v",
+   "w              w",
+   "w              w",
+   "wwwvvwwvvwwvvwww"
+  ],
+  [
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "wwwwwwwwwwwwwwww"
+  ],
+  [
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "wwwwwwwwwwwwwwww"
+  ]
+ ]
+}

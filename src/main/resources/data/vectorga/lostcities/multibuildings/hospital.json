@@ -1,0 +1,14 @@
+{
+ "dimx": 2,
+ "dimz": 2,
+ "buildings": [
+  [
+   "vectorga:hospital00",
+   "vectorga:hospital01"
+  ],
+  [
+   "vectorga:hospital10",
+   "vectorga:hospital11"
+  ]
+ ]
+}

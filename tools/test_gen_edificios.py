@@ -79,7 +79,7 @@ check(floors("farmacia") == (1, 2), "farmacia: pisos")
 check(floors("estacionamiento") == (3, 4), "estacionamiento: pisos")
 check(floors("comisaria") == (2, 3), "comisaría: pisos")
 
-if os.path.exists(os.path.join(BASE, "buildings", "armeria.json")):
+if True:
     a = building("armeria")
     check(a["mincellars"] == a["maxcellars"] == 1 and a["minfloors"] == a["maxfloors"] == 1, "armería: planta y sótano")
     cellar = load("parts", next(x for x in a["parts"] if x.get("cellar"))["part"].split(":")[1])

@@ -335,6 +335,198 @@ comisaria_piso = c2.save()
 comisaria_techo = roof("comisaria_techo", "minecraft:stone_brick_slab[type=bottom]", "minecraft:stone_brick_wall")
 building("comisaria", (2, 3), [comisaria_planta], [comisaria_piso], [comisaria_techo])
 
+# ---------------------------------------------------------------- armería (planta baja y sótano)
+r = Part("armeria_planta")
+shell(r, r.p("w", "minecraft:stone_bricks"), r.p("f", "minecraft:polished_andesite"), r.p("v", "minecraft:iron_bars"),
+      entrance=7)
+r.p("a", "minecraft:polished_andesite")
+r.p("b", "minecraft:iron_bars")
+r.p("s", "minecraft:spruce_planks")
+r.p("l", "minecraft:barrel[facing=up]", loot=True)
+r.p("o", "minecraft:barrel[facing=up]")
+r.p("i", "minecraft:iron_door[facing=north,half=lower,hinge=left]")
+r.p("I", "minecraft:iron_door[facing=north,half=upper,hinge=left]")
+r.p("L", "minecraft:lever[face=wall,facing=north]")
+r.p("h", "minecraft:ladder[facing=west]")
+# mostrador blindado: andesita con rejas encima, con paso a un costado
+r.fill(2, 1, 5, 12, 1, 5, "a")
+r.fill(2, 2, 5, 12, 3, 5, "b")
+# estantes vacíos contra las paredes y 2 barriles con loot
+for z in range(6, 9):
+    r.set(1, 1, z, "s")
+    r.set(1, 2, z, "s")
+r.set(14, 1, 7, "l")
+r.set(1, 1, 3, "l")
+# trastienda cerrada con puerta de hierro; la palanca está del lado del local, a ras del piso, tapada por un barril
+r.fill(1, 1, 9, 14, 5, 9, "w")
+r.set(7, 1, 9, "i")
+r.set(7, 2, 9, "I")
+r.set(8, 1, 8, "L")
+r.set(9, 1, 8, "o")
+# escalera de mano al sótano en la trastienda
+r.set(14, 0, 14, "h")
+r.set(14, 1, 14, "h")
+armeria_planta = r.save()
+
+rs = Part("armeria_sotano")
+shell(rs, rs.p("w", "minecraft:stone_bricks"), rs.p("f", "minecraft:polished_andesite"))
+rs.p("C", "minecraft:chest[facing=east]", loot=True)
+rs.p("c", "minecraft:chest[facing=west]", loot=True)
+rs.p("s", "minecraft:spruce_planks")
+rs.p("h", "minecraft:ladder[facing=west]")
+rs.p("n", "minecraft:lantern[hanging=true]")
+for z in (3, 6, 9):
+    rs.set(1, 1, z, "C")
+rs.set(13, 1, 3, "c")
+rs.set(13, 1, 6, "c")
+for x in range(4, 11, 3):
+    rs.fill(x, 1, 2, x, 2, 4, "s")
+for y in range(1, 6):
+    rs.set(14, y, 14, "h")
+rs.set(7, 5, 7, "n")
+armeria_sotano = rs.save()
+armeria_techo = roof("armeria_techo", "minecraft:stone_brick_slab[type=bottom]", "minecraft:stone_brick_wall")
+building("armeria", (1, 1), [armeria_planta], [], [armeria_techo], [armeria_sotano], cellars=(1, 1))
+
+
+def multibuilding(name, rows):
+    os.makedirs(os.path.join(OUT, "multibuildings"), exist_ok=True)
+    with open(os.path.join(OUT, "multibuildings", name + ".json"), "w") as f:
+        json.dump({"dimx": 2, "dimz": 2, "buildings": rows}, f, indent=1)
+
+
+def sides(cx, cz):
+    """Lados con pared exterior del chunk (cx, cz) dentro de un edificio de 2x2."""
+    return ("w" if cx == 0 else "e") + ("n" if cz == 0 else "s")
+
+
+def ladder_up(part, x, z, facing, ground_hole):
+    """Escalera de mano de y=1 a y=5; con ground_hole también atraviesa el piso (viene de abajo)."""
+    part.p("h", "minecraft:ladder[facing=%s]" % facing)
+    for y in range(0 if ground_hole else 1, 6):
+        part.set(x, y, z, "h")
+
+
+# ---------------------------------------------------------------- supermercado (2x2 chunks, 1 a 2 pisos)
+rows = [[None, None], [None, None]]
+for cx in (0, 1):
+    for cz in (0, 1):
+        tag = "%d%d" % (cx, cz)
+        walls = sides(cx, cz)
+        g = Part("supermercado_%s_planta" % tag)
+        shell(g, g.p("w", "minecraft:light_gray_concrete"), g.p("f", "minecraft:smooth_stone"),
+              g.p("v", "minecraft:glass_pane"), walls=walls, entrance=7 if cz == 0 else None, entrance_w=2)
+        g.p("s", "minecraft:white_concrete")
+        g.p("l", "minecraft:barrel[facing=up]", loot=True)
+        g.p("o", "minecraft:barrel[facing=up]")
+        g.p("m", "minecraft:smooth_quartz_slab[type=top]")
+        g.p("y", "minecraft:yellow_concrete")
+        if cz == 0:
+            # cajas junto a la entrada y el comienzo de las góndolas
+            for x in (3, 11):
+                g.fill(x, 1, 3, x + 1, 1, 3, "m")
+            for x in (3, 7, 11):
+                g.fill(x, 1, 7, x, 2, 15, "s")
+                g.set(x, 1, 7, "l")
+            g.set(1, 0, 2, "y")
+        else:
+            # góndolas que siguen y depósito al fondo
+            for x in (3, 7, 11):
+                g.fill(x, 1, 0, x, 2, 8, "s")
+            g.fill(0 if cx == 1 else 1, 1, 10, 15 if cx == 0 else 14, 5, 10, "w")
+            g.set(7, 1, 10, " ")
+            g.set(7, 2, 10, " ")
+            for x in range(2, 14, 3):
+                g.set(x, 1, 13, "l" if x % 2 else "o")
+                g.set(x, 2, 13, "o")
+            if cx == 1:
+                ladder_up(g, 14, 14, "west", False)
+        sp = g.save()
+        u = Part("supermercado_%s_piso" % tag)
+        shell(u, u.p("w", "minecraft:light_gray_concrete"), u.p("f", "minecraft:smooth_stone"),
+              u.p("v", "minecraft:glass_pane"), walls=walls)
+        u.p("l", "minecraft:barrel[facing=up]", loot=True)
+        u.p("o", "minecraft:barrel[facing=up]")
+        for x in range(3, 13, 4):
+            u.set(x, 1, 3, "o")
+            u.set(x, 1, 12, "l")
+        if cx == 1 and cz == 1:
+            ladder_up(u, 14, 14, "west", True)
+        su = u.save()
+        t = roof("supermercado_%s_techo" % tag, "minecraft:smooth_stone_slab[type=bottom]",
+                 "minecraft:light_gray_concrete", walls=walls)
+        building("supermercado" + tag, (1, 2), [sp], [su], [t])
+        rows[cx][cz] = "vectorga:supermercado" + tag
+multibuilding("supermercado", rows)
+
+# ---------------------------------------------------------------- hospital (2x2 chunks, 4 a 6 pisos)
+rows = [[None, None], [None, None]]
+for cx in (0, 1):
+    for cz in (0, 1):
+        tag = "%d%d" % (cx, cz)
+        walls = sides(cx, cz)
+        g = Part("hospital_%s_planta" % tag)
+        shell(g, g.p("w", "minecraft:white_concrete"), g.p("f", "minecraft:smooth_quartz"),
+              g.p("v", "minecraft:glass_pane"), walls=walls, entrance=12 if (cz == 0 and cx == 0) else None,
+              entrance_w=4)
+        g.p("e", "minecraft:white_bed[facing=north,part=head]")
+        g.p("E", "minecraft:white_bed[facing=north,part=foot]")
+        g.p("m", "minecraft:quartz_slab[type=top]")
+        g.p("C", "minecraft:chest[facing=north]", loot=True)
+        g.p("l", "minecraft:barrel[facing=up]", loot=True)
+        g.p("x", "minecraft:lime_concrete")
+        if cz == 0:
+            # guardia: mostrador y camas
+            g.fill(3, 1, 4, 9, 1, 4, "m")
+            for x in (3, 6, 9):
+                g.set(x, 1, 9, "e")
+                g.set(x, 1, 10, "E")
+            if cx == 0:
+                for (x, y) in ((13, 4), (14, 4), (13, 5), (14, 5)):
+                    g.set(x, y, 0, "x")
+        else:
+            # farmacia interna
+            g.fill(1, 1, 6, 14, 5, 6, "w")
+            g.set(7, 1, 6, " ")
+            g.set(7, 2, 6, " ")
+            for x in (2, 5, 8, 11):
+                g.set(x, 1, 13, "C")
+            g.set(13, 1, 9, "l")
+            if cx == 1:
+                ladder_up(g, 14, 14, "west", False)
+        hp = g.save()
+        uppers = []
+        for kind in ("sala", "quirofano"):
+            u = Part("hospital_%s_%s" % (tag, kind))
+            shell(u, u.p("w", "minecraft:white_concrete"), u.p("f", "minecraft:smooth_quartz"),
+                  u.p("v", "minecraft:glass_pane"), walls=walls)
+            u.p("e", "minecraft:white_bed[facing=south,part=head]")
+            u.p("E", "minecraft:white_bed[facing=south,part=foot]")
+            u.p("g", "minecraft:white_stained_glass_pane")
+            u.p("l", "minecraft:barrel[facing=up]", loot=True)
+            u.p("q", "minecraft:smooth_quartz")
+            u.p("n", "minecraft:lantern[hanging=true]")
+            if kind == "sala":
+                for x in (2, 6, 10):
+                    u.set(x, 1, 2, "e")
+                    u.set(x, 1, 3, "E")
+                    u.fill(x + 2, 1, 1, x + 2, 2, 3, "g")
+                u.set(13, 1, 12, "l")
+            else:
+                u.fill(6, 1, 7, 8, 1, 8, "q")
+                u.set(7, 5, 7, "n")
+                u.set(7, 5, 8, "n")
+                u.set(2, 1, 12, "l")
+                u.set(12, 1, 2, "l")
+            if cx == 1 and cz == 1:
+                ladder_up(u, 14, 14, "west", True)
+            uppers.append(u.save())
+        t = roof("hospital_%s_techo" % tag, "minecraft:smooth_stone_slab[type=bottom]", "minecraft:white_concrete",
+                 walls=walls)
+        building("hospital" + tag, (4, 6), [hp], uppers, [t])
+        rows[cx][cz] = "vectorga:hospital" + tag
+multibuilding("hospital", rows)
+
 if PREVIEW:
     from PIL import Image
     COLORS = {"concrete": (150, 150, 150), "white": (235, 235, 235), "glass": (170, 210, 235), "brick": (150, 70, 50),
