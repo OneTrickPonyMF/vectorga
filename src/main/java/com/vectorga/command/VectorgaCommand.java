@@ -39,7 +39,67 @@ public final class VectorgaCommand {
                                 .then(Commands.literal("luciernagas").executes(c -> place(c.getSource(),
                                         com.vectorga.outpost.Variant.LUCIERNAGAS))))
                         .then(Commands.literal("reponer").executes(c -> restock(c.getSource()))))
-                .then(Commands.literal("puestos").executes(c -> list(c.getSource()))));
+                .then(Commands.literal("puestos").executes(c -> list(c.getSource())))
+                .then(Commands.literal("edificios")
+                        .executes(c -> ownBuildings(c.getSource(), 32))
+                        .then(Commands.argument("radio", IntegerArgumentType.integer(1, 64))
+                                .executes(c -> ownBuildings(c.getSource(), IntegerArgumentType.getInteger(c, "radio"))))));
+    }
+
+    /** Lista los edificios propios cercanos (radio en chunks), el más cercano primero. */
+    private static int ownBuildings(CommandSourceStack src, int radius) {
+        net.minecraft.server.level.ServerLevel level = src.getLevel();
+        mcjty.lostcities.api.ILostCities api = mcjty.lostcities.LostCities.lostCitiesImp;
+        mcjty.lostcities.api.ILostCityInformation info = api == null ? null : api.getLostInfo(level);
+        if (info == null) {
+            src.sendSuccess(() -> Component.literal("Este mundo no tiene ciudades de Lost Cities"), false);
+            return 0;
+        }
+        net.minecraft.core.BlockPos here = net.minecraft.core.BlockPos.containing(src.getPosition());
+        int pcx = here.getX() >> 4;
+        int pcz = here.getZ() >> 4;
+        java.util.List<String[]> found = new java.util.ArrayList<>();
+        java.util.List<Double> dist = new java.util.ArrayList<>();
+        java.util.Set<String> seenMulti = new java.util.HashSet<>();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                mcjty.lostcities.api.ILostChunkInfo ch = info.getChunkInfo(pcx + dx, pcz + dz);
+                if (ch == null || !ch.isCity() || ch.getBuildingId() == null) {
+                    continue;
+                }
+                var type = com.vectorga.city.OwnBuildings.typeOf(ch.getBuildingId().toString());
+                if (type.isEmpty()) {
+                    continue;
+                }
+                int x = ((pcx + dx) << 4) + 8;
+                int z = ((pcz + dz) << 4) + 8;
+                if (com.vectorga.city.OwnBuildings.MULTI.contains(type.get())) {
+                    String id = ch.getBuildingId().getPath();
+                    int ox = id.charAt(id.length() - 2) - '0';
+                    int oz = id.charAt(id.length() - 1) - '0';
+                    String key = type.get() + "@" + (pcx + dx - ox) + "," + (pcz + dz - oz);
+                    if (!seenMulti.add(key)) {
+                        continue;
+                    }
+                }
+                found.add(new String[]{type.get(), x + " " + z});
+                dist.add(Math.sqrt((double) (x - here.getX()) * (x - here.getX()) + (double) (z - here.getZ()) * (z - here.getZ())));
+            }
+        }
+        java.util.List<Integer> order = new java.util.ArrayList<>();
+        for (int i = 0; i < found.size(); i++) {
+            order.add(i);
+        }
+        order.sort(java.util.Comparator.comparingDouble(dist::get));
+        if (order.isEmpty()) {
+            src.sendSuccess(() -> Component.literal("No hay edificios propios en " + radius + " chunks a la redonda"), false);
+        }
+        for (int i : order) {
+            String[] f = found.get(i);
+            long d = Math.round(dist.get(i));
+            src.sendSuccess(() -> Component.literal(f[0] + " en " + f[1] + " (a " + d + " bloques)"), false);
+        }
+        return order.size();
     }
 
     private static int place(CommandSourceStack src, com.vectorga.outpost.Variant v) {
