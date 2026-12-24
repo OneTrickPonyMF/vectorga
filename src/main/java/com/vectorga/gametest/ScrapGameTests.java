@@ -46,7 +46,12 @@ public class ScrapGameTests {
         int scrap = count(r.getInputs(), ModItems.CHATARRA.get());
         int copper = count(r.getInputs(), Items.COPPER_INGOT);
         int powder = count(r.getInputs(), Items.GUNPOWDER);
-        h.assertTrue(scrap == 5, "chatarra " + scrap);
+        StringBuilder in = new StringBuilder();
+        for (GunSmithTableIngredient i : r.getInputs()) {
+            in.append(java.util.Arrays.stream(i.getIngredient().getItems()).map(x -> x.getItem().toString()).toList())
+                    .append('x').append(i.getCount()).append(' ');
+        }
+        h.assertTrue(scrap == 5, "chatarra " + scrap + " entradas " + in + " convertidas " + ScrapRecipes.lastChanged);
         h.assertTrue(copper == 0, "sigue pidiendo cobre: " + copper);
         h.assertTrue(powder == 2, "pólvora " + powder);
         h.succeed();

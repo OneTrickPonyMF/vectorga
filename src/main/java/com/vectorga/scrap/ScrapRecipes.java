@@ -41,6 +41,8 @@ public final class ScrapRecipes extends SimpleJsonResourceReloadListener {
     }
 
     private final RecipeManager recipes;
+    /** Cuántas recetas se convirtieron en la última carga (para las pruebas). */
+    public static volatile int lastChanged = -1;
 
     public ScrapRecipes(RecipeManager recipes) {
         super(new Gson(), "chatarra");
@@ -72,6 +74,7 @@ public final class ScrapRecipes extends SimpleJsonResourceReloadListener {
             if (changed > 0) {
                 recipes.replaceRecipes(all);
             }
+            lastChanged = changed;
             VectorgaMod.LOGGER.info("Vectorga: {} recetas de la mesa de armero pasan a usar chatarra", changed);
         } catch (RuntimeException | LinkageError e) {
             VectorgaMod.LOGGER.warn("Vectorga: no pude convertir las recetas de TACZ a chatarra", e);
