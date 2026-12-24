@@ -1,29 +1,31 @@
 {
  "xsize": 16,
  "zsize": 16,
- "palette": [
-  {
-   "char": "w",
-   "block": "minecraft:light_gray_concrete"
-  },
-  {
-   "char": "f",
-   "block": "minecraft:smooth_stone"
-  },
-  {
-   "char": "v",
-   "block": "minecraft:glass_pane"
-  },
-  {
-   "char": "l",
-   "block": "minecraft:barrel[facing=up]",
-   "loot": "chestloot"
-  },
-  {
-   "char": "o",
-   "block": "minecraft:barrel[facing=up]"
-  }
- ],
+ "palette": {
+  "palette": [
+   {
+    "char": "w",
+    "block": "minecraft:light_gray_concrete"
+   },
+   {
+    "char": "f",
+    "block": "minecraft:smooth_stone"
+   },
+   {
+    "char": "v",
+    "block": "minecraft:glass_pane"
+   },
+   {
+    "char": "l",
+    "block": "minecraft:barrel[facing=up]",
+    "loot": "chestloot"
+   },
+   {
+    "char": "o",
+    "block": "minecraft:barrel[facing=up]"
+   }
+  ]
+ },
  "slices": [
   [
    "ffffffffffffffff",

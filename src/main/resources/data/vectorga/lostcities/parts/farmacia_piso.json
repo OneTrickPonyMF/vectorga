@@ -1,33 +1,35 @@
 {
  "xsize": 16,
  "zsize": 16,
- "palette": [
-  {
-   "char": "w",
-   "block": "minecraft:white_concrete"
-  },
-  {
-   "char": "f",
-   "block": "minecraft:spruce_planks"
-  },
-  {
-   "char": "v",
-   "block": "minecraft:glass_pane"
-  },
-  {
-   "char": "l",
-   "block": "minecraft:barrel[facing=up]",
-   "loot": "chestloot"
-  },
-  {
-   "char": "t",
-   "block": "minecraft:spruce_slab[type=top]"
-  },
-  {
-   "char": "K",
-   "block": "minecraft:quartz_stairs[facing=north]"
-  }
- ],
+ "palette": {
+  "palette": [
+   {
+    "char": "w",
+    "block": "minecraft:white_concrete"
+   },
+   {
+    "char": "f",
+    "block": "minecraft:spruce_planks"
+   },
+   {
+    "char": "v",
+    "block": "minecraft:glass_pane"
+   },
+   {
+    "char": "l",
+    "block": "minecraft:barrel[facing=up]",
+    "loot": "chestloot"
+   },
+   {
+    "char": "t",
+    "block": "minecraft:spruce_slab[type=top]"
+   },
+   {
+    "char": "K",
+    "block": "minecraft:quartz_stairs[facing=north]"
+   }
+  ]
+ },
  "slices": [
   [
    "ffffffffffffffff",

@@ -45,7 +45,7 @@ class Part:
         return self.g[y][z][x]
 
     def save(self):
-        data = {"xsize": N, "zsize": N, "palette": list(self.pal.values()),
+        data = {"xsize": N, "zsize": N, "palette": {"palette": list(self.pal.values())},
                 "slices": [["".join(self.g[y][z]) for z in range(N)] for y in range(H)]}
         os.makedirs(os.path.join(OUT, "parts"), exist_ok=True)
         with open(os.path.join(OUT, "parts", self.name + ".json"), "w") as f:

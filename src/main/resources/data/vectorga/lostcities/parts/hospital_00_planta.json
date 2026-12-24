@@ -1,46 +1,48 @@
 {
  "xsize": 16,
  "zsize": 16,
- "palette": [
-  {
-   "char": "w",
-   "block": "minecraft:white_concrete"
-  },
-  {
-   "char": "f",
-   "block": "minecraft:smooth_quartz"
-  },
-  {
-   "char": "v",
-   "block": "minecraft:glass_pane"
-  },
-  {
-   "char": "e",
-   "block": "minecraft:white_bed[facing=north,part=head]"
-  },
-  {
-   "char": "E",
-   "block": "minecraft:white_bed[facing=north,part=foot]"
-  },
-  {
-   "char": "m",
-   "block": "minecraft:quartz_slab[type=top]"
-  },
-  {
-   "char": "C",
-   "block": "minecraft:chest[facing=north]",
-   "loot": "chestloot"
-  },
-  {
-   "char": "l",
-   "block": "minecraft:barrel[facing=up]",
-   "loot": "chestloot"
-  },
-  {
-   "char": "x",
-   "block": "minecraft:lime_concrete"
-  }
- ],
+ "palette": {
+  "palette": [
+   {
+    "char": "w",
+    "block": "minecraft:white_concrete"
+   },
+   {
+    "char": "f",
+    "block": "minecraft:smooth_quartz"
+   },
+   {
+    "char": "v",
+    "block": "minecraft:glass_pane"
+   },
+   {
+    "char": "e",
+    "block": "minecraft:white_bed[facing=north,part=head]"
+   },
+   {
+    "char": "E",
+    "block": "minecraft:white_bed[facing=north,part=foot]"
+   },
+   {
+    "char": "m",
+    "block": "minecraft:quartz_slab[type=top]"
+   },
+   {
+    "char": "C",
+    "block": "minecraft:chest[facing=north]",
+    "loot": "chestloot"
+   },
+   {
+    "char": "l",
+    "block": "minecraft:barrel[facing=up]",
+    "loot": "chestloot"
+   },
+   {
+    "char": "x",
+    "block": "minecraft:lime_concrete"
+   }
+  ]
+ },
  "slices": [
   [
    "ffffffffffffffff",

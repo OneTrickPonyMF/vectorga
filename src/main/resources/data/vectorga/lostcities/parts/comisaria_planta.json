@@ -1,61 +1,63 @@
 {
  "xsize": 16,
  "zsize": 16,
- "palette": [
-  {
-   "char": "w",
-   "block": "minecraft:stone_bricks"
-  },
-  {
-   "char": "f",
-   "block": "minecraft:polished_andesite"
-  },
-  {
-   "char": "v",
-   "block": "minecraft:glass_pane"
-  },
-  {
-   "char": "u",
-   "block": "minecraft:blue_concrete"
-  },
-  {
-   "char": "b",
-   "block": "minecraft:iron_bars"
-  },
-  {
-   "char": "m",
-   "block": "minecraft:spruce_slab[type=top]"
-  },
-  {
-   "char": "C",
-   "block": "minecraft:chest[facing=north]",
-   "loot": "chestloot"
-  },
-  {
-   "char": "i",
-   "block": "minecraft:iron_door[facing=north,half=lower,hinge=left]"
-  },
-  {
-   "char": "I",
-   "block": "minecraft:iron_door[facing=north,half=upper,hinge=left]"
-  },
-  {
-   "char": "n",
-   "block": "minecraft:stone_button[face=wall,facing=south]"
-  },
-  {
-   "char": "k",
-   "block": "minecraft:stone_brick_stairs[facing=north]"
-  },
-  {
-   "char": "e",
-   "block": "minecraft:white_bed[facing=south,part=head]"
-  },
-  {
-   "char": "E",
-   "block": "minecraft:white_bed[facing=south,part=foot]"
-  }
- ],
+ "palette": {
+  "palette": [
+   {
+    "char": "w",
+    "block": "minecraft:stone_bricks"
+   },
+   {
+    "char": "f",
+    "block": "minecraft:polished_andesite"
+   },
+   {
+    "char": "v",
+    "block": "minecraft:glass_pane"
+   },
+   {
+    "char": "u",
+    "block": "minecraft:blue_concrete"
+   },
+   {
+    "char": "b",
+    "block": "minecraft:iron_bars"
+   },
+   {
+    "char": "m",
+    "block": "minecraft:spruce_slab[type=top]"
+   },
+   {
+    "char": "C",
+    "block": "minecraft:chest[facing=north]",
+    "loot": "chestloot"
+   },
+   {
+    "char": "i",
+    "block": "minecraft:iron_door[facing=north,half=lower,hinge=left]"
+   },
+   {
+    "char": "I",
+    "block": "minecraft:iron_door[facing=north,half=upper,hinge=left]"
+   },
+   {
+    "char": "n",
+    "block": "minecraft:stone_button[face=wall,facing=south]"
+   },
+   {
+    "char": "k",
+    "block": "minecraft:stone_brick_stairs[facing=north]"
+   },
+   {
+    "char": "e",
+    "block": "minecraft:white_bed[facing=south,part=head]"
+   },
+   {
+    "char": "E",
+    "block": "minecraft:white_bed[facing=south,part=foot]"
+   }
+  ]
+ },
  "slices": [
   [
    "ffffffffffffffff",

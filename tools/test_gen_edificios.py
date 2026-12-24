@@ -29,6 +29,10 @@ def building(name):
     return load("buildings", name)
 
 
+def pal(p):
+    return p["palette"]["palette"] if isinstance(p["palette"], dict) else p["palette"]
+
+
 def parts_of(b):
     return [load("parts", x["part"].split(":")[1]) for x in b["parts"]]
 
@@ -61,17 +65,20 @@ for name, p in ALL.items():
     check(p["xsize"] == 16 and p["zsize"] == 16, name + ": tamaño")
     check(len(p["slices"]) == 6 and all(len(s) == 16 and all(len(r) == 16 for r in s) for s in p["slices"]),
           name + ": capas de 16x16 y 6 de alto")
+    # Lost Cities lee la paleta de una parte como {"palette": {"palette": [...]}} (visto en top1x1_5 del jar)
+    check(isinstance(p["palette"], dict) and isinstance(p["palette"].get("palette"), list), name + ": formato de paleta")
+    entries = pal(p)
     used = set("".join("".join(s) for s in p["slices"])) - {" "}
-    chars = {e["char"] for e in p["palette"]}
+    chars = {e["char"] for e in entries}
     check(used <= chars, name + ": caracteres sin paleta " + str(sorted(used - chars)))
-    check(all(e["block"].startswith("minecraft:") for e in p["palette"]), name + ": bloque que no es vanilla")
+    check(all(e["block"].startswith("minecraft:") for e in entries), name + ": bloque que no es vanilla")
 
 for name in ["almacen", "farmacia", "estacionamiento", "comisaria"]:
     b = building(name)
     check(any(x.get("ground") for x in b["parts"]), name + ": sin planta baja")
     check(any(x.get("top") for x in b["parts"]), name + ": sin techo")
     check(all(x["part"].startswith("vectorga:") for x in b["parts"]), name + ": parte sin namespace vectorga")
-    check(any(e.get("loot") == "chestloot" for p in parts_of(b) for e in p["palette"]), name + ": sin loot")
+    check(any(e.get("loot") == "chestloot" for p in parts_of(b) for e in pal(p)), name + ": sin loot")
     check(has_entrance(ground_part(b)), name + ": sin entrada al norte")
 
 check(floors("almacen") == (1, 2), "almacén: pisos")
@@ -83,11 +90,11 @@ if True:
     a = building("armeria")
     check(a["mincellars"] == a["maxcellars"] == 1 and a["minfloors"] == a["maxfloors"] == 1, "armería: planta y sótano")
     cellar = load("parts", next(x for x in a["parts"] if x.get("cellar"))["part"].split(":")[1])
-    loot = {e["char"] for e in cellar["palette"] if e.get("loot")}
+    loot = {e["char"] for e in pal(cellar) if e.get("loot")}
     n = sum(row.count(c) for s in cellar["slices"] for row in s for c in loot)
     check(n >= 4, "armería: sótano con menos de 4 contenedores (" + str(n) + ")")
     g = ground_part(a)
-    blocks = " ".join(e["block"] for e in g["palette"])
+    blocks = " ".join(e["block"] for e in pal(g))
     check("iron_door" in blocks and "lever" in blocks, "armería: falta puerta de hierro o palanca")
     check(has_entrance(g), "armería: sin entrada")
     for multi, fl in (("supermercado", (1, 2)), ("hospital", (4, 6))):
@@ -101,7 +108,7 @@ if True:
 # Las escaleras tienen que llegar hasta y=5 para que desde el último escalón se suba al piso de arriba.
 for name in ["almacen", "farmacia", "comisaria", "estacionamiento"]:
     g = ground_part(building(name))
-    st = {e["char"] for e in g["palette"] if "stairs" in e["block"]}
+    st = {e["char"] for e in pal(g) if "stairs" in e["block"]}
     top = max((y for y in range(6) for row in g["slices"][y] for ch in row if ch in st), default=-1)
     check(top == 5, name + ": la escalera llega solo hasta y=" + str(top))
 
