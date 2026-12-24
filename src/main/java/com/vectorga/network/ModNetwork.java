@@ -24,9 +24,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(TradeActionPacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TradeActionPacket::encode).decoder(TradeActionPacket::decode)
                 .consumerMainThread(TradeActionPacket::handle).add();
-        CHANNEL.messageBuilder(JobTargetsPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(JobTargetsPacket::encode).decoder(JobTargetsPacket::decode)
-                .consumerMainThread(JobTargetsPacket::handle).add();
+        CHANNEL.messageBuilder(JobHudPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(JobHudPacket::encode).decoder(JobHudPacket::decode)
+                .consumerMainThread(JobHudPacket::handle).add();
     }
 
     public static void send(ServerPlayer player, Object message) {

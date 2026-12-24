@@ -1209,4 +1209,34 @@ public class VectorgaGameTests {
         h.assertTrue(r <= 0, "un jugador común pudo colocar un puesto");
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "hud_encargos")
+    public static void hudRowsShowHuntAndGatherProgress(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, h.absoluteVec(new net.minecraft.world.phys.Vec3(1, 2, 1)), false);
+        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+        data.jobsFor(p);
+        int bread = -1;
+        java.util.List<com.vectorga.trade.TradeData.Offer> req = com.vectorga.jobs.JobRequests.get();
+        for (int i = 0; i < req.size(); i++) {
+            if (req.get(i).id().equals("minecraft:bread")) {
+                bread = i;
+            }
+        }
+        int need = req.get(bread).count();
+        com.vectorga.jobs.Job hunt = new com.vectorga.jobs.Job(0, com.vectorga.jobs.JobType.CAZAR, "infectados", 12, 6,
+                null, com.vectorga.jobs.Job.State.ACEPTADO, 7);
+        com.vectorga.jobs.Job gather = new com.vectorga.jobs.Job(1, com.vectorga.jobs.JobType.CONSEGUIR, "pedido:" + bread,
+                1, 5, null, com.vectorga.jobs.Job.State.ACEPTADO, 0);
+        com.vectorga.jobs.Job offered = new com.vectorga.jobs.Job(2, com.vectorga.jobs.JobType.CAZAR, "saqueadores", 4, 6,
+                null, com.vectorga.jobs.Job.State.OFRECIDO, 0);
+        data.setJobs(p.getUUID(), java.util.List.of(hunt, gather, offered));
+        p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.BREAD, 4));
+        java.util.List<com.vectorga.network.JobHudPacket.Row> rows =
+                com.vectorga.jobs.JobGuide.rows(p, data.peek(p.getUUID()));
+        removePlayer(h, p);
+        h.assertTrue(rows.size() == 2, "filas: " + rows.size());
+        h.assertTrue("7/12".equals(rows.get(0).progress()), "cazar: " + rows.get(0).progress());
+        h.assertTrue(("4/" + need).equals(rows.get(1).progress()), "conseguir: " + rows.get(1).progress());
+        h.succeed();
+    }
 }

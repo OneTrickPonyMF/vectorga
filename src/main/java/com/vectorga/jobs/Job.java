@@ -17,6 +17,10 @@ public record Job(int slot, JobType type, String target, int amount, int rewardB
         return new Job(slot, type, t, amount, rewardBase, bonusItem, state, progress);
     }
 
+    public Job withReward(int reward) {
+        return new Job(slot, type, target, amount, reward, bonusItem, state, progress);
+    }
+
     /** Suma avance; si llega a {@code amount} pasa a CUMPLIDO. Solo cuenta si está ACEPTADO. */
     public Job advance(int n) {
         if (state != State.ACEPTADO) {

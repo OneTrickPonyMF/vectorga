@@ -56,5 +56,15 @@
   "vectorga.encargos.r_sin_objetos": "No tenés lo que pide",
   "vectorga.encargos.r_sin_destino": "No hay ciudades cerca para este encargo",
   "vectorga.encargos.guia_recuperar": "Recuperar: %s m al %s",
-  "vectorga.encargos.guia_limpiar": "Limpiar: %s m al %s"
+  "vectorga.encargos.guia_limpiar": "Limpiar: %s m al %s",
+  "vectorga.hud.titulo": "JOBS",
+  "vectorga.hud.cazar_infectados": "Hunt infected",
+  "vectorga.hud.cazar_saqueadores": "Hunt raiders",
+  "vectorga.hud.conseguir": "Gather %s",
+  "vectorga.hud.recuperar": "Recover package",
+  "vectorga.hud.recuperar_esporas": "Recover package (spores)",
+  "vectorga.hud.limpiar": "Clear camp",
+  "vectorga.hud.cobrar": "✔ claim",
+  "key.vectorga.encargos": "Show/hide jobs",
+  "key.categories.vectorga": "Vectorga"
 }

@@ -56,5 +56,15 @@
   "vectorga.encargos.r_sin_objetos": "No tenés lo que pide",
   "vectorga.encargos.r_sin_destino": "No hay ciudades cerca para este encargo",
   "vectorga.encargos.guia_recuperar": "Recuperar: %s m al %s",
-  "vectorga.encargos.guia_limpiar": "Limpiar: %s m al %s"
+  "vectorga.encargos.guia_limpiar": "Limpiar: %s m al %s",
+  "vectorga.hud.titulo": "ENCARGOS",
+  "vectorga.hud.cazar_infectados": "Cazar infectados",
+  "vectorga.hud.cazar_saqueadores": "Cazar saqueadores",
+  "vectorga.hud.conseguir": "Conseguir %s",
+  "vectorga.hud.recuperar": "Recuperar paquete",
+  "vectorga.hud.recuperar_esporas": "Recuperar paquete (esporas)",
+  "vectorga.hud.limpiar": "Limpiar campamento",
+  "vectorga.hud.cobrar": "✔ cobrar",
+  "key.vectorga.encargos": "Mostrar/ocultar encargos",
+  "key.categories.vectorga": "Vectorga"
 }
