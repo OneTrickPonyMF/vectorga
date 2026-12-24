@@ -60,6 +60,8 @@ public final class SporeHud {
                 Component line = Component.translatable("vectorga.esporas.filtro", Masks.clock(s.filterSeconds()),
                         s.spares());
                 box(g, mc, line, width, y, s.filterSeconds() < 30 ? WARN : TEXT);
+            } else if (s.hasMask() && s.secondsIn() > 0) {
+                box(g, mc, Component.translatable("vectorga.esporas.sin_filtro"), width, y, WARN);
             } else if (s.secondsIn() > 0) {
                 box(g, mc, Component.translatable("vectorga.esporas.aviso"), width, y, WARN);
             }

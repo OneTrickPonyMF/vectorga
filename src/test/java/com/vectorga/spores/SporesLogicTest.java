@@ -193,4 +193,11 @@ public class SporesLogicTest {
         }
         assertTrue("a " + a, a > 2800 && a < 3200);
     }
+
+    @org.junit.Test
+    public void unusedMaskComesWithAFullFilter() {
+        org.junit.Assert.assertEquals(300, FilterMath.stored(false, 0, 300));
+        org.junit.Assert.assertEquals(0, FilterMath.stored(true, 0, 300));
+        org.junit.Assert.assertEquals(42, FilterMath.stored(true, 42, 300));
+    }
 }

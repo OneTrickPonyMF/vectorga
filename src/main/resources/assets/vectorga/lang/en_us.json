@@ -89,5 +89,6 @@
   "item.vectorga.cinta": "Duct tape",
   "vectorga.encargos.extra_plano": "(+ weapon blueprint)",
   "vectorga.desguace.poner": "Right click: place on the table",
-  "vectorga.desguace.golpear": "Left click with the hammer to scrap"
+  "vectorga.desguace.golpear": "Left click with the hammer to scrap",
+  "vectorga.esporas.sin_filtro": "Your mask has no filter: carry spare filters"
 }

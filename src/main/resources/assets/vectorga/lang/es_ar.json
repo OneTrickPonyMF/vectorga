@@ -89,5 +89,6 @@
   "item.vectorga.cinta": "Cinta",
   "vectorga.encargos.extra_plano": "(+ plano de arma)",
   "vectorga.desguace.poner": "Click derecho: poner en la mesa",
-  "vectorga.desguace.golpear": "Click izquierdo con el martillo para desarmar"
+  "vectorga.desguace.golpear": "Click izquierdo con el martillo para desarmar",
+  "vectorga.esporas.sin_filtro": "La máscara no tiene filtro: llevá filtros de repuesto"
 }

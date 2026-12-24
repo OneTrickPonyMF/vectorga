@@ -223,9 +223,7 @@ public class SporeGameTests {
     static ItemStack testMask(int filterSeconds) {
         ItemStack m = new ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET);
         m.getOrCreateTag().putBoolean(com.vectorga.spores.Masks.TEST_KEY, true);
-        if (filterSeconds > 0) {
-            com.vectorga.spores.Masks.setFilterSeconds(m, filterSeconds);
-        }
+        com.vectorga.spores.Masks.setFilterSeconds(m, filterSeconds);
         return m;
     }
 
@@ -288,6 +286,21 @@ public class SporeGameTests {
         float health = p.getHealth();
         done(h, p);
         h.assertTrue(health == 18F, "con la máscara vacía la vida es " + health);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_jugador")
+    public static void newMaskComesWithAFilter(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = inSpores(h, -1, 3, false);
+        ItemStack mask = new ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET);
+        mask.getOrCreateTag().putBoolean(com.vectorga.spores.Masks.TEST_KEY, true);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, mask);
+        seconds(p, 10);
+        float health = p.getHealth();
+        int left = com.vectorga.spores.Masks.filterSeconds(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
+        done(h, p);
+        h.assertTrue(health == 20F, "con una máscara nueva recibió daño: " + health);
+        h.assertTrue(left == VectorgaConfig.SPORE_FILTER.get() - 10, "a la máscara nueva le quedan " + left);
         h.succeed();
     }
 

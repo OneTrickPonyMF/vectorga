@@ -31,9 +31,11 @@ public final class Masks {
         return s.is(Items.LEATHER_HELMET) && s.hasTag() && s.getTag().getBoolean(TEST_KEY);
     }
 
+    /** Segundos de filtro; una máscara que nunca se usó viene con un filtro lleno. */
     public static int filterSeconds(ItemStack mask) {
         CompoundTag t = mask.getTag();
-        return t == null ? 0 : t.getInt(FILTER_KEY);
+        boolean has = t != null && t.contains(FILTER_KEY);
+        return FilterMath.stored(has, has ? t.getInt(FILTER_KEY) : 0, com.vectorga.VectorgaConfig.SPORE_FILTER.get());
     }
 
     public static void setFilterSeconds(ItemStack mask, int seconds) {
