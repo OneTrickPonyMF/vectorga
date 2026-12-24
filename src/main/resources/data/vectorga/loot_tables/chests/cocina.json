@@ -142,6 +142,11 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "vectorga:alcohol",
+          "weight": 2
         }
       ]
     }

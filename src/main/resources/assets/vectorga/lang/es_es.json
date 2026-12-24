@@ -81,5 +81,10 @@
   "vectorga.radio.fedra": "FEDRA",
   "vectorga.radio.luciernagas": "Las Luciérnagas",
   "vectorga.radio.waypoint.fedra": "Puesto FEDRA",
-  "vectorga.radio.waypoint.luciernagas": "Puesto Luciérnagas"
+  "vectorga.radio.waypoint.luciernagas": "Puesto Luciérnagas",
+  "item.vectorga.chatarra": "Chatarra",
+  "item.vectorga.piezas_arma": "Piezas de arma",
+  "item.vectorga.tela": "Tela",
+  "item.vectorga.alcohol": "Alcohol",
+  "item.vectorga.cinta": "Cinta"
 }

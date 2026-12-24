@@ -1312,4 +1312,28 @@ public class VectorgaGameTests {
         h.assertTrue(("4/" + need).equals(rows.get(1).progress()), "conseguir: " + rows.get(1).progress());
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "chatarra_loot")
+    public static void scrapMaterialsInCityLoot(GameTestHelper h) {
+        int scrap = 0;
+        for (int i = 0; i < 30; i++) {
+            List<ItemStack> items = roll(h, COMUN);
+            long others = items.stream().filter(s -> !s.is(ModItems.CUPON.get())).count();
+            h.assertTrue(others >= 3 && others <= 6, "objetos fuera de rango: " + others);
+            scrap += (int) items.stream().filter(s -> s.is(ModItems.CHATARRA.get())).count();
+        }
+        h.assertTrue(scrap > 0, "el cofre común no dio chatarra en 30 tiradas");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "chatarra_loot")
+    public static void armoryGivesParts(GameTestHelper h) {
+        boolean parts = false;
+        for (int i = 0; i < 20 && !parts; i++) {
+            parts = roll(h, new ResourceLocation(VectorgaMod.MOD_ID, "chests/armeria")).stream()
+                    .anyMatch(s -> s.is(ModItems.PIEZAS_ARMA.get()));
+        }
+        h.assertTrue(parts, "la armería no dio piezas de arma en 20 tiradas");
+        h.succeed();
+    }
 }

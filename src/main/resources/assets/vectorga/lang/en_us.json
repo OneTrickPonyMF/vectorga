@@ -81,5 +81,10 @@
   "vectorga.radio.fedra": "FEDRA",
   "vectorga.radio.luciernagas": "The Fireflies",
   "vectorga.radio.waypoint.fedra": "FEDRA outpost",
-  "vectorga.radio.waypoint.luciernagas": "Fireflies outpost"
+  "vectorga.radio.waypoint.luciernagas": "Fireflies outpost",
+  "item.vectorga.chatarra": "Scrap metal",
+  "item.vectorga.piezas_arma": "Gun parts",
+  "item.vectorga.tela": "Cloth",
+  "item.vectorga.alcohol": "Alcohol",
+  "item.vectorga.cinta": "Duct tape"
 }

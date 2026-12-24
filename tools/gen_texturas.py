@@ -170,3 +170,118 @@ esporas_suelo()
 esporas_colgantes()
 espora_particulas()
 filtro()
+
+
+# --- Materiales de chatarra -------------------------------------------------
+def _img():
+    return Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+
+
+def chatarra():
+    """Pedazos de metal oxidado y abollado."""
+    rnd = random.Random(101)
+    img = _img()
+    px = img.load()
+    metal = [(120, 124, 128, 255), (96, 100, 104, 255), (150, 154, 158, 255)]
+    rust = [(138, 78, 42, 255), (110, 62, 34, 255)]
+    shapes = [(2, 9, 7, 14), (7, 6, 13, 11), (4, 3, 9, 7), (10, 11, 14, 14)]
+    for x0, y0, x1, y1 in shapes:
+        for x in range(x0, x1):
+            for y in range(y0, y1):
+                px[x, y] = rnd.choice(rust) if rnd.random() < 0.3 else rnd.choice(metal)
+        for x in range(x0, x1):
+            px[x, y0] = metal[2]
+    img.save(os.path.join(OUT, "chatarra.png"))
+
+
+def piezas_arma():
+    """Resorte, corredera y un tornillo sobre un trapo."""
+    img = _img()
+    px = img.load()
+    dark = (52, 54, 58, 255)
+    mid = (88, 92, 98, 255)
+    light = (140, 146, 152, 255)
+    for x in range(2, 12):  # corredera
+        px[x, 5] = light
+        px[x, 6] = mid
+        px[x, 7] = dark
+    px[12, 6] = mid
+    for i, x in enumerate(range(3, 13)):  # resorte
+        px[x, 11 if i % 2 else 10] = light
+        px[x, 12 if i % 2 else 11] = mid
+    px[13, 2] = light  # tornillo
+    px[13, 3] = mid
+    px[12, 2] = mid
+    img.save(os.path.join(OUT, "piezas_arma.png"))
+
+
+def tela():
+    """Trapo doblado, beige con rayas."""
+    img = _img()
+    px = img.load()
+    base = (196, 182, 150, 255)
+    shade = (160, 146, 116, 255)
+    line = (128, 92, 70, 255)
+    for x in range(2, 14):
+        for y in range(4, 13):
+            px[x, y] = shade if (x + y) % 5 == 0 else base
+    for x in range(2, 14):
+        px[x, 7] = line
+        px[x, 12] = shade
+    for y in range(4, 13):
+        px[2, y] = shade
+    img.save(os.path.join(OUT, "tela.png"))
+
+
+def alcohol():
+    """Botella de alcohol con etiqueta blanca y cruz roja."""
+    img = _img()
+    px = img.load()
+    glass = (176, 206, 214, 200)
+    liquid = (214, 226, 230, 220)
+    edge = (96, 120, 128, 255)
+    for y in range(6, 15):
+        for x in range(5, 11):
+            px[x, y] = liquid if y > 7 else glass
+        px[4, y] = edge
+        px[11, y] = edge
+    for x in range(4, 12):
+        px[x, 15] = edge
+    for y in range(2, 6):
+        px[7, y] = edge
+        px[8, y] = glass
+    px[7, 1] = (60, 60, 60, 255)
+    px[8, 1] = (60, 60, 60, 255)
+    for x in range(5, 11):
+        for y in range(9, 13):
+            px[x, y] = (236, 236, 230, 255)
+    px[8, 10] = (190, 40, 40, 255)
+    px[7, 11] = (190, 40, 40, 255)
+    px[8, 11] = (190, 40, 40, 255)
+    px[9, 11] = (190, 40, 40, 255)
+    px[8, 12] = (190, 40, 40, 255)
+    img.save(os.path.join(OUT, "alcohol.png"))
+
+
+def cinta():
+    """Rollo de cinta gris."""
+    img = _img()
+    px = img.load()
+    tape = (150, 154, 160, 255)
+    dark = (100, 104, 110, 255)
+    for x in range(16):
+        for y in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if 3 <= d <= 6.5:
+                px[x, y] = dark if d > 5.8 or d < 3.6 else tape
+    for x in range(10, 15):  # punta suelta
+        px[x, 13] = tape
+        px[x, 14] = dark
+    img.save(os.path.join(OUT, "cinta.png"))
+
+
+chatarra()
+piezas_arma()
+tela()
+alcohol()
+cinta()
