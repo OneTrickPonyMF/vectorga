@@ -31,6 +31,14 @@ public final class ScrapperGunEntries {
     @SubscribeEvent
     public static void onStarted(ServerStartedEvent event) {
         fill(event.getServer());
+        pushIfLocal(event.getServer());
+    }
+
+    /** En una partida de un jugador la mesa lee la lista "del cliente" también al golpear: se la pasamos directo. */
+    private static void pushIfLocal(MinecraftServer server) {
+        if (ScrapperBridge.loaded() && !server.isDedicatedServer()) {
+            server.execute(ScrapperBridge::pushToLocalClient);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -39,6 +47,7 @@ public final class ScrapperGunEntries {
         if (!ScrapperBridge.loaded()) {
             return;
         }
+        pushIfLocal(event.getPlayerList().getServer());
         if (event.getPlayer() != null) {
             ScrapperBridge.sync(event.getPlayer());
         } else {

@@ -181,6 +181,41 @@ public final class ScrapperBridge {
         }
     }
 
+    /** Copia lo cargado en el servidor a la lista del cliente (partida de un jugador: mismo programa). */
+    @SuppressWarnings("unchecked")
+    public static void pushToLocalClient() {
+        try {
+            Class<?> dm = Class.forName(PKG + "data.ScrapperDataManager");
+            Map<String, List<Object>> copy = new java.util.HashMap<>();
+            configs().forEach((k, v) -> copy.put(k, new ArrayList<>(v)));
+            if (!copy.isEmpty()) {
+                dm.getMethod("updateClientConfigs", Map.class).invoke(null, copy);
+            }
+        } catch (ReflectiveOperationException | LinkageError e) {
+            VectorgaMod.LOGGER.warn("Vectorga: no pude pasar la mesa de desguace al cliente", e);
+        }
+    }
+
+    /** Para el registro: qué ve la mesa sobre este objeto, del lado del servidor y del cliente. */
+    @SuppressWarnings("unchecked")
+    public static String diagnose(ItemStack stack) {
+        try {
+            Class<?> dm = Class.forName(PKG + "data.ScrapperDataManager");
+            Field cf = dm.getDeclaredField("CLIENT_CONFIGS");
+            Field sy = dm.getDeclaredField("CLIENT_SYNCED");
+            cf.setAccessible(true);
+            sy.setAccessible(true);
+            Map<String, List<Object>> client = (Map<String, List<Object>>) cf.get(null);
+            String id = String.valueOf(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+            return "objeto=" + id + " nbt=" + stack.getTag() + " servidor=" + configs().size() + "/"
+                    + configs().getOrDefault(id, List.of()).size() + " cliente=" + client.size() + "/"
+                    + client.getOrDefault(id, List.of()).size() + " sincronizado=" + sy.get(null)
+                    + " encontrada=" + scrappable(stack);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return "sin datos: " + e;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private static Map<String, List<Object>> configs() {
         if (!loaded()) {

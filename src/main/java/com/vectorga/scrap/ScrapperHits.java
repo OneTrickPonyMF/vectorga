@@ -28,6 +28,11 @@ public final class ScrapperHits {
         event.setCanceled(true);
         if (event.getLevel() instanceof ServerLevel level
                 && COOLDOWN.tryHit(event.getEntity().getUUID(), level.getGameTime())) {
+            net.minecraft.world.item.ItemStack in = ScrapperBridge.input(level, main);
+            if (!in.isEmpty() && !ScrapperBridge.scrappable(in)) {
+                com.vectorga.VectorgaMod.LOGGER.warn("Vectorga: la mesa no reconoce lo que tiene puesto: {}",
+                        ScrapperBridge.diagnose(in));
+            }
             ScrapperBridge.hit(level, main, event.getEntity());
         }
     }

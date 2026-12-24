@@ -75,7 +75,12 @@ public final class ScrapperClick {
             return;
         }
         ItemStack held = mc.player.getMainHandItem();
-        if (ScrapperBridge.isHammer(held) || !ScrapperBridge.scrappable(held)) {
+        if (ScrapperBridge.isHammer(held) || held.isEmpty()) {
+            return;
+        }
+        if (!ScrapperBridge.scrappable(held)) {
+            VectorgaMod.LOGGER.info("Vectorga: la mesa no acepta lo que tenés en la mano: {}",
+                    ScrapperBridge.diagnose(held));
             return;
         }
         ModNetwork.CHANNEL.sendToServer(new ScrapperPlacePacket(pos));
