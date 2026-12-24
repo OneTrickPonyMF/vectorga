@@ -1,0 +1,162 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": [
+  {
+   "char": "w",
+   "block": "minecraft:white_concrete"
+  },
+  {
+   "char": "f",
+   "block": "minecraft:smooth_quartz"
+  },
+  {
+   "char": "v",
+   "block": "minecraft:glass_pane"
+  },
+  {
+   "char": "x",
+   "block": "minecraft:lime_concrete"
+  },
+  {
+   "char": "s",
+   "block": "minecraft:white_concrete"
+  },
+  {
+   "char": "l",
+   "block": "minecraft:barrel[facing=up]",
+   "loot": "chestloot"
+  },
+  {
+   "char": "m",
+   "block": "minecraft:quartz_slab[type=top]"
+  },
+  {
+   "char": "C",
+   "block": "minecraft:chest[facing=south]",
+   "loot": "chestloot"
+  },
+  {
+   "char": "d",
+   "block": "minecraft:birch_door[facing=south,half=lower,hinge=left]"
+  },
+  {
+   "char": "D",
+   "block": "minecraft:birch_door[facing=south,half=upper,hinge=left]"
+  },
+  {
+   "char": "k",
+   "block": "minecraft:quartz_stairs[facing=south]"
+  }
+ ],
+ "slices": [
+  [
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff"
+  ],
+  [
+   "wwwwwww  wwwwwww",
+   "w              w",
+   "w              w",
+   "ws            lw",
+   "wl            sw",
+   "ws            lw",
+   "wl            sw",
+   "ws            lw",
+   "wl            sw",
+   "w   mmmmmmmm   w",
+   "w              w",
+   "wwwwdwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w C      C   k w",
+   "wwwwwwwwwwwwwwww"
+  ],
+  [
+   "wwwvvww  wwvvwww",
+   "w              w",
+   "w              w",
+   "v              v",
+   "v              v",
+   "w              w",
+   "w              w",
+   "v              v",
+   "v              v",
+   "w              w",
+   "w              w",
+   "vwwwDwwwwwwwwwwv",
+   "v              v",
+   "w            k w",
+   "w              w",
+   "wwwvvwwvvwwvvwww"
+  ],
+  [
+   "wwwvvwwxxwwvvwww",
+   "w              w",
+   "w              w",
+   "v              v",
+   "v              v",
+   "w              w",
+   "w              w",
+   "v              v",
+   "v              v",
+   "w              w",
+   "w              w",
+   "vwwwwwwwwwwwwwwv",
+   "v            k v",
+   "w              w",
+   "w              w",
+   "wwwvvwwvvwwvvwww"
+  ],
+  [
+   "wwwwwwxxxxwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "wwwwwwwwwwwwwkww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "wwwwwwwwwwwwwwww"
+  ],
+  [
+   "wwwwwwwxxwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "wwwwwwwwwwwww ww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "wwwwwwwwwwwwwwww"
+  ]
+ ]
+}

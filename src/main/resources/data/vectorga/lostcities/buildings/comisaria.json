@@ -1,0 +1,26 @@
+{
+ "filler": "#",
+ "rubble": "}",
+ "minfloors": 2,
+ "maxfloors": 3,
+ "mincellars": 0,
+ "maxcellars": 0,
+ "parts": [
+  {
+   "part": "vectorga:comisaria_planta",
+   "ground": true,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:comisaria_piso",
+   "ground": false,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:comisaria_techo",
+   "top": true
+  }
+ ]
+}

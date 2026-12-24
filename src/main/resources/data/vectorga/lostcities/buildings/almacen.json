@@ -1,0 +1,26 @@
+{
+ "filler": "#",
+ "rubble": "}",
+ "minfloors": 1,
+ "maxfloors": 2,
+ "mincellars": 0,
+ "maxcellars": 0,
+ "parts": [
+  {
+   "part": "vectorga:almacen_planta",
+   "ground": true,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:almacen_piso",
+   "ground": false,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:almacen_techo",
+   "top": true
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": [
+  {
+   "char": "w",
+   "block": "minecraft:gray_concrete"
+  },
+  {
+   "char": "f",
+   "block": "minecraft:smooth_stone"
+  },
+  {
+   "char": "c",
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "char": "g",
+   "block": "minecraft:glass"
+  },
+  {
+   "char": "T",
+   "block": "minecraft:chest[facing=south]",
+   "loot": "chestloot"
+  },
+  {
+   "char": "y",
+   "block": "minecraft:yellow_concrete"
+  },
+  {
+   "char": "0",
+   "block": "minecraft:gray_concrete"
+  },
+  {
+   "char": "1",
+   "block": "minecraft:white_concrete"
+  },
+  {
+   "char": "2",
+   "block": "minecraft:black_concrete"
+  },
+  {
+   "char": "k",
+   "block": "minecraft:stone_stairs[facing=north]"
+  }
+ ],
+ "slices": [
+  [
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "ffffffffffffffff",
+   "fffffffffffff  f",
+   "fffffffffffff  f",
+   "fyffffyffffyf  f",
+   "fffffffffffff  f",
+   "fffffffffffff  f",
+   "ffffffffffffffff"
+  ],
+  [
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w    c    c    w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w 00  11  22   w",
+   "w 00 c11  22   w",
+   "w T0  11  T2   w",
+   "w              w",
+   "w              w",
+   "w            kkw",
+   "wwwwwwwwwwwwwwww"
+  ],
+  [
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w    c    c    w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w gg cgg  gg   w",
+   "w              w",
+   "w              w",
+   "w            kkw",
+   "w              w",
+   "wwwwwwwwwwwwwwww"
+  ],
+  [
+   "w              w",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "     c    c     ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "     c    c     ",
+   "                ",
+   "             kk ",
+   "                ",
+   "                ",
+   "w              w"
+  ],
+  [
+   "w              w",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "     c    c     ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "     c    c     ",
+   "             kk ",
+   "                ",
+   "                ",
+   "                ",
+   "w              w"
+  ],
+  [
+   "wwwwwwwwwwwwwwww",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w    c    c    w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w    c    c  kkw",
+   "w              w",
+   "w              w",
+   "w              w",
+   "w              w",
+   "wwwwwwwwwwwwwwww"
+  ]
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "filler": "#",
+ "rubble": "}",
+ "minfloors": 1,
+ "maxfloors": 2,
+ "mincellars": 0,
+ "maxcellars": 0,
+ "parts": [
+  {
+   "part": "vectorga:farmacia_planta",
+   "ground": true,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:farmacia_piso",
+   "ground": false,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:farmacia_techo",
+   "top": true
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "filler": "#",
+ "rubble": "}",
+ "minfloors": 3,
+ "maxfloors": 4,
+ "mincellars": 0,
+ "maxcellars": 0,
+ "parts": [
+  {
+   "part": "vectorga:estacionamiento_planta",
+   "ground": true,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:estacionamiento_piso_1",
+   "ground": false,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:estacionamiento_piso_2",
+   "ground": false,
+   "top": false,
+   "cellar": false
+  },
+  {
+   "part": "vectorga:estacionamiento_techo",
+   "top": true
+  }
+ ]
+}
