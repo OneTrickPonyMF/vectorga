@@ -215,6 +215,17 @@
               "function": "saqueadores:municion_al_azar"
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "vectorga:filtro",
+          "weight": 1,
+          "conditions": [
+            {
+              "condition": "minecraft:random_chance",
+              "chance": 0.33
+            }
+          ]
         }
       ]
     },
@@ -239,21 +250,6 @@
         {
           "type": "minecraft:empty",
           "weight": 17
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:random_chance",
-          "chance": 0.03
-        }
-      ],
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "vectorga:filtro"
         }
       ]
     }
