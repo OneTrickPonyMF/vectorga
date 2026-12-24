@@ -30,6 +30,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(SporeStatusPacket.class, 3, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SporeStatusPacket::encode).decoder(SporeStatusPacket::decode)
                 .consumerMainThread(SporeStatusPacket::handle).add();
+        CHANNEL.messageBuilder(ScrapperPlacePacket.class, 4, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ScrapperPlacePacket::encode).decoder(ScrapperPlacePacket::decode)
+                .consumerMainThread(ScrapperPlacePacket::handle).add();
     }
 
     public static void send(ServerPlayer player, Object message) {
