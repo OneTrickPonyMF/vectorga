@@ -52,6 +52,10 @@ public final class OutpostEvents {
 
     @SubscribeEvent
     public static void onAttack(LivingAttackEvent event) {
+        if (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)
+                || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)) {
+            return; // /kill y el vacío siguen funcionando
+        }
         Entity attacker = event.getSource().getEntity();
         if (inZone(event.getEntity()) || (attacker instanceof Player && inZone(attacker))) {
             event.setCanceled(true);
