@@ -25,6 +25,10 @@ public final class VectorgaConfig {
     public static final ForgeConfigSpec.ConfigValue<String> JOBS_ZONE;
     public static final ForgeConfigSpec.IntValue JOBS_PER_DAY;
     public static final ForgeConfigSpec.IntValue JOBS_TEAM_DISTANCE;
+    public static final ForgeConfigSpec.BooleanValue SPORES_ON;
+    public static final ForgeConfigSpec.DoubleValue SPORE_CELLAR;
+    public static final ForgeConfigSpec.DoubleValue SPORE_TUNNEL;
+    public static final ForgeConfigSpec.DoubleValue SPORE_STATION;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -63,6 +67,15 @@ public final class VectorgaConfig {
         JOBS_PER_DAY = b.comment("Encargos por jugador por día").defineInRange("porDia", 3, 1, 6);
         JOBS_TEAM_DISTANCE = b.comment("Distancia a la que el avance cuenta para los compañeros de equipo")
                 .defineInRange("distanciaEquipo", 64, 0, 512);
+        b.pop();
+        b.comment("Zonas de esporas bajo tierra (sótanos y túneles de subte de Lost Cities)").push("esporas");
+        SPORES_ON = b.comment("Generar zonas de esporas en los chunks nuevos").define("activado", true);
+        SPORE_CELLAR = b.comment("Chance de que el sótano de un edificio tenga esporas (0 a 1)")
+                .defineInRange("chanceSotano", 0.25, 0.0, 1.0);
+        SPORE_TUNNEL = b.comment("Chance de que los túneles de una región de 8x8 chunks tengan esporas (0 a 1)")
+                .defineInRange("chanceTunel", 0.30, 0.0, 1.0);
+        SPORE_STATION = b.comment("Chance de que una estación subterránea tenga esporas (0 a 1)")
+                .defineInRange("chanceEstacion", 0.40, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }

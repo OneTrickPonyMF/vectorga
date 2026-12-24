@@ -3,6 +3,10 @@ package com.vectorga.city;
 import com.vectorga.VectorgaConfig;
 import com.vectorga.VectorgaMod;
 import com.vectorga.city.BarrelSpots.Cell;
+import com.vectorga.spores.SporeBox;
+import com.vectorga.spores.SporeData;
+import com.vectorga.spores.SporeDecor;
+import com.vectorga.spores.SporeGen;
 import java.util.List;
 import mcjty.lostcities.api.ILostChunkInfo;
 import mcjty.lostcities.api.ILostCityInformation;
@@ -45,6 +49,7 @@ public final class CityEvents {
     /** Chunks por tick que reciben barriles. */
     static final int PER_TICK = 4;
     static final ChunkQueue QUEUE = new ChunkQueue();
+    public static final ResourceLocation SPORE_TABLE = new ResourceLocation("vectorga", "chests/esporas");
     static final ResourceLocation LOOTR_BARREL = new ResourceLocation("lootr", "lootr_barrel");
 
     @SubscribeEvent
@@ -75,40 +80,66 @@ public final class CityEvents {
             if (info == null) {
                 return;
             }
-            ILostChunkInfo chunk = info.getChunkInfo(cx, cz);
-            if (chunk == null || !chunk.isCity() || chunk.getBuildingType() == null) {
-                return;
-            }
-            int groundY = info.getRealHeight(chunk.getCityLevel());
-            List<Integer> ys = ExtraBarrels.floorYs(groundY, chunk.getNumFloors(), chunk.getNumCellars());
-            BlockPos origin = new BlockPos(cx << 4, 0, cz << 4);
-            double chance = VectorgaConfig.BARREL_CHANCE.get();
-            int max = VectorgaConfig.BARREL_MAX.get();
-            int first = -Math.max(0, chunk.getNumCellars());
-            java.util.Optional<String> own = OwnBuildings.typeOf(
-                    chunk.getBuildingId() == null ? null : chunk.getBuildingId().toString());
-            for (int i = 0; i < ys.size(); i++) {
-                int floorIndex = first + i;
-                long seed = ExtraBarrels.seed(level.getSeed(), cx, cz, floorIndex);
-                if (own.isPresent()) {
-                    // Edificio propio: siempre se ambienta con lo suyo y no lleva barriles extra (ya trae su loot).
-                    if (VectorgaConfig.FURNISH_ON.get()) {
-                        FurnishingPlacer.furnish(level, origin, ys.get(i), floorIndex, seed, FurnishingPlacer.REGISTRY,
-                                OwnBuildings.room(own.get(), floorIndex));
-                    }
-                    continue;
-                }
-                if (VectorgaConfig.FURNISH_ON.get()
-                        && new java.util.Random(seed ^ 0xF00DL).nextDouble() < VectorgaConfig.FURNISH_CHANCE.get()) {
-                    FurnishingPlacer.furnish(level, origin, ys.get(i), floorIndex, seed, FurnishingPlacer.REGISTRY);
-                }
-                fillFloor(level, origin, ys.get(i), floorIndex, chance, max, seed);
-            }
+            processLostChunk(level, info, info.getChunkInfo(cx, cz), cx, cz);
         } catch (RuntimeException e) {
             if (!warned) {
                 warned = true;
                 VectorgaMod.LOGGER.warn("Vectorga: no se pudieron poner barriles en un chunk de Lost Cities", e);
             }
+        }
+    }
+
+    /** Esporas (en cualquier chunk, haya edificio o no), después barriles y muebles de los edificios. */
+    public static void processLostChunk(ServerLevel level, ILostCityInformation info, ILostChunkInfo chunk, int cx, int cz) {
+        if (chunk == null) {
+            return;
+        }
+        long worldSeed = level.getSeed();
+        BlockPos origin = new BlockPos(cx << 4, 0, cz << 4);
+        List<SporeBox> spores = SporeGen.zonesFor(info, chunk, worldSeed, cx, cz);
+        boolean cellarSpores = false;
+        if (!spores.isEmpty()) {
+            SporeData data = SporeData.get(level);
+            SporeBox cellar = chunk.getNumCellars() > 0
+                    ? SporeBox.cellar(info.getRealHeight(chunk.getCityLevel()), chunk.getNumCellars()) : null;
+            for (SporeBox b : spores) {
+                data.add(cx, cz, b);
+                SporeDecor.place(level, cx, cz, b, ExtraBarrels.seed(worldSeed, cx, cz, b.minY()));
+                if (b.equals(cellar)) {
+                    cellarSpores = true;
+                } else if (chunk.getRailType() != null && chunk.getRailType().isStation()) {
+                    fillFloor(level, origin, b.minY(), 0, 1.0, 2, ExtraBarrels.seed(worldSeed, cx, cz, -99), SPORE_TABLE);
+                }
+            }
+        }
+        if (!chunk.isCity() || chunk.getBuildingType() == null) {
+            return;
+        }
+        int groundY = info.getRealHeight(chunk.getCityLevel());
+        List<Integer> ys = ExtraBarrels.floorYs(groundY, chunk.getNumFloors(), chunk.getNumCellars());
+        double chance = VectorgaConfig.BARREL_CHANCE.get();
+        int max = VectorgaConfig.BARREL_MAX.get();
+        int first = -Math.max(0, chunk.getNumCellars());
+        java.util.Optional<String> own = OwnBuildings.typeOf(
+                chunk.getBuildingId() == null ? null : chunk.getBuildingId().toString());
+        for (int i = 0; i < ys.size(); i++) {
+            int floorIndex = first + i;
+            long seed = ExtraBarrels.seed(worldSeed, cx, cz, floorIndex);
+            if (own.isPresent()) {
+                // Edificio propio: siempre se ambienta con lo suyo y no lleva barriles extra (ya trae su loot).
+                if (VectorgaConfig.FURNISH_ON.get()) {
+                    FurnishingPlacer.furnish(level, origin, ys.get(i), floorIndex, seed, FurnishingPlacer.REGISTRY,
+                            OwnBuildings.room(own.get(), floorIndex));
+                }
+                continue;
+            }
+            if (VectorgaConfig.FURNISH_ON.get()
+                    && new java.util.Random(seed ^ 0xF00DL).nextDouble() < VectorgaConfig.FURNISH_CHANCE.get()) {
+                FurnishingPlacer.furnish(level, origin, ys.get(i), floorIndex, seed, FurnishingPlacer.REGISTRY);
+            }
+            ResourceLocation table = cellarSpores && floorIndex < 0 ? SPORE_TABLE
+                    : new ResourceLocation(ExtraBarrels.tableFor(floorIndex));
+            fillFloor(level, origin, ys.get(i), floorIndex, chance, max, seed, table);
         }
     }
 
@@ -140,13 +171,19 @@ public final class CityEvents {
      */
     public static void fillFloor(WorldGenLevel level, BlockPos chunkOrigin, int floorY, int floorIndex,
                                  double chance, int max, long seed) {
+        fillFloor(level, chunkOrigin, floorY, floorIndex, chance, max, seed,
+                new ResourceLocation(ExtraBarrels.tableFor(floorIndex)));
+    }
+
+    /** Igual, con una tabla de loot elegida a mano. */
+    public static void fillFloor(WorldGenLevel level, BlockPos chunkOrigin, int floorY, int floorIndex,
+                                 double chance, int max, long seed, ResourceLocation table) {
         Cell[][] grid = new Cell[16][16];
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 grid[x][z] = classify(level, new BlockPos(chunkOrigin.getX() + x, floorY + 1, chunkOrigin.getZ() + z));
             }
         }
-        ResourceLocation table = new ResourceLocation(ExtraBarrels.tableFor(floorIndex));
         for (int[] spot : BarrelSpots.pick(grid, max, chance, seed)) {
             int[] wall = BarrelSpots.wallSide(grid, spot[0], spot[1]);
             Direction facing = wall == null ? Direction.NORTH : Direction.fromDelta(-wall[0], 0, -wall[1]);

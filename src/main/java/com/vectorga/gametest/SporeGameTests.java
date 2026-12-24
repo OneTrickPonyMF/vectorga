@@ -1,0 +1,145 @@
+package com.vectorga.gametest;
+
+import com.vectorga.VectorgaConfig;
+import com.vectorga.VectorgaMod;
+import com.vectorga.city.CityEvents;
+import com.vectorga.registry.ModItems;
+import com.vectorga.spores.SporeBox;
+import com.vectorga.spores.SporeData;
+import com.vectorga.spores.SporeGen;
+import java.lang.reflect.Proxy;
+import java.util.List;
+import java.util.Map;
+import mcjty.lostcities.api.ILostChunkInfo;
+import mcjty.lostcities.api.ILostCityInformation;
+import mcjty.lostcities.api.RailChunkType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/** Pruebas de las zonas de esporas. */
+@GameTestHolder(VectorgaMod.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class SporeGameTests {
+    static final String T = VectorgaGameTests.T;
+
+    /** Implementación de mentira de una interfaz de Lost Cities: lo que no está en {@code values} da 0/false/null. */
+    @SuppressWarnings("unchecked")
+    static <I> I fake(Class<I> type, Map<String, Object> values, java.util.function.IntUnaryOperator realHeight) {
+        return (I) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (proxy, m, args) -> {
+            if (m.getName().equals("getRealHeight")) {
+                return realHeight.applyAsInt((Integer) args[0]);
+            }
+            if (values.containsKey(m.getName())) {
+                return values.get(m.getName());
+            }
+            Class<?> r = m.getReturnType();
+            if (r == int.class) {
+                return 0;
+            }
+            if (r == boolean.class) {
+                return false;
+            }
+            if (r == float.class) {
+                return 0F;
+            }
+            return null;
+        });
+    }
+
+    @GameTest(template = T, batch = "esporas_datos")
+    public static void sporeDataRoundTrips(GameTestHelper h) {
+        SporeData d = new SporeData();
+        d.add(1, 2, new SporeBox(40, 50));
+        h.assertTrue(d.contains(new BlockPos(20, 45, 40)), "no contiene el centro");
+        h.assertTrue(d.contains(new BlockPos(20, 40, 40)), "no contiene el borde de abajo");
+        h.assertFalse(d.contains(new BlockPos(20, 51, 40)), "contiene arriba de la caja");
+        h.assertFalse(d.contains(new BlockPos(40, 45, 40)), "contiene otro chunk");
+        SporeData back = SporeData.load(d.save(new CompoundTag()));
+        h.assertTrue(back.count() == 1, "leídas " + back.count());
+        h.assertTrue(back.at(1, 2).equals(List.of(new SporeBox(40, 50))), "leídas distinto: " + back.at(1, 2));
+        h.assertTrue(back.near(new BlockPos(24, 45, 40), 32).size() == 1, "near no la encuentra");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_datos")
+    public static void sporeLootTableLoads(GameTestHelper h) {
+        boolean filter = false;
+        boolean coupons = false;
+        for (int i = 0; i < 20; i++) {
+            for (ItemStack s : VectorgaGameTests.roll(h, CityEvents.SPORE_TABLE)) {
+                filter |= s.is(ModItems.FILTRO.get());
+                coupons |= s.is(ModItems.CUPON.get());
+            }
+        }
+        h.assertTrue(coupons, "la tabla de esporas no dio cupones en 20 tiradas");
+        h.assertTrue(filter, "la tabla de esporas no dio filtros en 20 tiradas");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_datos")
+    public static void sporeCommandsCreateAndDelete(GameTestHelper h) {
+        SporeData data = SporeData.get(h.getLevel());
+        BlockPos a = h.absolutePos(new BlockPos(0, 1, 0));
+        BlockPos b = a.offset(16, 3, 0);
+        int before = data.count();
+        net.minecraft.commands.CommandSourceStack src = h.getLevel().getServer().createCommandSourceStack()
+                .withPermission(4).withSuppressedOutput().withLevel(h.getLevel())
+                .withPosition(net.minecraft.world.phys.Vec3.atCenterOf(a));
+        h.getLevel().getServer().getCommands().performPrefixedCommand(src,
+                "vectorga esporas crear " + a.getX() + " " + a.getY() + " " + a.getZ() + " "
+                        + b.getX() + " " + b.getY() + " " + b.getZ());
+        int afterCreate = data.count();
+        boolean inside = data.contains(a.above());
+        h.getLevel().getServer().getCommands().performPrefixedCommand(src, "vectorga esporas borrar");
+        int afterDelete = data.count();
+        data.removeChunk(b.getX() >> 4, b.getZ() >> 4);
+        h.assertTrue(afterCreate == before + 2, "crear sumó " + (afterCreate - before));
+        h.assertTrue(inside, "la zona creada no contiene la posición");
+        h.assertTrue(afterDelete == before + 1, "borrar dejó " + (afterDelete - before));
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_datos")
+    public static void tunnelChunkWithoutBuildingGetsZone(GameTestHelper h) {
+        ILostCityInformation info = fake(ILostCityInformation.class, Map.of(), l -> 64 + 6 * l);
+        ILostChunkInfo chunk = fake(ILostChunkInfo.class, Map.of("isCity", true, "getRailType", RailChunkType.HORIZONTAL,
+                "getRailLevel", -3, "getCityLevel", 0), l -> 0);
+        List<SporeBox> zones = SporeGen.zonesFor(info, chunk, 1L, 5, 5, 1.0, 1.0, 1.0);
+        h.assertTrue(zones.equals(List.of(new SporeBox(46, 53))), "zonas " + zones);
+        // Por el camino de generación (sin edificio): tiene que registrar la zona igual.
+        BlockPos at = h.absolutePos(new BlockPos(8, 1, 8));
+        int cx = at.getX() >> 4;
+        int cz = at.getZ() >> 4;
+        double old = VectorgaConfig.SPORE_TUNNEL.get();
+        VectorgaConfig.SPORE_TUNNEL.set(1.0);
+        try {
+            CityEvents.processLostChunk(h.getLevel(), info, chunk, cx, cz);
+        } finally {
+            VectorgaConfig.SPORE_TUNNEL.set(old);
+        }
+        SporeData data = SporeData.get(h.getLevel());
+        boolean registered = data.at(cx, cz).contains(new SporeBox(46, 53));
+        data.removeChunk(cx, cz);
+        h.assertTrue(registered, "el túnel bajo un chunk sin edificio no quedó registrado");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_datos")
+    public static void cellarBoxSkipsOwnBuildings(GameTestHelper h) {
+        ILostCityInformation info = fake(ILostCityInformation.class, Map.of(), l -> 64 + 6 * l);
+        ILostChunkInfo own = fake(ILostChunkInfo.class, Map.of("isCity", true, "getBuildingType", "x",
+                "getBuildingId", new ResourceLocation("vectorga", "farmacia"), "getNumCellars", 2), l -> 0);
+        ILostChunkInfo other = fake(ILostChunkInfo.class, Map.of("isCity", true, "getBuildingType", "x",
+                "getBuildingId", new ResourceLocation("lostcities", "building1"), "getNumCellars", 2), l -> 0);
+        h.assertTrue(SporeGen.cellarBox(info, own, 1L, 0, 0, 1.0) == null, "un edificio propio tuvo esporas");
+        SporeBox b = SporeGen.cellarBox(info, other, 1L, 0, 0, 1.0);
+        h.assertTrue(new SporeBox(52, 63).equals(b), "sótano " + b);
+        h.succeed();
+    }
+}

@@ -19,11 +19,16 @@ public final class ModItems {
     public static final RegistryObject<Item> PAQUETE = ITEMS.register("paquete",
             () -> new Item(new Item.Properties().stacksTo(1)));
 
+    /** Filtro de máscara contra esporas: se carga solo en la máscara. */
+    public static final RegistryObject<Item> FILTRO = ITEMS.register("filtro",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+
     private ModItems() {}
 
     public static void onCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(CUPON);
+            event.accept(FILTRO);
         }
     }
 }

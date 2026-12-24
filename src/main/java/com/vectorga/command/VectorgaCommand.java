@@ -6,6 +6,10 @@ import com.vectorga.registry.ModItems;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
+import com.vectorga.spores.SporeBox;
+import com.vectorga.spores.SporeData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -49,7 +53,16 @@ public final class VectorgaCommand {
                 .then(Commands.literal("edificios").requires(s -> s.hasPermission(2))
                         .executes(c -> ownBuildings(c.getSource(), 32))
                         .then(Commands.argument("radio", IntegerArgumentType.integer(1, 64))
-                                .executes(c -> ownBuildings(c.getSource(), IntegerArgumentType.getInteger(c, "radio"))))));
+                                .executes(c -> ownBuildings(c.getSource(), IntegerArgumentType.getInteger(c, "radio")))))
+                .then(Commands.literal("esporas").requires(s -> s.hasPermission(2))
+                        .executes(c -> sporesInfo(c.getSource()))
+                        .then(Commands.literal("crear")
+                                .then(Commands.argument("desde", BlockPosArgument.blockPos())
+                                        .then(Commands.argument("hasta", BlockPosArgument.blockPos())
+                                                .executes(c -> sporesCreate(c.getSource(),
+                                                        BlockPosArgument.getLoadedBlockPos(c, "desde"),
+                                                        BlockPosArgument.getLoadedBlockPos(c, "hasta"))))))
+                        .then(Commands.literal("borrar").executes(c -> sporesDelete(c.getSource())))));
     }
 
     /** /vectorga encargos (para todos): tus encargos del día y la racha. */
@@ -182,5 +195,42 @@ public final class VectorgaCommand {
             left -= n;
         }
         return amount;
+    }
+
+    /** /vectorga esporas: si estás en una zona y cuántas hay a 128 bloques. */
+    static int sporesInfo(CommandSourceStack src) {
+        BlockPos at = BlockPos.containing(src.getPosition());
+        SporeData data = SporeData.get(src.getLevel());
+        SporeBox here = data.boxAt(at);
+        int near = data.near(at, 128).size();
+        src.sendSuccess(() -> Component.literal((here == null ? "No estás en una zona de esporas"
+                : "Estás en una zona de esporas (y " + here.minY() + " a " + here.maxY() + ")")
+                + ". Zonas a 128 bloques: " + near + ". Total en el mundo: " + data.count()), false);
+        return near;
+    }
+
+    /** /vectorga esporas crear desde hasta: una caja por chunk cubierto. */
+    static int sporesCreate(CommandSourceStack src, BlockPos a, BlockPos b) {
+        SporeData data = SporeData.get(src.getLevel());
+        SporeBox box = new SporeBox(Math.min(a.getY(), b.getY()), Math.max(a.getY(), b.getY()));
+        int n = 0;
+        for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++) {
+            for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++) {
+                data.add(cx, cz, box);
+                n++;
+            }
+        }
+        int made = n;
+        src.sendSuccess(() -> Component.literal("Zona de esporas marcada en " + made + " chunk(s), y "
+                + box.minY() + " a " + box.maxY()), true);
+        return made;
+    }
+
+    /** /vectorga esporas borrar: las zonas del chunk donde estás. */
+    static int sporesDelete(CommandSourceStack src) {
+        BlockPos at = BlockPos.containing(src.getPosition());
+        int n = SporeData.get(src.getLevel()).removeChunk(at.getX() >> 4, at.getZ() >> 4);
+        src.sendSuccess(() -> Component.literal("Zonas de esporas borradas en este chunk: " + n), true);
+        return n;
     }
 }
