@@ -144,21 +144,41 @@ public final class ScrapRecipes extends SimpleJsonResourceReloadListener {
         return new GunSmithTableRecipe(g.getId(), g.getResult(), in);
     }
 
-    /** El resultado es un arma (TACZ arma el ItemStack en init; si falla, se mira el grupo de la receta). */
+    /**
+     * El resultado es un arma. Nunca llamar a {@code init()} acá: TACZ arma el resultado una sola vez, más tarde,
+     * cuando ya cargó las armas; si se llama antes queda vacío para siempre (la mesa no muestra ningún arma).
+     */
     static boolean isGun(GunSmithTableRecipe g) {
-        try {
-            g.init();
-            ItemStack out = g.getOutput();
-            if (out != null && !out.isEmpty()) {
-                return IGun.getIGunOrNull(out) != null;
-            }
-        } catch (RuntimeException e) {
-            // sigue con el grupo
+        String type = rawType(g);
+        if (type != null) {
+            return type.equals("gun");
+        }
+        ItemStack out = g.getOutput();
+        if (out != null && !out.isEmpty()) {
+            return IGun.getIGunOrNull(out) != null;
         }
         ResourceLocation tab = g.getTab();
         String p = tab == null ? "" : tab.getPath();
         return List.of("pistol", "rifle", "sniper", "shotgun", "smg", "rpg", "mg").contains(p)
                 || g.getId().getPath().startsWith("gun/");
+    }
+
+    /** El tipo del resultado todavía sin armar ("gun", "ammo", "attachment"), o null si ya se armó. */
+    private static String rawType(GunSmithTableRecipe g) {
+        try {
+            java.lang.reflect.Field raw = g.getResult().getClass().getDeclaredField("raw");
+            raw.setAccessible(true);
+            Object r = raw.get(g.getResult());
+            if (r == null) {
+                return null;
+            }
+            java.lang.reflect.Field type = r.getClass().getDeclaredField("type");
+            type.setAccessible(true);
+            Object t = type.get(r);
+            return t == null ? null : t.toString().toLowerCase(java.util.Locale.ROOT);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     /** {"tag": ...} o {"item": ...} de la entrada, sin resolver etiquetas; null si es otra cosa (varias opciones). */
