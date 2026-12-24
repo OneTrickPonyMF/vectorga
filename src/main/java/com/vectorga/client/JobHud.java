@@ -63,16 +63,16 @@ public final class JobHud {
                 rightW = Math.max(rightW, mc.font.width(right[i]));
             }
             int w = labelW + 12 + rightW;
-            int x0 = width - w - 10;
-            int y = 6;
-            g.fill(x0 - 3, y - 3, width - 4, y + 14 * (list.size() + 1) - 2, BG);
+            int x0 = HudConfig.left() ? 7 : width - w - 7;
+            int y = HudConfig.top(height);
+            g.fill(x0 - 3, y - 3, x0 + w + 3, y + 14 * (list.size() + 1) - 2, BG);
             g.drawString(mc.font, Component.translatable("vectorga.hud.titulo"), x0, y, TEXT, false);
             y += 14;
             for (int i = 0; i < list.size(); i++) {
                 JobHudPacket.Row r = list.get(i);
                 boolean done = JobHudLine.DONE.equals(r.progress());
                 g.drawString(mc.font, r.label(), x0, y, done ? DONE : TEXT, false);
-                g.drawString(mc.font, right[i], width - 7 - mc.font.width(right[i]), y, done ? DONE : TEXT, false);
+                g.drawString(mc.font, right[i], x0 + w - mc.font.width(right[i]), y, done ? DONE : TEXT, false);
                 y += 14;
             }
         });

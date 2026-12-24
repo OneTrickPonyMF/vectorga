@@ -55,7 +55,7 @@ public final class SporeHud {
             if (!s.inZone() || mc.player == null || mc.options.hideGui) {
                 return;
             }
-            int y = 6 + JobHud.height();
+            int y = HudConfig.top(height) + JobHud.height();
             if (s.hasMask() && s.filterSeconds() > 0) {
                 Component line = Component.translatable("vectorga.esporas.filtro", Masks.clock(s.filterSeconds()),
                         s.spares());
@@ -68,8 +68,9 @@ public final class SporeHud {
 
     private static void box(GuiGraphics g, Minecraft mc, Component line, int width, int y, int color) {
         int w = mc.font.width(line);
-        g.fill(width - w - 13, y - 3, width - 4, y + 11, 0x80000000);
-        g.drawString(mc.font, line, width - w - 7, y, color, false);
+        int x0 = HudConfig.left() ? 7 : width - w - 7;
+        g.fill(x0 - 3, y - 3, x0 + w + 3, y + 11, 0x80000000);
+        g.drawString(mc.font, line, x0, y, color, false);
     }
 
     /** Bordes que se oscurecen hacia afuera, en capas. */
