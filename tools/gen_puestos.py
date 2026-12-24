@@ -178,9 +178,10 @@ f.set(7, 1, 21, "minecraft:barrel[facing=up,open=false]")
 for (x, z) in ((C - 4, 4), (C + 4, 4), (C - 4, 9), (C + 4, 9)):
     f.fill(x, 1, z, x, 3, z, FENCE)
 f.fill(C - 4, 4, 4, C + 4, 4, 9, "minecraft:white_wool")
+# mostrador de un bloque de alto (a la cintura) y el comerciante justo detrás
 f.fill(C - 3, 1, 8, C + 3, 1, 8, "minecraft:spruce_planks")
-f.fill(C - 3, 2, 8, C + 3, 2, 8, "minecraft:spruce_slab[type=bottom,waterlogged=false]")
-f.marker(C, 1, 6, "comerciante:general")
+f.set(C - 3, 2, 8, LANTERN)
+f.marker(C, 1, 7, "comerciante:general")
 f.set(C - 3, 1, 5, "minecraft:barrel[facing=up,open=false]")
 f.set(C + 3, 1, 5, "minecraft:barrel[facing=up,open=false]")
 f.set(C - 3, 2, 5, LANTERN)
@@ -213,9 +214,12 @@ l.fill(C, 1, z1, C, 2, z1, "minecraft:air")                       # puerta al su
 l.fill(C - 1, 1, z1 + 1, C - 1, 2, z1 + 1, FENCE)
 l.fill(C + 1, 1, z1 + 1, C + 1, 2, z1 + 1, FENCE)
 # mostrador adentro y el comerciante detrás
-l.fill(C - 4, 1, 12, C + 4, 1, 12, "minecraft:barrel[facing=up,open=false]")
-l.fill(C - 4, 2, 12, C + 4, 2, 12, "minecraft:spruce_slab[type=bottom,waterlogged=false]")
-l.marker(C, 1, 10, "comerciante:general")
+# mostrador de un bloque de alto (a la cintura) y el comerciante justo detrás
+l.fill(C - 4, 1, 12, C + 4, 1, 12, "minecraft:stripped_spruce_log[axis=x]")
+l.set(C - 4, 1, 12, "minecraft:barrel[facing=up,open=false]")
+l.set(C + 4, 1, 12, "minecraft:barrel[facing=up,open=false]")
+l.set(C + 3, 2, 12, LANTERN)
+l.marker(C, 1, 11, "comerciante:general")
 l.set(C - 5, 1, 9, "minecraft:barrel[facing=up,open=false]")
 l.set(C + 5, 1, 9, "minecraft:barrel[facing=up,open=false]")
 l.set(C, 5, 14, "minecraft:lantern[hanging=true,waterlogged=false]")
