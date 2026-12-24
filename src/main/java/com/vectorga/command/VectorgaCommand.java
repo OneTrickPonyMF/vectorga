@@ -16,6 +16,7 @@ public final class VectorgaCommand {
     private VectorgaCommand() {}
 
     public static void onRegisterCommands(RegisterCommandsEvent event) {
+        registerPublic(event.getDispatcher());
         register(event.getDispatcher());
     }
 
@@ -40,10 +41,37 @@ public final class VectorgaCommand {
                                         com.vectorga.outpost.Variant.LUCIERNAGAS))))
                         .then(Commands.literal("reponer").executes(c -> restock(c.getSource()))))
                 .then(Commands.literal("puestos").executes(c -> list(c.getSource())))
+                .then(Commands.literal("encargos")
+                        .then(Commands.literal("renovar")
+                                .executes(c -> reroll(c.getSource(), c.getSource().getPlayerOrException()))
+                                .then(Commands.argument("jugador", EntityArgument.player())
+                                        .executes(c -> reroll(c.getSource(), EntityArgument.getPlayer(c, "jugador"))))))
                 .then(Commands.literal("edificios")
                         .executes(c -> ownBuildings(c.getSource(), 32))
                         .then(Commands.argument("radio", IntegerArgumentType.integer(1, 64))
                                 .executes(c -> ownBuildings(c.getSource(), IntegerArgumentType.getInteger(c, "radio"))))));
+    }
+
+    /** /vectorga encargos (para todos): tus encargos del día y la racha. */
+    public static void registerPublic(CommandDispatcher<CommandSourceStack> d) {
+        d.register(Commands.literal("vectorga").then(Commands.literal("encargos").executes(c -> {
+            ServerPlayer p = c.getSource().getPlayerOrException();
+            com.vectorga.jobs.JobData.PlayerJobs pj = com.vectorga.jobs.JobData.get(p.serverLevel()).jobsFor(p);
+            c.getSource().sendSuccess(() -> Component.translatable("vectorga.encargos.racha", pj.streak), false);
+            for (com.vectorga.jobs.Job j : pj.jobs) {
+                Component line = Component.empty()
+                        .append(Component.translatable("vectorga.encargos.estado_" + j.state().name().toLowerCase()))
+                        .append(": ").append(com.vectorga.jobs.JobText.describe(j, p));
+                c.getSource().sendSuccess(() -> line, false);
+            }
+            return pj.jobs.size();
+        })));
+    }
+
+    private static int reroll(CommandSourceStack src, ServerPlayer p) {
+        com.vectorga.jobs.JobData.get(p.serverLevel()).reroll(p);
+        src.sendSuccess(() -> Component.literal("Encargos nuevos para " + p.getGameProfile().getName()), true);
+        return 1;
     }
 
     /** Lista los edificios propios cercanos (radio en chunks), el más cercano primero. */

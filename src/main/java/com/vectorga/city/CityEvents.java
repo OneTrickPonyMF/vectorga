@@ -156,7 +156,7 @@ public final class CityEvents {
         }
     }
 
-    static Cell classify(WorldGenLevel level, BlockPos feet) {
+    public static Cell classify(WorldGenLevel level, BlockPos feet) {
         BlockState at = level.getBlockState(feet);
         BlockState head = level.getBlockState(feet.above());
         if (isPassage(at) || isPassage(head)) {

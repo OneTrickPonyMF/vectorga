@@ -15,6 +15,10 @@ public final class ModItems {
     public static final RegistryObject<Item> CUPON = ITEMS.register("cupon",
             () -> new Item(new Item.Properties().stacksTo(64)));
 
+    /** Paquete de suministros de un encargo "Recuperar". */
+    public static final RegistryObject<Item> PAQUETE = ITEMS.register("paquete",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+
     private ModItems() {}
 
     public static void onCreativeTab(BuildCreativeModeTabContentsEvent event) {

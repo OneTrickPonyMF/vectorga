@@ -58,6 +58,26 @@ public class TradeScreen extends Screen {
         addTab(Tab.COMPRAR, "vectorga.comercio.comprar", left + 8);
         addTab(Tab.VENDER, "vectorga.comercio.vender", left + 8 + tw + 6);
         addTab(Tab.ENCARGOS, "vectorga.comercio.encargos", left + 8 + (tw + 6) * 2);
+        if (tab == Tab.ENCARGOS) {
+            for (int i = 0; i < state.jobs().size(); i++) {
+                TradeStatePacket.JobRow j = state.jobs().get(i);
+                int action;
+                String key;
+                switch (j.state()) {
+                    case "OFRECIDO" -> { action = TradeActionPacket.ACEPTAR; key = "vectorga.encargos.boton_aceptar"; }
+                    case "ACEPTADO" -> { action = TradeActionPacket.ENTREGAR; key = "vectorga.encargos.boton_entregar"; }
+                    case "CUMPLIDO" -> { action = TradeActionPacket.COBRAR; key = "vectorga.encargos.boton_cobrar"; }
+                    default -> { action = -1; key = "vectorga.encargos.boton_cobrado"; }
+                }
+                int act = action;
+                Button b = Button.builder(Component.translatable(key),
+                        btn -> ModNetwork.CHANNEL.sendToServer(new TradeActionPacket(state.outpostId(), state.role(), act, j.slot())))
+                        .bounds(left + W - 76, jobY(i) + 8, 66, 20).build();
+                b.active = j.can() && action >= 0;
+                addRenderableWidget(b);
+            }
+            return;
+        }
         List<TradeStatePacket.Row> rows = rows();
         scroll = Math.max(0, Math.min(scroll, rows.size() - VISIBLE));
         for (int i = 0; i < Math.min(VISIBLE, rows.size() - scroll); i++) {
@@ -65,7 +85,8 @@ public class TradeScreen extends Screen {
             boolean buy = tab == Tab.COMPRAR;
             Button b = Button.builder(Component.translatable(buy ? "vectorga.comercio.boton_comprar"
                             : "vectorga.comercio.boton_vender"),
-                    btn -> ModNetwork.CHANNEL.sendToServer(new TradeActionPacket(state.outpostId(), state.role(), buy, r.index())))
+                    btn -> ModNetwork.CHANNEL.sendToServer(new TradeActionPacket(state.outpostId(), state.role(),
+                            buy ? TradeActionPacket.COMPRAR : TradeActionPacket.VENDER, r.index())))
                     .bounds(left + W - 76, rowY(i) + 2, 66, 20).build();
             b.active = r.can();
             addRenderableWidget(b);
@@ -82,6 +103,10 @@ public class TradeScreen extends Screen {
         addRenderableWidget(b);
     }
 
+    private int jobY(int i) {
+        return top + 52 + i * 46;
+    }
+
     private int rowY(int i) {
         return top + 50 + i * ROW;
     }
@@ -95,8 +120,26 @@ public class TradeScreen extends Screen {
         Component coupons = Component.translatable("vectorga.comercio.cupones", state.coupons());
         g.drawString(font, coupons, left + W - 8 - font.width(coupons), top + 8, 0xFFE8D8B0, false);
         if (tab == Tab.ENCARGOS) {
-            Component soon = Component.translatable("vectorga.comercio.encargos_pronto");
-            g.drawString(font, soon, left + (W - font.width(soon)) / 2, top + 110, 0xFFB0A890, false);
+            Component streak = Component.translatable("vectorga.encargos.racha", state.streak());
+            g.drawString(font, streak, left + 8, top + H - 12, 0xFF908870, false);
+            if (state.jobs().isEmpty()) {
+                Component none = Component.translatable("vectorga.encargos.ninguno");
+                g.drawString(font, none, left + (W - font.width(none)) / 2, top + 110, 0xFFB0A890, false);
+            }
+            for (int i = 0; i < state.jobs().size(); i++) {
+                TradeStatePacket.JobRow j = state.jobs().get(i);
+                int y = jobY(i);
+                if (i % 2 == 0) {
+                    g.fill(left + 4, y, left + W - 4, y + 44, 0x30FFFFFF);
+                }
+                List<net.minecraft.util.FormattedCharSequence> lines = font.split(j.text(), W - 96);
+                for (int l = 0; l < Math.min(3, lines.size()); l++) {
+                    g.drawString(font, lines.get(l), left + 8, y + 3 + l * 10, 0xFFFFFFFF, false);
+                }
+                Component reward = Component.translatable("vectorga.encargos.premio", j.reward(),
+                        Component.translatable("vectorga.encargos.estado_" + j.state().toLowerCase()));
+                g.drawString(font, reward, left + 8, y + 34, 0xFFC8C0A0, false);
+            }
         } else {
             List<TradeStatePacket.Row> rows = rows();
             if (rows.isEmpty()) {

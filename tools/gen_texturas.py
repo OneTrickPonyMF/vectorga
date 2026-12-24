@@ -4,6 +4,7 @@ Uso: python3 tools/gen_texturas.py <raíz del proyecto>
 - item/cupon.png: cupón de racionamiento de 16x16 (papel gastado, borde, sello rojo y renglones).
 """
 import os
+import random
 import sys
 from PIL import Image
 
@@ -51,5 +52,26 @@ def cupon():
 
 
 os.makedirs(OUT, exist_ok=True)
+def paquete():
+    """Paquete de suministros: caja de cartón con cinta y una cruz roja (16x16), para el ítem y el bloque."""
+    rnd = random.Random(31)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x in range(16):
+        for y in range(16):
+            n = rnd.randint(-10, 10)
+            img.putpixel((x, y), (160 + n, 118 + n, 70 + n, 255))
+    for i in range(16):
+        img.putpixel((i, 0), (110, 78, 44, 255)); img.putpixel((i, 15), (110, 78, 44, 255))
+        img.putpixel((0, i), (110, 78, 44, 255)); img.putpixel((15, i), (110, 78, 44, 255))
+        img.putpixel((7, i), (200, 190, 160, 255)); img.putpixel((8, i), (200, 190, 160, 255))
+    for (x, y) in ((3, 4), (3, 5), (3, 6), (2, 5), (4, 5)):
+        img.putpixel((x, y), (180, 30, 30, 255))
+    img.save(os.path.join(OUT, "paquete.png"))
+    blocks = os.path.join(os.path.dirname(OUT), "block")
+    os.makedirs(blocks, exist_ok=True)
+    img.save(os.path.join(blocks, "paquete.png"))
+
+
 cupon()
+paquete()
 print("Texturas escritas en", OUT)
