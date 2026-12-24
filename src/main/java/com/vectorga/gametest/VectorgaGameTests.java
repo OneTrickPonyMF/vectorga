@@ -907,4 +907,21 @@ public class VectorgaGameTests {
         h.assertTrue(later == 16, "3 días después " + later);
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "zona_kill", timeoutTicks = 100)
+    public static void killWorksInZone(GameTestHelper h) {
+        // La zona segura frena el daño, pero /kill y caer al vacío tienen que seguir funcionando (para administrar).
+        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                com.vectorga.outpost.Variant.LUCIERNAGAS);
+        net.minecraft.world.entity.animal.Pig pig = net.minecraft.world.entity.EntityType.PIG.create(h.getLevel());
+        net.minecraft.world.phys.Vec3 a = inZone(o, 5, 0);
+        pig.moveTo(a.x, a.y, a.z);
+        h.getLevel().addFreshEntity(pig);
+        pig.kill();
+        boolean dead = !pig.isAlive();
+        pig.discard();
+        removeOutpost(h, o);
+        h.assertTrue(dead, "/kill no funciona dentro de la zona");
+        h.succeed();
+    }
 }
