@@ -503,7 +503,19 @@ public class VectorgaGameTests {
 
     /** Centro para un puesto de prueba: 48 bloques al este de la plataforma, en una tanda que corre sola. */
     static BlockPos outpostSpot(GameTestHelper h) {
-        return h.absolutePos(new BlockPos(8, 1, 8)).offset(48, 0, 0);
+        BlockPos spot = h.absolutePos(new BlockPos(8, 1, 8)).offset(48, 0, 0);
+        // En el servidor de pruebas nadie está cerca: sin cargar los chunks, las entidades del puesto no se ven ni
+        // se mueven (en el juego los cargan los jugadores que están cerca).
+        forceChunks(h, spot, true);
+        return spot;
+    }
+
+    static void forceChunks(GameTestHelper h, BlockPos spot, boolean force) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                h.getLevel().setChunkForced((spot.getX() >> 4) + dx, (spot.getZ() >> 4) + dz, force);
+            }
+        }
     }
 
     /** Borra el puesto de la prueba: sus comerciantes, el registro y los bloques. */
@@ -518,6 +530,7 @@ public class VectorgaGameTests {
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-17, -9, -17), c.offset(17, 12, 17))) {
             level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
         }
+        forceChunks(h, c, false);
     }
 
     static java.util.Set<com.vectorga.trade.TraderRole> roles(GameTestHelper h, com.vectorga.outpost.Outpost o) {
