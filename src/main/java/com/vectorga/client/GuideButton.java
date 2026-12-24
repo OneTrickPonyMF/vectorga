@@ -15,26 +15,32 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
-/** Botón "Guía" arriba a la izquierda del inventario: abre la Guía de supervivencia (libro de Patchouli). */
+/** Botón "Guía" pegado al costado izquierdo del inventario: abre la Guía de supervivencia (libro de Patchouli). */
 @Mod.EventBusSubscriber(modid = VectorgaMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class GuideButton extends Button {
     public static final ResourceLocation BOOK = new ResourceLocation(VectorgaMod.MOD_ID, "guia");
     private static final ItemStack ICON = new ItemStack(Items.WRITTEN_BOOK);
 
-    private GuideButton(int x, int y) {
-        super(x, y, 54, 20, Component.translatable("vectorga.guia.boton"), b -> open(), DEFAULT_NARRATION);
+    private static final int GAP = 4;
+    private final InventoryScreen screen;
+
+    private GuideButton(InventoryScreen screen) {
+        super(screen.getGuiLeft() - 54 - GAP, screen.getGuiTop(), 54, 20, Component.translatable("vectorga.guia.boton"), b -> open(), DEFAULT_NARRATION);
         setTooltip(Tooltip.create(Component.translatable("vectorga.guia.tooltip")));
+        this.screen = screen;
     }
 
     @SubscribeEvent
     public static void onInit(ScreenEvent.Init.Post event) {
-        if (event.getScreen() instanceof InventoryScreen && ModList.get().isLoaded("patchouli")) {
-            event.addListener(new GuideButton(4, 4));
+        if (event.getScreen() instanceof InventoryScreen inv && ModList.get().isLoaded("patchouli")) {
+            event.addListener(new GuideButton(inv));
         }
     }
 
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // Pegado al costado izquierdo del inventario; se mueve con él si se abre el libro de recetas.
+        setPosition(screen.getGuiLeft() - getWidth() - GAP, screen.getGuiTop());
         super.renderWidget(g, mouseX, mouseY, partialTick);
         g.renderItem(ICON, getX() + 2, getY() + 2);
     }
