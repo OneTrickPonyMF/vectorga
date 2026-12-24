@@ -19,13 +19,10 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraftforge.common.Tags;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -164,28 +161,29 @@ public final class ScrapRecipes extends SimpleJsonResourceReloadListener {
                 || g.getId().getPath().startsWith("gun/");
     }
 
-    private static ScrapMath.Metal metalOf(Ingredient ing) {
-        ItemStack[] items = ing.getItems();
-        if (items.length == 0) {
+    /** {"tag": ...} o {"item": ...} de la entrada, sin resolver etiquetas; null si es otra cosa (varias opciones). */
+    private static String[] keyOf(Ingredient ing) {
+        JsonElement j = ing.toJson();
+        if (j.isJsonArray() && j.getAsJsonArray().size() > 0) {
+            j = j.getAsJsonArray().get(0);
+        }
+        if (!j.isJsonObject()) {
             return null;
         }
-        ItemStack s = items[0];
-        if (s.is(Tags.Items.NUGGETS)) {
-            return ScrapMath.Metal.NUGGET;
+        JsonObject o = j.getAsJsonObject();
+        if (o.has("tag")) {
+            return new String[]{o.get("tag").getAsString(), "tag"};
         }
-        if (s.is(Tags.Items.INGOTS) && !s.is(Tags.Items.INGOTS_NETHERITE)) {
-            return ScrapMath.Metal.INGOT;
-        }
-        Item it = s.getItem();
-        if (it == Items.IRON_BLOCK || it == Items.GOLD_BLOCK || it == Items.COPPER_BLOCK) {
-            return ScrapMath.Metal.BLOCK;
-        }
-        return null;
+        return o.has("item") ? new String[]{o.get("item").getAsString(), "item"} : null;
+    }
+
+    private static ScrapMath.Metal metalOf(Ingredient ing) {
+        String[] k = keyOf(ing);
+        return k == null ? null : ScrapMath.metalOf(k[0], k[1].equals("tag"));
     }
 
     private static boolean isRare(Ingredient ing) {
-        ItemStack[] items = ing.getItems();
-        return items.length > 0 && (items[0].is(Tags.Items.GEMS_DIAMOND) || items[0].is(Tags.Items.GEMS_EMERALD)
-                || items[0].is(Tags.Items.INGOTS_NETHERITE));
+        String[] k = keyOf(ing);
+        return k != null && ScrapMath.isRare(k[0], k[1].equals("tag"));
     }
 }

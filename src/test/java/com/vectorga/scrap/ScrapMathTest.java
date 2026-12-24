@@ -32,4 +32,21 @@ public class ScrapMathTest {
         assertEquals(3, ScrapMath.partsForGun(24));
         assertEquals(6, ScrapMath.partsForGun(200));
     }
+
+    @Test
+    public void classifiesByTagOrItemWithoutResolvingTags() {
+        assertEquals(ScrapMath.Metal.INGOT, ScrapMath.metalOf("forge:ingots/copper", true));
+        assertEquals(ScrapMath.Metal.INGOT, ScrapMath.metalOf("minecraft:iron_ingot", false));
+        assertEquals(ScrapMath.Metal.NUGGET, ScrapMath.metalOf("forge:nuggets/iron", true));
+        assertEquals(ScrapMath.Metal.NUGGET, ScrapMath.metalOf("minecraft:gold_nugget", false));
+        assertEquals(ScrapMath.Metal.BLOCK, ScrapMath.metalOf("forge:storage_blocks/iron", true));
+        assertEquals(ScrapMath.Metal.BLOCK, ScrapMath.metalOf("minecraft:copper_block", false));
+        org.junit.Assert.assertNull(ScrapMath.metalOf("forge:ingots/netherite", true));
+        org.junit.Assert.assertNull(ScrapMath.metalOf("forge:storage_blocks/coal", true));
+        org.junit.Assert.assertNull(ScrapMath.metalOf("forge:gunpowder", true));
+        org.junit.Assert.assertTrue(ScrapMath.isRare("forge:gems/diamond", true));
+        org.junit.Assert.assertTrue(ScrapMath.isRare("minecraft:emerald", false));
+        org.junit.Assert.assertTrue(ScrapMath.isRare("forge:ingots/netherite", true));
+        org.junit.Assert.assertFalse(ScrapMath.isRare("minecraft:redstone", false));
+    }
 }
