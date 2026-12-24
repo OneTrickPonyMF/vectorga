@@ -1,0 +1,26 @@
+{
+  "name": "La mesa de desguace",
+  "icon": "minecraft:anvil",
+  "category": "vectorga:chatarra",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Desarma objetos en materiales.$(br2)1. Con el objeto en la mano, $(l)click derecho$() sobre la mesa.$(br)2. Con el $(l)martillo$(), $(l)click izquierdo$() sobre la mesa unas veces.$(br)3. Salta lo que da."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Qué da:$()$(li)Metal (baldes, armaduras, rieles): chatarra.$(li)Electrónica: chatarra y a veces piezas.$(li)Ropa: tela.$(li)Balas: pólvora.$(li)Armas: chatarra y piezas según el tamaño, en 3 golpes.$(br2)Pasá el mouse por un objeto: si dice $(l)Scrappable$() se puede desarmar."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "item_scrapper:scrapper_block",
+      "text": "La mesa."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "item_scrapper:scrapping_hammer",
+      "text": "El martillo."
+    }
+  ]
+}

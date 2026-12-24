@@ -1,0 +1,12 @@
+{
+  "name": "La radio",
+  "icon": "minecraft:compass",
+  "category": "vectorga:primeros_pasos",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Al $(l)segundo día$() dentro del juego, la radio te avisa por el chat dónde queda el puesto más cercano y lo marca en el mapa como punto de ruta.$(br2)Pasa una sola vez por jugador. Si entrás más tarde, los que ya juegan te pueden guiar."
+    }
+  ]
+}

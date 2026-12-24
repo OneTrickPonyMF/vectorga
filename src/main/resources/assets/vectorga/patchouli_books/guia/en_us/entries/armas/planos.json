@@ -1,0 +1,20 @@
+{
+  "name": "Planos",
+  "icon": "minecraft:paper",
+  "category": "vectorga:armas",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Cada arma tiene su plano. Lo usás con $(l)click derecho$() en la mano y esa arma queda aprendida $(l)solo para vos$().$(br2)Conviene repartirse: cada uno aprende armas distintas y se fabrican para el grupo."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Dónde conseguirlos:$()$(li)El $(l)armero$() vende 3 planos que cambian en cada reposición y son distintos en cada puesto.$(li)Cofres de armerías y comisarías.$(li)A veces, en cualquier cofre.$(li)Algunos encargos dan un plano de pistola o subfusil."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Precios en el armero$() (cupones):$(br)Pistola 8 · Subfusil 12 · Escopeta 12$(br)Rifle 18 · Francotirador 24$(br)Ametralladora 30 · Lanzacohetes 35$(br2)Las pistolas salen más seguido; las armas pesadas son raras."
+    }
+  ]
+}

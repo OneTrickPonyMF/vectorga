@@ -1,0 +1,16 @@
+{
+  "name": "Teclas útiles",
+  "icon": "minecraft:paper",
+  "category": "vectorga:primeros_pasos",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Encargos: $(k:key.vectorga.encargos)$(br)Hablar (chat de voz): $(k:key.voice_chat)$(br)Grupos de voz: $(k:key.voice_chat_group)$(br)Poner en la mesa de desguace: $(k:key.item_scrapper.place_item) o click derecho"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Recargar: $(k:key.tacz.reload.desc)$(br)Modo de disparo: $(k:key.tacz.fire_select.desc)$(br)Apuntar: $(k:key.tacz.aim.desc)$(br)Accesorios del arma: $(k:key.tacz.refit.desc)$(br)Revisar el arma: $(k:key.tacz.inspect.desc)$(br)Golpe cuerpo a cuerpo: $(k:key.tacz.melee.desc)$(br)Cambiar de arma: $(k:key.taczaddon.switch_gun.desc)"
+    }
+  ]
+}

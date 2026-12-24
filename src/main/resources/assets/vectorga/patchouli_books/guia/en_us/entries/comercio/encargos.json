@@ -1,0 +1,20 @@
+{
+  "name": "Encargos",
+  "icon": "vectorga:paquete",
+  "category": "vectorga:comercio",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Cada día tenés encargos nuevos en la pestaña $(l)Encargos$() de cualquier comerciante.$(br2)Los aceptados se ven en un panel con su progreso; lo abrís y cerrás con $(k:key.vectorga.encargos)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Tipos:$()$(li)Conseguir: traer objetos.$(li)Cazar: matar infectados o saqueadores.$(li)Recuperar: buscar un paquete en un edificio.$(li)Limpiar: vaciar un campamento de saqueadores.$(br2)Cumplido, volvé a un puesto a cobrar."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Algunos traen un extra: munición, botiquín, accesorio o plano de arma.$(br2)Si cumplís encargos días seguidos, la racha paga más. Los paquetes de Recuperar que caen en zonas de esporas pagan 50 % más."
+    }
+  ]
+}

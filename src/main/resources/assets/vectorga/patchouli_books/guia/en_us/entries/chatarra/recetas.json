@@ -1,0 +1,17 @@
+{
+  "name": "Recetas caseras",
+  "icon": "vectorga:tela",
+  "category": "vectorga:chatarra",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Venda$(): 2 telas + 1 alcohol en la mesa de crafteo dan 2 vendas.$(br2)$(l)Molotov$(): alcohol + tela + botella, en la mesa de armas.$(br)$(l)Daga$(): 3 chatarra + cinta + palo, en la mesa de armas."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "vectorga:filtro",
+      "text": "Filtro para la máscara de gas."
+    }
+  ]
+}

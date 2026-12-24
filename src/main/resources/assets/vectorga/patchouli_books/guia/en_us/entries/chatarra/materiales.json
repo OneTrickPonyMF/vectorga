@@ -1,0 +1,38 @@
+{
+  "name": "Materiales",
+  "icon": "vectorga:chatarra",
+  "category": "vectorga:chatarra",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:chatarra",
+      "text": "Metal viejo. Sale de cofres de la ciudad, oficinas y estacionamientos, y de desarmar cosas de metal. El comerciante general compra 16 por 1 cupón.",
+      "title": "Chatarra"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:piezas_arma",
+      "text": "Para fabricar armas. Armerías, comisarías, estacionamientos y zonas de esporas; también desarmando electrónica o armas. El armero las vende y las compra.",
+      "title": "Piezas de arma"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:tela",
+      "text": "Ropa vieja: cofres de la ciudad, botiquines y desarmando ropa.",
+      "title": "Tela"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:alcohol",
+      "text": "Cocinas y botiquines. El comerciante general lo vende.",
+      "title": "Alcohol"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:cinta",
+      "text": "Cofres de la ciudad. El comerciante general la vende.",
+      "title": "Cinta"
+    }
+  ]
+}

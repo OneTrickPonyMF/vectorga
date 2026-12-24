@@ -1,0 +1,16 @@
+{
+  "name": "El mundo",
+  "icon": "minecraft:compass",
+  "category": "vectorga:primeros_pasos",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Las ciudades quedaron vacías. Adentro hay $(l)infectados$(), afuera andan $(l)saqueadores$() y, repartidos por el mapa, los $(l)puestos$() de FEDRA y de los Luciérnagas, donde se comercia."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "La moneda son los $(item)cupones$(). Salen de los cofres, de los saqueadores y de los encargos de los comerciantes.$(br2)Explorá edificios: cocinas, oficinas, botiquines, comisarías y armerías tienen botín distinto."
+    }
+  ]
+}

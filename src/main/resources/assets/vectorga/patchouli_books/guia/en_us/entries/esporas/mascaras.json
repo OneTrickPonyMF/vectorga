@@ -1,0 +1,22 @@
+{
+  "name": "Máscaras y filtros",
+  "icon": "vectorga:filtro",
+  "category": "vectorga:esporas",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Protegen la $(l)Gas Mask$(), la $(l)Hazmat Mask$(), la $(l)Fire Fighter Mask$() y los cascos químicos (CHEMICAL PROTECTIVE y ARMORED CHEMICAL). Un casco común no sirve."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:filtro",
+      "text": "La máscara solo protege con filtro. Cada filtro dura $(l)5 minutos$() dentro de las esporas; afuera no se gasta. Una máscara nueva trae uno puesto.",
+      "title": "Filtro"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Llevá filtros de repuesto en el inventario: cuando se acaba el que tenés puesto, se cambia solo.$(br2)Pasando el mouse por la máscara ves cuánto filtro le queda. Adentro, arriba de la pantalla, se ve el tiempo y los repuestos."
+    }
+  ]
+}

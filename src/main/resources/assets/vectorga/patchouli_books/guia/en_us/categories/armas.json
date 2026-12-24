@@ -1,0 +1,6 @@
+{
+  "name": "Armas",
+  "description": "Mesa de armas, planos, munición y pólvora.",
+  "icon": "vectorga:piezas_arma",
+  "sortnum": 1
+}

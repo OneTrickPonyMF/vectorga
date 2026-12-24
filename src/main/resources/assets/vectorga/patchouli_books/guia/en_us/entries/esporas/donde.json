@@ -1,0 +1,16 @@
+{
+  "name": "Dónde hay esporas",
+  "icon": "vectorga:esporas_suelo",
+  "category": "vectorga:esporas",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Las esporas están $(l)bajo tierra$(): sótanos de edificios y túneles y estaciones del subte. Se notan por la niebla verde, el moho, la sangre verde y los cuerpos.$(br2)En la calle, arriba de un sótano, no pasa nada."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Sin máscara, tosés unos segundos y después empezás a recibir daño, cada vez más fuerte. Salí y se corta.$(br2)Abajo hay $(l)infectados más fuertes$(), pero también mejor botín: los barriles de las estaciones pueden tener piezas de arma."
+    }
+  ]
+}

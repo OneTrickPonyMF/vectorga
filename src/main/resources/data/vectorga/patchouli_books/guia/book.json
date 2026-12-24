@@ -1,0 +1,13 @@
+{
+  "name": "Guía de supervivencia",
+  "landing_text": "Lo que hay que saber para durar en la ciudad.$(br2)Elegí un capítulo a la izquierda o usá el buscador. La abrís cuando quieras con el botón $(l)Guía$() del inventario.",
+  "version": 1,
+  "dont_generate_book": true,
+  "use_resource_pack": true,
+  "show_progress": false,
+  "show_toasts": false,
+  "i18n": false,
+  "book_texture": "patchouli:textures/gui/book_brown.png",
+  "model": "patchouli:book_brown",
+  "creative_tab": ""
+}

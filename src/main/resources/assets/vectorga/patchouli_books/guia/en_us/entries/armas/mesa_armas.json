@@ -1,0 +1,16 @@
+{
+  "name": "La mesa de armas",
+  "icon": "vectorga:piezas_arma",
+  "category": "vectorga:armas",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Armas, munición y accesorios se fabrican en la $(l)mesa de armas$() (Gun Smith Table).$(br2)Las recetas piden $(item)chatarra$() en vez de lingotes, y las armas además $(item)piezas de arma$(): de 2 a 6, más cuanto más grande es el arma."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "La munición y los accesorios están desde el principio.$(br2)Las $(l)armas$() solo aparecen en la mesa cuando aprendiste su plano. Mirá la entrada $(l)Planos$()."
+    }
+  ]
+}

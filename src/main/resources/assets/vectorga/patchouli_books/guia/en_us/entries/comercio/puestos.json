@@ -1,0 +1,16 @@
+{
+  "name": "Los puestos",
+  "icon": "vectorga:cupon",
+  "category": "vectorga:comercio",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "En los puestos de FEDRA y de los Luciérnagas hay tres comerciantes: $(l)general$(), $(l)médico$() y $(l)armero$(). Click derecho para abrir el comercio.$(br2)Abren a las 6 y cierran a las 22 (hora del juego); te avisan una hora antes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cada comerciante compra hasta cierta cantidad y vende lo que le queda en stock. El stock se repone cada $(l)3 días$() de juego.$(br2)Alrededor del puesto hay una zona segura."
+    }
+  ]
+}
