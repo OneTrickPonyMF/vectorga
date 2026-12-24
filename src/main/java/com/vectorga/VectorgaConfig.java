@@ -35,6 +35,7 @@ public final class VectorgaConfig {
     public static final ForgeConfigSpec.DoubleValue SPORE_DAMAGE_MAX;
     public static final ForgeConfigSpec.BooleanValue MUTANTS_ON;
     public static final ForgeConfigSpec.IntValue MUTANTS_CAP;
+    public static final ForgeConfigSpec.DoubleValue SPORE_RECOVER;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -93,6 +94,8 @@ public final class VectorgaConfig {
                 .define("mutantes", true);
         MUTANTS_CAP = b.comment("Máximo de infectados dentro de las esporas a 32 bloques de cada jugador")
                 .defineInRange("topeMutantes", 6, 0, 32);
+        SPORE_RECOVER = b.comment("Chance de que el paquete de un encargo Recuperar vaya a una zona de esporas (paga 50 % más)")
+                .defineInRange("chanceRecuperarEnEsporas", 0.30, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }

@@ -1,5 +1,6 @@
 package com.vectorga.jobs;
 
+import com.vectorga.VectorgaConfig;
 import com.tacz.guns.api.item.builder.AttachmentItemBuilder;
 import com.vectorga.entity.TraderEntity;
 import com.vectorga.outpost.Outpost;
@@ -47,10 +48,19 @@ public final class JobService {
             String target = data.destination(team, pj.day, j.type());
             if (target == null) {
                 long seed = JobRoll.destinationSeed(level.getSeed(), team, pj.day, j.type());
-                BlockPos at = j.type() == JobType.RECUPERAR ? Destinations.placePackage(level, o.center(), team, pj.day, seed)
-                        : Destinations.pickCamp(level, o.center(), seed);
+                BlockPos at = null;
+                boolean spores = false;
+                if (j.type() == JobType.RECUPERAR
+                        && new java.util.Random(seed ^ 0x5B0EL).nextDouble() < VectorgaConfig.SPORE_RECOVER.get()) {
+                    at = Destinations.placePackageInSpores(level, o.center(), team, pj.day, seed);
+                    spores = at != null;
+                }
+                if (at == null) {
+                    at = j.type() == JobType.RECUPERAR ? Destinations.placePackage(level, o.center(), team, pj.day, seed)
+                            : Destinations.pickCamp(level, o.center(), seed);
+                }
                 if (at != null) {
-                    target = JobEvents.pos(at);
+                    target = JobEvents.pos(at) + (spores ? ",esporas" : "");
                     data.setDestination(team, pj.day, j.type(), target);
                 }
             }
@@ -62,6 +72,9 @@ public final class JobService {
                 }
             } else {
                 j = j.withTarget(target);
+                if (JobHudLine.inSpores(j)) {
+                    j = j.withReward((int) Math.ceil(j.rewardBase() * 1.5));
+                }
             }
         }
         data.update(p.getUUID(), j.withState(Job.State.ACEPTADO));

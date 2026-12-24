@@ -74,4 +74,42 @@ public final class Destinations {
         ok.sort((a, b) -> Long.compare(a.asLong(), b.asLong()));
         return ok.get(new Random(seed).nextInt(ok.size()));
     }
+
+    /** Coloca un paquete dentro de una zona de esporas a 150–600 bloques de {@code from}; null si no hay. */
+    public static BlockPos placePackageInSpores(ServerLevel level, BlockPos from, String team, long day, long seed) {
+        List<com.vectorga.spores.SporeData.Zone> ok = new ArrayList<>();
+        for (com.vectorga.spores.SporeData.Zone z : com.vectorga.spores.SporeData.get(level).all()) {
+            double dx = (z.cx() << 4) + 8 - from.getX();
+            double dz = (z.cz() << 4) + 8 - from.getZ();
+            double d = Math.sqrt(dx * dx + dz * dz);
+            if (d >= 150 && d <= 600) {
+                ok.add(z);
+            }
+        }
+        ok.sort((a, b) -> a.cx() != b.cx() ? Integer.compare(a.cx(), b.cx())
+                : a.cz() != b.cz() ? Integer.compare(a.cz(), b.cz()) : Integer.compare(a.box().minY(), b.box().minY()));
+        Random r = new Random(seed ^ 0xE5B0L);
+        java.util.Collections.shuffle(ok, r);
+        for (int i = 0; i < Math.min(40, ok.size()); i++) {
+            com.vectorga.spores.SporeData.Zone z = ok.get(i);
+            level.getChunk(z.cx(), z.cz());
+            List<BlockPos> free = new ArrayList<>();
+            for (int y = z.box().minY(); y < z.box().maxY(); y++) {
+                for (int x = 1; x < 15; x++) {
+                    for (int zz = 1; zz < 15; zz++) {
+                        BlockPos feet = new BlockPos((z.cx() << 4) + x, y, (z.cz() << 4) + zz);
+                        if (CityEvents.classify(level, feet) == Cell.FLOOR_AIR) {
+                            free.add(feet);
+                        }
+                    }
+                }
+            }
+            if (!free.isEmpty()) {
+                BlockPos at = free.get(r.nextInt(free.size()));
+                SupplyPackageBlock.place(level, at, team, day);
+                return at;
+            }
+        }
+        return null;
+    }
 }

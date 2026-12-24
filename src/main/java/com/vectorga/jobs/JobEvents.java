@@ -64,7 +64,7 @@ public final class JobEvents {
         for (ServerPlayer p : receivers) {
             JobData.PlayerJobs pj = data.jobsFor(p);
             for (Job j : pj.jobs) {
-                if (j.type() == type && j.state() == Job.State.ACEPTADO && j.target().equals(target)) {
+                if (j.type() == type && j.state() == Job.State.ACEPTADO && samePlace(j.target(), target)) {
                     Job next = j.advance(n);
                     data.update(p.getUUID(), next);
                     if (next.state() == Job.State.CUMPLIDO) {
@@ -79,7 +79,12 @@ public final class JobEvents {
     private static boolean has(JobData data, UUID id, JobType type, String target) {
         JobData.PlayerJobs pj = data.peek(id);
         return pj != null && pj.jobs.stream().anyMatch(j -> j.type() == type && j.state() == Job.State.ACEPTADO
-                && j.target().equals(target));
+                && samePlace(j.target(), target));
+    }
+
+    /** El destino de un encargo es esa posición (con o sin la marca ",esporas"). */
+    static boolean samePlace(String jobTarget, String target) {
+        return jobTarget.equals(target) || jobTarget.equals(target + ",esporas");
     }
 
     /** Cumple un encargo con destino (Recuperar, Limpiar) del jugador y sus compañeros cercanos. */

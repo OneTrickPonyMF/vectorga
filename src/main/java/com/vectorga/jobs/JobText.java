@@ -20,7 +20,8 @@ public final class JobText {
                         s.isEmpty() ? Component.literal("?") : s.getHoverName());
             }
             case CAZAR -> Component.translatable("vectorga.encargos.cazar_" + j.target(), j.amount(), j.progress());
-            case RECUPERAR -> where("vectorga.encargos.recuperar", j, p);
+            case RECUPERAR -> where(JobHudLine.inSpores(j) ? "vectorga.encargos.recuperar_esporas"
+                    : "vectorga.encargos.recuperar", j, p);
             case LIMPIAR -> where("vectorga.encargos.limpiar", j, p);
         };
         if (j.bonusItem() != null) {

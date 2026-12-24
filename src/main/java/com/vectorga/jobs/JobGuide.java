@@ -21,6 +21,11 @@ public final class JobGuide {
     private JobGuide() {
     }
 
+    /** "x,y,z" (con o sin ",esporas") a coordenadas; null si no es una posición. */
+    public static int[] parseTarget(String target) {
+        return parse(target);
+    }
+
     static int[] parse(String target) {
         try {
             String[] p = target.split(",");

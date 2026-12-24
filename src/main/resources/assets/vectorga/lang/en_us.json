@@ -75,5 +75,6 @@
   "vectorga.esporas.tooltip": "Filter: %s",
   "vectorga.subtitulo.tos": "Coughing",
   "death.attack.vectorga.esporas": "%1$s died from the spores",
-  "death.attack.vectorga.esporas.player": "%1$s died from the spores while escaping %2$s"
+  "death.attack.vectorga.esporas.player": "%1$s died from the spores while escaping %2$s",
+  "vectorga.encargos.recuperar_esporas": "Recover: a package in a spore zone, %s m to the %s"
 }
