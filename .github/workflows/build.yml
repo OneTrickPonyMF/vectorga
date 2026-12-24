@@ -62,6 +62,8 @@ jobs:
           pkill -f "net.minecraftforge" 2>/dev/null || true
           grep -a "Vectorga cargado" run/logs/latest.log || { echo "No se cargó Vectorga"; tail -150 run/logs/latest.log; exit 1; }
           grep -aiq "lostcities" run/logs/latest.log || { echo "No se cargó Lost Cities"; exit 1; }
+          grep -a "edificios propios cargados" run/logs/latest.log || true
+          grep -aq "7 de 7 edificios propios" run/logs/latest.log || { echo "Lost Cities no cargó los 7 edificios propios"; grep -aiE "lostcities|vectorga" run/logs/latest.log | grep -aiE "warn|error" | head -40; exit 1; }
           echo "---- Avisos y errores de vectorga y Lost Cities ----"
           grep -aiE "(WARN|ERROR).*(vectorga|lostcities)|vectorga.*(error|exception|failed)" run/logs/latest.log || echo "(ninguno)"
           if ! grep -q "Done (" run/logs/latest.log 2>/dev/null; then

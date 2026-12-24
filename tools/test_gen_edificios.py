@@ -105,6 +105,28 @@ for name in ["almacen", "farmacia", "comisaria", "estacionamiento"]:
     top = max((y for y in range(6) for row in g["slices"][y] for ch in row if ch in st), default=-1)
     check(top == 5, name + ": la escalera llega solo hasta y=" + str(top))
 
+# citystyle_common: conserva todo lo original y suma los 7 propios con sus pesos.
+sys.path.insert(0, HERE)
+import gen_citystyle  # noqa: E402
+gen_citystyle.ROOT = os.path.join(HERE, "..")
+orig = gen_citystyle.original()
+cs_path = os.path.join(HERE, "..", "src/main/resources", gen_citystyle.PATH)
+check(os.path.exists(cs_path), "falta citystyle_common.json generado")
+if os.path.exists(cs_path):
+    gen = json.load(open(cs_path))
+    for k, v in orig.items():
+        if k != "selectors":
+            check(gen.get(k) == v, "citystyle: cambió " + k)
+    for k, v in orig["selectors"].items():
+        for e in v:
+            check(e in gen["selectors"][k], "citystyle: se perdió " + str(e))
+    want = {"vectorga:almacen": 0.3, "vectorga:farmacia": 0.3, "vectorga:estacionamiento": 0.15,
+            "vectorga:comisaria": 0.08, "vectorga:armeria": 0.04}
+    got = {e["value"]: e["factor"] for e in gen["selectors"]["buildings"] if e["value"].startswith("vectorga:")}
+    check(got == want, "citystyle: edificios " + str(got))
+    gotm = {e["value"]: e["factor"] for e in gen["selectors"]["multibuildings"] if e["value"].startswith("vectorga:")}
+    check(gotm == {"vectorga:supermercado": 0.08, "vectorga:hospital": 0.06}, "citystyle: multiedificios " + str(gotm))
+
 if FAILS:
     print("FALLAN %d:" % len(FAILS))
     for f in FAILS:
