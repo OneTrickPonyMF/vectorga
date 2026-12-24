@@ -25,6 +25,7 @@ public class VectorgaMod {
         com.vectorga.registry.ModEntities.ENTITIES.register(modBus);
         com.vectorga.registry.ModBlocks.BLOCKS.register(modBus);
         com.vectorga.registry.ModParticles.PARTICLES.register(modBus);
+        com.vectorga.registry.ModSounds.SOUNDS.register(modBus);
         com.vectorga.registry.ModBlocks.BLOCK_ENTITIES.register(modBus);
         modBus.addListener(com.vectorga.registry.ModEntities::onAttributes);
         MinecraftForge.EVENT_BUS.addListener(VectorgaCommand::onRegisterCommands);
@@ -39,6 +40,7 @@ public class VectorgaMod {
         MinecraftForge.EVENT_BUS.register(com.vectorga.city.OwnBuildingsCheck.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.jobs.JobRequests.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.jobs.JobEvents.class);
+        MinecraftForge.EVENT_BUS.register(com.vectorga.spores.SporeEvents.class);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, VectorgaConfig.SPEC);
         LOGGER.info("Vectorga cargado");
     }

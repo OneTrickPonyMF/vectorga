@@ -69,5 +69,11 @@
   "key.categories.vectorga": "Vectorga",
   "item.vectorga.filtro": "Filtro de máscara",
   "block.vectorga.esporas_suelo": "Esporas",
-  "block.vectorga.esporas_colgantes": "Esporas colgantes"
+  "block.vectorga.esporas_colgantes": "Esporas colgantes",
+  "vectorga.esporas.aviso": "Esporas: ponete una máscara",
+  "vectorga.esporas.filtro": "Filtro %s · %s de repuesto",
+  "vectorga.esporas.tooltip": "Filtro: %s",
+  "vectorga.subtitulo.tos": "Tos",
+  "death.attack.vectorga.esporas": "%1$s murió por las esporas",
+  "death.attack.vectorga.esporas.player": "%1$s murió por las esporas escapando de %2$s"
 }

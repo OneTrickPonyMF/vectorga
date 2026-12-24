@@ -29,6 +29,10 @@ public final class VectorgaConfig {
     public static final ForgeConfigSpec.DoubleValue SPORE_CELLAR;
     public static final ForgeConfigSpec.DoubleValue SPORE_TUNNEL;
     public static final ForgeConfigSpec.DoubleValue SPORE_STATION;
+    public static final ForgeConfigSpec.IntValue SPORE_FILTER;
+    public static final ForgeConfigSpec.IntValue SPORE_WARN;
+    public static final ForgeConfigSpec.DoubleValue SPORE_DAMAGE_START;
+    public static final ForgeConfigSpec.DoubleValue SPORE_DAMAGE_MAX;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -76,6 +80,13 @@ public final class VectorgaConfig {
                 .defineInRange("chanceTunel", 0.30, 0.0, 1.0);
         SPORE_STATION = b.comment("Chance de que una estación subterránea tenga esporas (0 a 1)")
                 .defineInRange("chanceEstacion", 0.40, 0.0, 1.0);
+        SPORE_FILTER = b.comment("Segundos que dura un filtro dentro de las esporas")
+                .defineInRange("duracionFiltroSegundos", 300, 10, 3600);
+        SPORE_WARN = b.comment("Segundos de aviso (tos, velo) antes del primer daño sin máscara")
+                .defineInRange("segundosAviso", 5, 0, 60);
+        SPORE_DAMAGE_START = b.comment("Daño del primer golpe de esporas (2 = un corazón); sube 1 cada 10 segundos")
+                .defineInRange("danioInicial", 2.0, 0.0, 20.0);
+        SPORE_DAMAGE_MAX = b.comment("Daño máximo por golpe de esporas").defineInRange("danioMaximo", 6.0, 0.0, 40.0);
         b.pop();
         SPEC = b.build();
     }

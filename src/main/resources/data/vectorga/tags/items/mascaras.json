@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "survival_instinct:gas_mask_helmet", "required": false},
+    {"id": "survival_instinct:hazmat_helmet", "required": false},
+    {"id": "survival_instinct:fire_fighter_helmet", "required": false},
+    {"id": "lrarmor:chemical_protective_helmet", "required": false},
+    {"id": "lrarmor:armored_chemical_helmet", "required": false}
+  ]
+}

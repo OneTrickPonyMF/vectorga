@@ -27,6 +27,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(JobHudPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(JobHudPacket::encode).decoder(JobHudPacket::decode)
                 .consumerMainThread(JobHudPacket::handle).add();
+        CHANNEL.messageBuilder(SporeStatusPacket.class, 3, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SporeStatusPacket::encode).decoder(SporeStatusPacket::decode)
+                .consumerMainThread(SporeStatusPacket::handle).add();
     }
 
     public static void send(ServerPlayer player, Object message) {

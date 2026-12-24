@@ -1,0 +1,6 @@
+{
+  "tos": {
+    "subtitle": "vectorga.subtitulo.tos",
+    "sounds": ["vectorga:tos1", "vectorga:tos2", "vectorga:tos3"]
+  }
+}

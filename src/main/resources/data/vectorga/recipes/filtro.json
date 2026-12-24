@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"tag": "minecraft:coals"},
+    {"item": "minecraft:paper"},
+    {"item": "minecraft:paper"},
+    {"tag": "minecraft:wool"},
+    {"item": "minecraft:iron_nugget"}
+  ],
+  "result": {"item": "vectorga:filtro"}
+}

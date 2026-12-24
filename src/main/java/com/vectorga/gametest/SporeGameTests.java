@@ -178,4 +178,122 @@ public class SporeGameTests {
         h.assertTrue(outside == 0, "fuera de la caja: " + outside);
         h.succeed();
     }
+
+    /** Jugador parado en (8,1,8) con una zona de esporas en su chunk que va de {@code dyMin} a {@code dyMax} de sus pies. */
+    static net.minecraft.server.level.ServerPlayer inSpores(GameTestHelper h, int dyMin, int dyMax, boolean creative) {
+        net.minecraft.server.level.ServerPlayer p = VectorgaGameTests.realPlayer(h,
+                h.absoluteVec(new net.minecraft.world.phys.Vec3(8.5, 1, 8.5)), creative);
+        BlockPos feet = p.blockPosition();
+        SporeData.get(h.getLevel()).add(feet.getX() >> 4, feet.getZ() >> 4,
+                new SporeBox(feet.getY() + dyMin, feet.getY() + dyMax));
+        return p;
+    }
+
+    static void done(GameTestHelper h, net.minecraft.server.level.ServerPlayer p) {
+        BlockPos feet = p.blockPosition();
+        SporeData.get(h.getLevel()).removeChunk(feet.getX() >> 4, feet.getZ() >> 4);
+        VectorgaGameTests.removePlayer(h, p);
+    }
+
+    static ItemStack testMask(int filterSeconds) {
+        ItemStack m = new ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET);
+        m.getOrCreateTag().putBoolean(com.vectorga.spores.Masks.TEST_KEY, true);
+        if (filterSeconds > 0) {
+            com.vectorga.spores.Masks.setFilterSeconds(m, filterSeconds);
+        }
+        return m;
+    }
+
+    static void seconds(net.minecraft.server.level.ServerPlayer p, int n) {
+        for (int i = 0; i < n; i++) {
+            com.vectorga.spores.SporeEvents.tickPlayer(p);
+        }
+    }
+
+    @GameTest(template = T, batch = "esporas_jugador")
+    public static void unmaskedTakesDamageAfterWarning(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = inSpores(h, -1, 3, false);
+        seconds(p, 5);
+        float afterWarn = p.getHealth();
+        int secondsIn = com.vectorga.spores.SporeEvents.exposure(p).secondsIn;
+        seconds(p, 1);
+        float afterHit = p.getHealth();
+        done(h, p);
+        h.assertTrue(afterWarn == 20F, "daño durante el aviso: vida " + afterWarn);
+        h.assertTrue(secondsIn == 5, "segundos de exposición " + secondsIn);
+        h.assertTrue(afterHit == 18F, "después del aviso la vida es " + afterHit);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_jugador")
+    public static void maskedWithFilterIsSafe(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = inSpores(h, -1, 3, false);
+        ItemStack mask = testMask(120);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, mask);
+        seconds(p, 10);
+        float health = p.getHealth();
+        int left = com.vectorga.spores.Masks.filterSeconds(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
+        done(h, p);
+        h.assertTrue(health == 20F, "con máscara y filtro recibió daño: " + health);
+        h.assertTrue(left == 110, "al filtro le quedan " + left);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_jugador")
+    public static void spareFilterLoadsItself(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = inSpores(h, -1, 3, false);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, testMask(0));
+        p.getInventory().add(new ItemStack(ModItems.FILTRO.get()));
+        seconds(p, 1);
+        int spares = com.vectorga.spores.Masks.spares(p);
+        int left = com.vectorga.spores.Masks.filterSeconds(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
+        float health = p.getHealth();
+        done(h, p);
+        h.assertTrue(spares == 0, "quedaron " + spares + " filtros en el inventario");
+        h.assertTrue(left == VectorgaConfig.SPORE_FILTER.get() - 1, "filtro cargado con " + left);
+        h.assertTrue(health == 20F, "recibió daño: " + health);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_jugador")
+    public static void emptyMaskWithoutSparesIsUnprotected(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = inSpores(h, -1, 3, false);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, testMask(0));
+        seconds(p, 6);
+        float health = p.getHealth();
+        done(h, p);
+        h.assertTrue(health == 18F, "con la máscara vacía la vida es " + health);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_jugador")
+    public static void streetAboveCellarIsSafe(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = inSpores(h, -7, -1, false);
+        seconds(p, 10);
+        float health = p.getHealth();
+        int secondsIn = com.vectorga.spores.SporeEvents.exposure(p).secondsIn;
+        done(h, p);
+        h.assertTrue(health == 20F, "arriba del sótano recibió daño: " + health);
+        h.assertTrue(secondsIn == 0, "arriba del sótano contó exposición: " + secondsIn);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_jugador")
+    public static void creativeIsImmune(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = inSpores(h, -1, 3, true);
+        seconds(p, 10);
+        float health = p.getHealth();
+        int secondsIn = com.vectorga.spores.SporeEvents.exposure(p).secondsIn;
+        done(h, p);
+        h.assertTrue(health == 20F, "en creativo recibió daño: " + health);
+        h.assertTrue(secondsIn == 0, "en creativo contó exposición: " + secondsIn);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_jugador")
+    public static void filterRecipeLoads(GameTestHelper h) {
+        boolean recipe = h.getLevel().getRecipeManager().byKey(new ResourceLocation("vectorga", "filtro")).isPresent();
+        h.assertTrue(recipe, "no está la receta del filtro");
+        h.succeed();
+    }
 }

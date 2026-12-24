@@ -1,19 +1,90 @@
 {
   "vende": [
-    { "item": "minecraft:bread", "cantidad": 2, "precio": 2, "stock": 16 },
-    { "item": "minecraft:carrot", "cantidad": 3, "precio": 2, "stock": 16 },
-    { "item": "minecraft:apple", "cantidad": 3, "precio": 2, "stock": 12 },
-    { "item": "firstaid:bandage", "cantidad": 2, "precio": 4, "stock": 8 },
-    { "municion_de": "tacz:glock_17", "cantidad": 15, "precio": 3, "stock": 10 },
-    { "municion_de": "tacz:m870", "cantidad": 6, "precio": 4, "stock": 6 },
-    { "item": "minecraft:string", "cantidad": 8, "precio": 2, "stock": 8 },
-    { "item": "minecraft:iron_nugget", "cantidad": 9, "precio": 3, "stock": 8 }
+    {
+      "item": "minecraft:bread",
+      "cantidad": 2,
+      "precio": 2,
+      "stock": 16
+    },
+    {
+      "item": "minecraft:carrot",
+      "cantidad": 3,
+      "precio": 2,
+      "stock": 16
+    },
+    {
+      "item": "minecraft:apple",
+      "cantidad": 3,
+      "precio": 2,
+      "stock": 12
+    },
+    {
+      "item": "firstaid:bandage",
+      "cantidad": 2,
+      "precio": 4,
+      "stock": 8
+    },
+    {
+      "municion_de": "tacz:glock_17",
+      "cantidad": 15,
+      "precio": 3,
+      "stock": 10
+    },
+    {
+      "municion_de": "tacz:m870",
+      "cantidad": 6,
+      "precio": 4,
+      "stock": 6
+    },
+    {
+      "item": "minecraft:string",
+      "cantidad": 8,
+      "precio": 2,
+      "stock": 8
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "cantidad": 9,
+      "precio": 3,
+      "stock": 8
+    },
+    {
+      "item": "vectorga:filtro",
+      "cantidad": 1,
+      "precio": 4,
+      "stock": 6
+    }
   ],
   "compra": [
-    { "item": "minecraft:rotten_flesh", "cantidad": 16, "precio": 1, "tope": 8 },
-    { "item": "minecraft:leather", "cantidad": 4, "precio": 2, "tope": 8 },
-    { "item": "minecraft:paper", "cantidad": 8, "precio": 1, "tope": 8 },
-    { "item": "minecraft:iron_nugget", "cantidad": 9, "precio": 2, "tope": 6 },
-    { "item": "minecraft:string", "cantidad": 8, "precio": 1, "tope": 8 }
+    {
+      "item": "minecraft:rotten_flesh",
+      "cantidad": 16,
+      "precio": 1,
+      "tope": 8
+    },
+    {
+      "item": "minecraft:leather",
+      "cantidad": 4,
+      "precio": 2,
+      "tope": 8
+    },
+    {
+      "item": "minecraft:paper",
+      "cantidad": 8,
+      "precio": 1,
+      "tope": 8
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "cantidad": 9,
+      "precio": 2,
+      "tope": 6
+    },
+    {
+      "item": "minecraft:string",
+      "cantidad": 8,
+      "precio": 1,
+      "tope": 8
+    }
   ]
 }

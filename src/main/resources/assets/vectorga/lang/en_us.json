@@ -69,5 +69,11 @@
   "key.categories.vectorga": "Vectorga",
   "item.vectorga.filtro": "Mask filter",
   "block.vectorga.esporas_suelo": "Spores",
-  "block.vectorga.esporas_colgantes": "Hanging spores"
+  "block.vectorga.esporas_colgantes": "Hanging spores",
+  "vectorga.esporas.aviso": "Spores: put on a mask",
+  "vectorga.esporas.filtro": "Filter %s · %s spare",
+  "vectorga.esporas.tooltip": "Filter: %s",
+  "vectorga.subtitulo.tos": "Coughing",
+  "death.attack.vectorga.esporas": "%1$s died from the spores",
+  "death.attack.vectorga.esporas.player": "%1$s died from the spores while escaping %2$s"
 }
