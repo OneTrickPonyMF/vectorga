@@ -103,6 +103,36 @@ public final class ScrapperBridge {
         }
     }
 
+    /** Un golpe entero de martillo sobre la mesa (lo mismo que hace el mod cuando el golpe está cargado). */
+    public static boolean hit(Level level, BlockPos main, net.minecraft.world.entity.player.Player player) {
+        try {
+            BlockEntity be = level.getBlockEntity(main);
+            if (be == null || !be.getClass().getName().equals(PKG + "blocks.ScrapperBlockEntity")) {
+                return false;
+            }
+            be.getClass().getMethod("addHit", float.class, net.minecraft.world.entity.player.Player.class)
+                    .invoke(be, 1.0f, player);
+            return true;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            VectorgaMod.LOGGER.warn("Vectorga: no pude golpear la mesa de desguace", e);
+            return false;
+        }
+    }
+
+    /** Lo que hay puesto en la mesa (vacío si nada). */
+    public static ItemStack input(Level level, BlockPos main) {
+        try {
+            BlockEntity be = level.getBlockEntity(main);
+            if (be == null || !be.getClass().getName().equals(PKG + "blocks.ScrapperBlockEntity")) {
+                return ItemStack.EMPTY;
+            }
+            ItemStackHandler input = (ItemStackHandler) be.getClass().getMethod("getInputItemHandler").invoke(be);
+            return input.getStackInSlot(0);
+        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+            return ItemStack.EMPTY;
+        }
+    }
+
     /** Las condiciones de NBT ya cargadas para un objeto (null = sirve para cualquiera). */
     public static List<String> nbtsFor(String itemId) {
         List<String> out = new ArrayList<>();

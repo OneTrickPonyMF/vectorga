@@ -87,5 +87,7 @@
   "item.vectorga.tela": "Cloth",
   "item.vectorga.alcohol": "Alcohol",
   "item.vectorga.cinta": "Duct tape",
-  "vectorga.encargos.extra_plano": "(+ weapon blueprint)"
+  "vectorga.encargos.extra_plano": "(+ weapon blueprint)",
+  "vectorga.desguace.poner": "Right click: place on the table",
+  "vectorga.desguace.golpear": "Left click with the hammer to scrap"
 }

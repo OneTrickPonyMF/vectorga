@@ -13,6 +13,11 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void onClientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
+        ScrapperClick.hideOriginalPrompt();
+    }
+
+    @SubscribeEvent
     public static void onRegisterParticles(net.minecraftforge.client.event.RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(com.vectorga.registry.ModParticles.ESPORA.get(), SporeParticle.Provider::new);
     }

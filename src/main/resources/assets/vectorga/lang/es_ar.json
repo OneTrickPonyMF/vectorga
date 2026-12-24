@@ -87,5 +87,7 @@
   "item.vectorga.tela": "Tela",
   "item.vectorga.alcohol": "Alcohol",
   "item.vectorga.cinta": "Cinta",
-  "vectorga.encargos.extra_plano": "(+ plano de arma)"
+  "vectorga.encargos.extra_plano": "(+ plano de arma)",
+  "vectorga.desguace.poner": "Click derecho: poner en la mesa",
+  "vectorga.desguace.golpear": "Click izquierdo con el martillo para desarmar"
 }
