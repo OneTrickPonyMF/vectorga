@@ -1026,4 +1026,178 @@ public class VectorgaGameTests {
         h.assertTrue(valid >= 4, "pedidos válidos: " + valid + " de " + pedidos.size());
         h.succeed();
     }
+
+    static com.vectorga.jobs.Job job(com.vectorga.jobs.JobType type, String target, int amount, int reward,
+                                     com.vectorga.jobs.Job.State state) {
+        return new com.vectorga.jobs.Job(0, type, target, amount, reward, null, state, 0);
+    }
+
+    @GameTest(template = T, batch = "encargos_dia")
+    public static void jobsRenewOnNewDay(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2))), false);
+        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+        long today = com.vectorga.jobs.JobData.today();
+        int first = data.jobsFor(p).jobs.size();
+        data.setDay(p.getUUID(), today - 1);
+        com.vectorga.jobs.JobData.PlayerJobs pj = data.jobsFor(p);
+        removePlayer(h, p);
+        h.assertTrue(first == 3, "encargos " + first);
+        h.assertTrue(pj.day == today, "no se renovó: día " + pj.day);
+        h.assertTrue(pj.jobs.stream().allMatch(j -> j.state() == com.vectorga.jobs.Job.State.OFRECIDO), "quedaron viejos");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "encargos_comando")
+    public static void renewCommandWorks(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2))), false);
+        net.minecraft.commands.CommandSourceStack src = h.getLevel().getServer().createCommandSourceStack()
+                .withPermission(2).withSuppressedOutput();
+        int r = h.getLevel().getServer().getCommands().performPrefixedCommand(src,
+                "vectorga encargos renovar " + p.getGameProfile().getName());
+        int n = com.vectorga.jobs.JobData.get(h.getLevel()).jobsFor(p).jobs.size();
+        removePlayer(h, p);
+        h.assertTrue(r == 1, "el comando dio " + r);
+        h.assertTrue(n == 3, "encargos " + n);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "encargos_cazar", timeoutTicks = 60)
+    public static void huntCountsOnlyWithDamage(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2))), false);
+        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+        data.jobsFor(p);
+        data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.CAZAR, "infectados", 2, 5,
+                com.vectorga.jobs.Job.State.ACEPTADO)));
+        net.minecraft.world.entity.monster.Zombie a = h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(4, 2, 4));
+        a.hurt(h.getLevel().damageSources().playerAttack(p), 1000F);
+        net.minecraft.world.entity.monster.Zombie b = h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(6, 2, 4));
+        b.hurt(h.getLevel().damageSources().generic(), 1000F);
+        int progress = data.jobsFor(p).jobs.get(0).progress();
+        removePlayer(h, p);
+        h.assertTrue(progress == 1, "avance " + progress);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "encargos_paquete")
+    public static void packageOnlyForItsTeam(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2))), false);
+        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+        data.jobsFor(p);
+        BlockPos at = h.absolutePos(new BlockPos(4, 2, 4));
+        String target = at.getX() + "," + at.getY() + "," + at.getZ();
+        data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.RECUPERAR, target, 1, 10,
+                com.vectorga.jobs.Job.State.ACEPTADO)));
+        long today = com.vectorga.jobs.JobData.today();
+        com.vectorga.jobs.SupplyPackageBlock.place(h.getLevel(), at, "otro-equipo", today);
+        boolean tookOther = com.vectorga.jobs.SupplyPackageBlock.take(h.getLevel(), at, p);
+        boolean stillThere = h.getLevel().getBlockState(at).is(com.vectorga.registry.ModBlocks.PAQUETE.get());
+        com.vectorga.jobs.SupplyPackageBlock.place(h.getLevel(), at, com.vectorga.jobs.Teams.teamKey(p), today);
+        boolean tookMine = com.vectorga.jobs.SupplyPackageBlock.take(h.getLevel(), at, p);
+        boolean hasItem = count(p, com.vectorga.registry.ModItems.PAQUETE.get()) == 1;
+        com.vectorga.jobs.Job.State st = data.jobsFor(p).jobs.get(0).state();
+        removePlayer(h, p);
+        h.assertTrue(!tookOther && stillThere, "tomó el paquete de otro equipo");
+        h.assertTrue(tookMine && hasItem, "no pudo tomar su paquete");
+        h.assertTrue(st == com.vectorga.jobs.Job.State.CUMPLIDO, "encargo " + st);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "encargos_paquete_viejo")
+    public static void oldPackageVanishes(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2))), false);
+        BlockPos at = h.absolutePos(new BlockPos(4, 2, 4));
+        com.vectorga.jobs.SupplyPackageBlock.place(h.getLevel(), at, com.vectorga.jobs.Teams.teamKey(p),
+                com.vectorga.jobs.JobData.today() - 1);
+        boolean took = com.vectorga.jobs.SupplyPackageBlock.take(h.getLevel(), at, p);
+        boolean gone = h.getLevel().getBlockState(at).isAir();
+        removePlayer(h, p);
+        h.assertTrue(!took, "tomó un paquete viejo");
+        h.assertTrue(gone, "el paquete viejo no desapareció");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "encargos_limpiar")
+    public static void campClearedCompletesClean(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2))), false);
+        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+        data.jobsFor(p);
+        BlockPos core = h.absolutePos(new BlockPos(10, 1, 10));
+        data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.LIMPIAR,
+                core.getX() + "," + core.getY() + "," + core.getZ(), 1, 15, com.vectorga.jobs.Job.State.ACEPTADO)));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new com.saqueadores.api.CampClearedEvent(h.getLevel(), core,
+                java.util.Set.of(p.getUUID())));
+        com.vectorga.jobs.Job.State st = data.jobsFor(p).jobs.get(0).state();
+        removePlayer(h, p);
+        h.assertTrue(st == com.vectorga.jobs.Job.State.CUMPLIDO, "encargo " + st);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "encargos_entregar", timeoutTicks = 100)
+    public static void deliverConseguirPays(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+        data.jobsFor(p);
+        data.setStreak(p.getUUID(), 0, -100);
+        int bread = -1;
+        java.util.List<com.vectorga.trade.TradeData.Offer> req = com.vectorga.jobs.JobRequests.get();
+        for (int i = 0; i < req.size(); i++) {
+            if (req.get(i).id().equals("minecraft:bread")) {
+                bread = i;
+            }
+        }
+        data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.CONSEGUIR, "pedido:" + bread, 1, 5,
+                com.vectorga.jobs.Job.State.ACEPTADO)));
+        p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.BREAD, req.get(bread).count()));
+        com.vectorga.jobs.JobService.Result d = com.vectorga.jobs.JobService.deliver(p, o, 0);
+        com.vectorga.jobs.JobService.Result c = com.vectorga.jobs.JobService.claim(p, o, 0);
+        int coupons = count(p, ModItems.CUPON.get());
+        int left = count(p, net.minecraft.world.item.Items.BREAD);
+        removePlayer(h, p);
+        removeOutpost(h, o);
+        h.assertTrue(d == com.vectorga.jobs.JobService.Result.OK, "entregar dio " + d);
+        h.assertTrue(c == com.vectorga.jobs.JobService.Result.OK, "cobrar dio " + c);
+        h.assertTrue(left == 0, "quedó pan: " + left);
+        h.assertTrue(coupons == 5, "cupones " + coupons);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "encargos_cobrar", timeoutTicks = 100)
+    public static void claimOnlyOnce(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+        data.jobsFor(p);
+        data.setStreak(p.getUUID(), 0, -100);
+        data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.CAZAR, "infectados", 1, 6,
+                com.vectorga.jobs.Job.State.CUMPLIDO)));
+        com.vectorga.jobs.JobService.Result a = com.vectorga.jobs.JobService.claim(p, o, 0);
+        com.vectorga.jobs.JobService.Result b = com.vectorga.jobs.JobService.claim(p, o, 0);
+        int coupons = count(p, ModItems.CUPON.get());
+        removePlayer(h, p);
+        removeOutpost(h, o);
+        h.assertTrue(a == com.vectorga.jobs.JobService.Result.OK && b != com.vectorga.jobs.JobService.Result.OK,
+                "cobró " + a + " y " + b);
+        h.assertTrue(coupons == 6, "cupones " + coupons);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "encargos_racha", timeoutTicks = 100)
+    public static void streakAddsTenPercent(GameTestHelper h) {
+        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+        data.jobsFor(p);
+        data.setStreak(p.getUUID(), 1, com.vectorga.jobs.JobData.today() - 1);
+        data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.CAZAR, "infectados", 1, 10,
+                com.vectorga.jobs.Job.State.CUMPLIDO)));
+        com.vectorga.jobs.JobService.claim(p, o, 0);
+        int coupons = count(p, ModItems.CUPON.get());
+        int streak = data.jobsFor(p).streak;
+        removePlayer(h, p);
+        removeOutpost(h, o);
+        h.assertTrue(coupons == 11, "cupones " + coupons);
+        h.assertTrue(streak == 2, "racha " + streak);
+        h.succeed();
+    }
 }
