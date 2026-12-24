@@ -20,7 +20,6 @@ BOOK = {
     "i18n": False,
     "book_texture": "patchouli:textures/gui/book_brown.png",
     "model": "patchouli:book_brown",
-    "creative_tab": "",
 }
 
 CATEGORIES = [
