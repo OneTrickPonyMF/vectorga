@@ -21,9 +21,9 @@ public final class VectorgaCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        // La raíz la registra primero registerPublic (sin permiso): cada subcomando de administrador pide permiso 2.
         d.register(Commands.literal("vectorga")
-                .requires(s -> s.hasPermission(2))
-                .then(Commands.literal("cupones")
+                .then(Commands.literal("cupones").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .then(Commands.argument("cantidad", IntegerArgumentType.integer(1, 640))
                                         .executes(c -> {
@@ -33,20 +33,20 @@ public final class VectorgaCommand {
                                                     "Le diste " + n + " cupones a " + p.getGameProfile().getName()), true);
                                             return n;
                                         }))))
-                .then(Commands.literal("puesto")
+                .then(Commands.literal("puesto").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("colocar")
                                 .then(Commands.literal("fedra").executes(c -> place(c.getSource(),
                                         com.vectorga.outpost.Variant.FEDRA)))
                                 .then(Commands.literal("luciernagas").executes(c -> place(c.getSource(),
                                         com.vectorga.outpost.Variant.LUCIERNAGAS))))
                         .then(Commands.literal("reponer").executes(c -> restock(c.getSource()))))
-                .then(Commands.literal("puestos").executes(c -> list(c.getSource())))
+                .then(Commands.literal("puestos").requires(s -> s.hasPermission(2)).executes(c -> list(c.getSource())))
                 .then(Commands.literal("encargos")
-                        .then(Commands.literal("renovar")
+                        .then(Commands.literal("renovar").requires(s -> s.hasPermission(2))
                                 .executes(c -> reroll(c.getSource(), c.getSource().getPlayerOrException()))
                                 .then(Commands.argument("jugador", EntityArgument.player())
                                         .executes(c -> reroll(c.getSource(), EntityArgument.getPlayer(c, "jugador"))))))
-                .then(Commands.literal("edificios")
+                .then(Commands.literal("edificios").requires(s -> s.hasPermission(2))
                         .executes(c -> ownBuildings(c.getSource(), 32))
                         .then(Commands.argument("radio", IntegerArgumentType.integer(1, 64))
                                 .executes(c -> ownBuildings(c.getSource(), IntegerArgumentType.getInteger(c, "radio"))))));

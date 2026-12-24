@@ -1200,4 +1200,13 @@ public class VectorgaGameTests {
         h.assertTrue(streak == 2, "racha " + streak);
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "encargos_permisos")
+    public static void adminCommandsNeedPermission(GameTestHelper h) {
+        net.minecraft.commands.CommandSourceStack src = h.getLevel().getServer().createCommandSourceStack()
+                .withPermission(0).withSuppressedOutput();
+        int r = h.getLevel().getServer().getCommands().performPrefixedCommand(src, "vectorga puesto colocar fedra");
+        h.assertTrue(r <= 0, "un jugador común pudo colocar un puesto");
+        h.succeed();
+    }
 }
