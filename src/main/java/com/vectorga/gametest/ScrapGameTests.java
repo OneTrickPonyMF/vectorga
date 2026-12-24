@@ -112,4 +112,20 @@ public class ScrapGameTests {
         h.assertTrue(buys, "el general no compra chatarra");
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "chatarra_datos")
+    public static void gunpowderCanBeFoundAndBought(GameTestHelper h) {
+        boolean found = false;
+        for (int i = 0; i < 20 && !found; i++) {
+            found = VectorgaGameTests.roll(h, new ResourceLocation(VectorgaMod.MOD_ID, "chests/armeria")).stream()
+                    .anyMatch(s -> s.is(Items.GUNPOWDER));
+        }
+        h.assertTrue(found, "la armería no dio pólvora en 20 tiradas");
+        boolean ammoScrap = VectorgaGameTests.roll(h, new ResourceLocation(VectorgaMod.MOD_ID, "desarme/municion"))
+                .stream().anyMatch(s -> s.is(Items.GUNPOWDER));
+        h.assertTrue(ammoScrap, "desarmar munición no dio pólvora");
+        com.vectorga.trade.TradeData armero = com.vectorga.trade.TradeDataLoader.get(com.vectorga.trade.TraderRole.ARMERO);
+        h.assertTrue(armero.sells().stream().anyMatch(o -> "minecraft:gunpowder".equals(o.id())), "el armero no vende pólvora");
+        h.succeed();
+    }
 }

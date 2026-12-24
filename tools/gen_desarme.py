@@ -24,6 +24,7 @@ GROUPS = {
         "light_fridge", "dark_fridge", "light_microwave", "dark_microwave", "light_stove", "dark_stove",
         "light_toaster", "dark_toaster", "light_range_hood", "dark_range_hood", "computer", "television",
         "frying_pan"] + [w + "_" + t + "_ceiling_fan" for w in WOODS for t in ("light", "dark")]],
+    "municion": ["tacz:ammo"],
     "tela": ["minecraft:leather_helmet", "minecraft:leather_chestplate", "minecraft:leather_leggings",
              "minecraft:leather_boots"] + ["minecraft:" + c + "_wool" for c in COLORS],
 }
@@ -40,6 +41,10 @@ TABLES = {
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "vectorga:chatarra", "functions": count(2, 5)}]},
         {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": 0.25}],
          "entries": [{"type": "minecraft:item", "name": "vectorga:piezas_arma"}]}]},
+    "municion": {"pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:gunpowder", "functions": count(1, 2)}]},
+        {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+         "entries": [{"type": "minecraft:item", "name": "vectorga:chatarra"}]}]},
     "tela": {"pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "vectorga:tela",
                                                  "functions": count(2, 3)}]}]},
 }

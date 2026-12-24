@@ -10,11 +10,11 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-/** Tecla J: muestra u oculta la ventanita de encargos. */
+/** Tecla , (coma): muestra u oculta la ventanita de encargos. */
 @Mod.EventBusSubscriber(modid = VectorgaMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientKeys {
     static final KeyMapping TOGGLE_JOBS = new KeyMapping("key.vectorga.encargos", InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_J, "key.categories.vectorga");
+            GLFW.GLFW_KEY_COMMA, "key.categories.vectorga");
 
     private ClientKeys() {
     }

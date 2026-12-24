@@ -51,6 +51,12 @@
       "cantidad": 1,
       "precio": 6,
       "stock": 3
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "cantidad": 4,
+      "precio": 2,
+      "stock": 8
     }
   ],
   "compra": [
