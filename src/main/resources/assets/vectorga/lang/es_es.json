@@ -76,5 +76,10 @@
   "vectorga.subtitulo.tos": "Tos",
   "death.attack.vectorga.esporas": "%1$s murió por las esporas",
   "death.attack.vectorga.esporas.player": "%1$s murió por las esporas escapando de %2$s",
-  "vectorga.encargos.recuperar_esporas": "Recuperar: un paquete en una zona de esporas, a %s m al %s"
+  "vectorga.encargos.recuperar_esporas": "Recuperar: un paquete en una zona de esporas, a %s m al %s",
+  "vectorga.radio.puesto": "Radio: %s mantiene un puesto de comercio a %s m al %s. Abre de %s a %s.",
+  "vectorga.radio.fedra": "FEDRA",
+  "vectorga.radio.luciernagas": "Las Luciérnagas",
+  "vectorga.radio.waypoint.fedra": "Puesto FEDRA",
+  "vectorga.radio.waypoint.luciernagas": "Puesto Luciérnagas"
 }

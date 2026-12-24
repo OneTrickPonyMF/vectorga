@@ -29,7 +29,7 @@ public final class OutpostWorldgen {
     private OutpostWorldgen() {
     }
 
-    static OutpostGrid grid(ServerLevel level) {
+    public static OutpostGrid grid(ServerLevel level) {
         return new OutpostGrid(level.getSeed(), Math.round(VectorgaConfig.OUTPOST_DISTANCE.get() / 16f));
     }
 
@@ -56,20 +56,35 @@ public final class OutpostWorldgen {
         int cz = (int) c[1];
         QUEUED.remove(((long) cx << 32) ^ (cz & 0xFFFFFFFFL));
         ServerLevel level = event.getServer().overworld();
+        int[] cell = grid(level).cellOf(cx, cz);
+        tryPlaceCell(level, cell[0], cell[1]);
+    }
+
+    /**
+     * El puesto de esa celda de la grilla: el que ya está, o uno nuevo en su chunk candidato (genera el chunk si hace
+     * falta). Vacío si el candidato cae en una ciudad o en el agua.
+     */
+    public static java.util.Optional<Outpost> tryPlaceCell(ServerLevel level, int cellX, int cellZ) {
         OutpostGrid grid = grid(level);
-        int[] cell = grid.cellOf(cx, cz);
         OutpostData data = OutpostData.get(level);
-        boolean taken = data.all().stream().anyMatch(o -> {
+        java.util.Optional<Outpost> there = data.all().stream().filter(o -> {
             int[] oc = grid.cellOf(o.center().getX() >> 4, o.center().getZ() >> 4);
-            return oc[0] == cell[0] && oc[1] == cell[1];
-        });
-        if (taken || nearCity(level, cx, cz) || wet(level, cx, cz)) {
-            return;
+            return oc[0] == cellX && oc[1] == cellZ;
+        }).findFirst();
+        if (there.isPresent()) {
+            return there;
+        }
+        int[] c = grid.candidate(cellX, cellZ);
+        level.getChunk(c[0], c[1]);
+        if (nearCity(level, c[0], c[1]) || wet(level, c[0], c[1])) {
+            return java.util.Optional.empty();
         }
         try {
-            OutpostPlacer.place(level, new BlockPos(cx * 16 + 8, 0, cz * 16 + 8), grid.variant(cell[0], cell[1]));
+            return java.util.Optional.of(OutpostPlacer.place(level, new BlockPos(c[0] * 16 + 8, 0, c[1] * 16 + 8),
+                    grid.variant(cellX, cellZ)));
         } catch (RuntimeException e) {
-            VectorgaMod.LOGGER.error("Vectorga: no pude colocar el puesto en el chunk {} {}", cx, cz, e);
+            VectorgaMod.LOGGER.error("Vectorga: no pude colocar el puesto en el chunk {} {}", c[0], c[1], e);
+            return java.util.Optional.empty();
         }
     }
 

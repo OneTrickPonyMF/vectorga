@@ -54,6 +54,9 @@ public final class VectorgaCommand {
                         .executes(c -> ownBuildings(c.getSource(), 32))
                         .then(Commands.argument("radio", IntegerArgumentType.integer(1, 64))
                                 .executes(c -> ownBuildings(c.getSource(), IntegerArgumentType.getInteger(c, "radio")))))
+                .then(Commands.literal("radio").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("jugador", EntityArgument.player())
+                                .executes(c -> radio(c.getSource(), EntityArgument.getPlayer(c, "jugador")))))
                 .then(Commands.literal("esporas").requires(s -> s.hasPermission(2))
                         .executes(c -> sporesInfo(c.getSource()))
                         .then(Commands.literal("crear")
@@ -232,5 +235,13 @@ public final class VectorgaCommand {
         int n = SporeData.get(src.getLevel()).removeChunk(at.getX() >> 4, at.getZ() >> 4);
         src.sendSuccess(() -> Component.literal("Zonas de esporas borradas en este chunk: " + n), true);
         return n;
+    }
+
+    /** /vectorga radio jugador: le revela ya el puesto más cercano. */
+    static int radio(CommandSourceStack src, net.minecraft.server.level.ServerPlayer p) {
+        java.util.Optional<com.vectorga.outpost.Outpost> o = com.vectorga.outpost.OutpostRadio.reveal(p);
+        src.sendSuccess(() -> Component.literal(o.isPresent() ? "Radio enviada a " + p.getName().getString()
+                + ": puesto " + o.get().id() : "No hay ningún puesto posible cerca de " + p.getName().getString()), true);
+        return o.isPresent() ? 1 : 0;
     }
 }
