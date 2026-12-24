@@ -21,6 +21,10 @@ public final class VectorgaConfig {
     public static final ForgeConfigSpec.IntValue CLOSE_HOUR;
     public static final ForgeConfigSpec.IntValue WARN_HOURS;
     public static final ForgeConfigSpec.IntValue RESTOCK_DAYS;
+    public static final ForgeConfigSpec.ConfigValue<String> JOBS_RENEW_AT;
+    public static final ForgeConfigSpec.ConfigValue<String> JOBS_ZONE;
+    public static final ForgeConfigSpec.IntValue JOBS_PER_DAY;
+    public static final ForgeConfigSpec.IntValue JOBS_TEAM_DISTANCE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -52,6 +56,13 @@ public final class VectorgaConfig {
         CLOSE_HOUR = b.comment("Hora del juego en que cierra (1 a 24)").defineInRange("horaCierre", 22, 1, 24);
         WARN_HOURS = b.comment("Horas de juego antes del cierre en que se avisa").defineInRange("avisoCierreHoras", 1, 0, 6);
         RESTOCK_DAYS = b.comment("Cada cuántos días de juego se repone el stock").defineInRange("reposicionDias", 3, 1, 30);
+        b.pop();
+        b.comment("Encargos diarios (se renuevan cada día real)").push("encargos");
+        JOBS_RENEW_AT = b.comment("Hora local de renovación (HH:MM)").define("horaRenovacion", "06:00");
+        JOBS_ZONE = b.comment("Zona horaria de la renovación").define("zonaHoraria", "America/Argentina/Buenos_Aires");
+        JOBS_PER_DAY = b.comment("Encargos por jugador por día").defineInRange("porDia", 3, 1, 6);
+        JOBS_TEAM_DISTANCE = b.comment("Distancia a la que el avance cuenta para los compañeros de equipo")
+                .defineInRange("distanciaEquipo", 64, 0, 512);
         b.pop();
         SPEC = b.build();
     }
