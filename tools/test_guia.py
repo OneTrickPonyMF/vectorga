@@ -20,6 +20,8 @@ class GuiaTest(unittest.TestCase):
         book = json.loads(BOOK.read_text(encoding="utf-8"))
         self.assertTrue(book["dont_generate_book"])
         self.assertTrue(book["use_resource_pack"])
+        # Patchouli exige custom_book_item cuando no genera el libro ("Malformed item ID" si falta).
+        self.assertRegex(book.get("custom_book_item", ""), r"^[a-z0-9_.-]+:[a-z0-9_./-]+$")
 
     def test_entries_point_to_categories_and_known_pages(self):
         cats = {f"vectorga:{p.stem}" for p in (CONTENT / "categories").glob("*.json")}

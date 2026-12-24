@@ -3,6 +3,7 @@
   "landing_text": "Lo que hay que saber para durar en la ciudad.$(br2)Elegí un capítulo a la izquierda o usá el buscador. La abrís cuando quieras con el botón $(l)Guía$() del inventario.",
   "version": 1,
   "dont_generate_book": true,
+  "custom_book_item": "minecraft:written_book",
   "use_resource_pack": true,
   "show_progress": false,
   "show_toasts": false,

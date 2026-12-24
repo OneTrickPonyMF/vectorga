@@ -13,6 +13,7 @@ BOOK = {
                     "buscador. La abrís cuando quieras con el botón $(l)Guía$() del inventario.",
     "version": 1,
     "dont_generate_book": True,
+    "custom_book_item": "minecraft:written_book",
     "use_resource_pack": True,
     "show_progress": False,
     "show_toasts": False,
