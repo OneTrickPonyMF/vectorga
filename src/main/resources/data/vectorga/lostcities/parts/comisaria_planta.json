@@ -45,7 +45,7 @@
   },
   {
    "char": "k",
-   "block": "minecraft:stone_brick_stairs[facing=south]"
+   "block": "minecraft:stone_brick_stairs[facing=north]"
   },
   {
    "char": "e",
@@ -152,7 +152,7 @@
    "w   w          w",
    "w   w          w",
    "w   w          w",
-   "w   w          w",
+   "w   w         kw",
    "w   w          w",
    "wwwww          w",
    "w              w",

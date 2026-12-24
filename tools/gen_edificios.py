@@ -115,12 +115,21 @@ def building(name, floors, ground, upper=None, top=None, cellar=None, cellars=(0
         json.dump(data, f, indent=1)
 
 
-def stairs_up(part, x, z, step, landing):
-    """Escalera de 4 escalones hacia el norte en la columna x (de z hacia z-3), con hueco en el techo."""
-    for i in range(4):
+def stairs_up(part, x, z, step, landing=None):
+    """Escalera de 5 escalones hacia el norte en la columna x (de z a z-4); el último queda a y=5, a un paso del piso
+    de arriba (que tiene el hueco y un escalón de llegada: ver stairs_arrival)."""
+    for i in range(5):
         part.set(x, 1 + i, z - i, step)
         for y in range(2 + i, 6):
             part.set(x, y, z - i, " ")
+
+
+def stairs_arrival(part, x, z, step):
+    """En el piso de arriba: hueco sobre la escalera de abajo y un escalón en el piso donde se llega."""
+    part.p("K", step)
+    for i in range(5):
+        part.set(x, 0, z - i, " ")
+    part.set(x, 0, z - 5, "K")
 
 
 # ---------------------------------------------------------------- almacén
@@ -134,7 +143,7 @@ a.p("b", "minecraft:stone_button[face=floor,facing=north]")
 a.p("C", "minecraft:chest[facing=north]", loot=True)
 a.p("d", "minecraft:spruce_door[facing=south,half=lower,hinge=left]")
 a.p("D", "minecraft:spruce_door[facing=south,half=upper,hinge=left]")
-a.p("k", "minecraft:spruce_stairs[facing=south]")
+a.p("k", "minecraft:spruce_stairs[facing=north]")
 # góndolas: 3 filas de estantes de 2 de alto, con barriles de loot en las puntas
 for x in (4, 7, 10):
     a.fill(x, 1, 4, x, 2, 8, "s")
@@ -159,8 +168,7 @@ for (x, z) in ((2, 2), (3, 2), (2, 3), (12, 2), (13, 2), (2, 12), (3, 13)):
     a2.set(x, 1, z, "o")
 a2.set(2, 2, 2, "l")
 a2.set(13, 1, 3, "l")
-for i in range(4):  # hueco de la escalera de abajo
-    a2.set(13, 0, 14 - i, " ")
+stairs_arrival(a2, 13, 14, "minecraft:spruce_stairs[facing=north]")
 almacen_piso = a2.save()
 almacen_techo = roof("almacen_techo", "minecraft:smooth_stone_slab[type=bottom]", "minecraft:brick_wall")
 building("almacen", (1, 2), [almacen_planta], [almacen_piso], [almacen_techo])
@@ -176,7 +184,7 @@ f.p("m", "minecraft:quartz_slab[type=top]")
 f.p("C", "minecraft:chest[facing=south]", loot=True)
 f.p("d", "minecraft:birch_door[facing=south,half=lower,hinge=left]")
 f.p("D", "minecraft:birch_door[facing=south,half=upper,hinge=left]")
-f.p("k", "minecraft:quartz_stairs[facing=south]")
+f.p("k", "minecraft:quartz_stairs[facing=north]")
 # cruz verde en la fachada, sobre la entrada (genérica)
 for (x, y) in ((7, 4), (8, 4), (7, 5), (8, 5), (6, 4), (9, 4)):
     f.set(x, y, 0, "x")
@@ -207,8 +215,7 @@ f2.set(5, 2, 7, " ")
 f2.fill(2, 1, 2, 4, 1, 2, "t")  # escritorio
 f2.set(2, 1, 12, "l")
 f2.set(9, 1, 2, "l")
-for i in range(4):
-    f2.set(13, 0, 14 - i, " ")
+stairs_arrival(f2, 13, 14, "minecraft:quartz_stairs[facing=north]")
 farmacia_piso = f2.save()
 farmacia_techo = roof("farmacia_techo", "minecraft:smooth_stone_slab[type=bottom]", "minecraft:quartz_slab[type=bottom]")
 building("farmacia", (1, 2), [farmacia_planta], [farmacia_piso], [farmacia_techo])
@@ -257,9 +264,11 @@ def parking(name, ground, seed):
             p.set(13, y, 14 - i, " ")
             p.set(14, y, 14 - i, " ")
     if not ground:
-        for i in range(5):  # hueco donde llega la rampa de abajo
+        for i in range(5):  # hueco donde llega la rampa de abajo y escalón de llegada
             p.set(13, 0, 14 - i, " ")
             p.set(14, 0, 14 - i, " ")
+        p.set(13, 0, 9, "k")
+        p.set(14, 0, 9, "k")
     return p.save()
 
 
@@ -280,7 +289,7 @@ c.p("C", "minecraft:chest[facing=north]", loot=True)
 c.p("i", "minecraft:iron_door[facing=north,half=lower,hinge=left]")
 c.p("I", "minecraft:iron_door[facing=north,half=upper,hinge=left]")
 c.p("n", "minecraft:stone_button[face=wall,facing=south]")
-c.p("k", "minecraft:stone_brick_stairs[facing=south]")
+c.p("k", "minecraft:stone_brick_stairs[facing=north]")
 c.p("e", "minecraft:white_bed[facing=south,part=head]")
 c.p("E", "minecraft:white_bed[facing=south,part=foot]")
 for i in range(N):  # franja azul en la fachada
@@ -329,8 +338,7 @@ for x in (3, 7, 11):
 for x0 in (1, 6, 10):
     c2.fill(x0 + 1, 1, 2, x0 + 2, 1, 2, "m")
     c2.set(x0 + 1, 1, 13, "C")
-for i in range(4):
-    c2.set(14, 0, 8 - i, " ")
+stairs_arrival(c2, 14, 8, "minecraft:stone_brick_stairs[facing=north]")
 comisaria_piso = c2.save()
 comisaria_techo = roof("comisaria_techo", "minecraft:stone_brick_slab[type=bottom]", "minecraft:stone_brick_wall")
 building("comisaria", (2, 3), [comisaria_planta], [comisaria_piso], [comisaria_techo])

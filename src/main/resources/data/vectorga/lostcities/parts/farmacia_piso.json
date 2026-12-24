@@ -22,6 +22,10 @@
   {
    "char": "t",
    "block": "minecraft:spruce_slab[type=top]"
+  },
+  {
+   "char": "K",
+   "block": "minecraft:quartz_stairs[facing=north]"
   }
  ],
  "slices": [
@@ -35,8 +39,8 @@
    "ffffffffffffffff",
    "ffffffffffffffff",
    "ffffffffffffffff",
-   "ffffffffffffffff",
-   "ffffffffffffffff",
+   "fffffffffffffKff",
+   "fffffffffffff ff",
    "fffffffffffff ff",
    "fffffffffffff ff",
    "fffffffffffff ff",

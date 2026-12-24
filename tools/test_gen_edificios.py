@@ -98,6 +98,13 @@ if True:
                 check(os.path.exists(os.path.join(BASE, "buildings", bn.split(":")[1] + ".json")), multi + ": falta " + bn)
         check(floors(multi + "00") == fl, multi + ": pisos")
 
+# Las escaleras tienen que llegar hasta y=5 para que desde el último escalón se suba al piso de arriba.
+for name in ["almacen", "farmacia", "comisaria", "estacionamiento"]:
+    g = ground_part(building(name))
+    st = {e["char"] for e in g["palette"] if "stairs" in e["block"]}
+    top = max((y for y in range(6) for row in g["slices"][y] for ch in row if ch in st), default=-1)
+    check(top == 5, name + ": la escalera llega solo hasta y=" + str(top))
+
 if FAILS:
     print("FALLAN %d:" % len(FAILS))
     for f in FAILS:

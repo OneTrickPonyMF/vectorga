@@ -22,6 +22,10 @@
   {
    "char": "o",
    "block": "minecraft:barrel[facing=up]"
+  },
+  {
+   "char": "K",
+   "block": "minecraft:spruce_stairs[facing=north]"
   }
  ],
  "slices": [
@@ -35,8 +39,8 @@
    "ffffffffffffffff",
    "ffffffffffffffff",
    "ffffffffffffffff",
-   "ffffffffffffffff",
-   "ffffffffffffffff",
+   "fffffffffffffKff",
+   "fffffffffffff ff",
    "fffffffffffff ff",
    "fffffffffffff ff",
    "fffffffffffff ff",
