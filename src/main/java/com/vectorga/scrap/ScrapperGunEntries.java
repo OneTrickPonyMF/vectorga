@@ -77,18 +77,28 @@ public final class ScrapperGunEntries {
         Map<String, String> out = new HashMap<>();
         for (Recipe<?> r : server.getRecipeManager().getRecipes()) {
             if (r instanceof GunSmithTableRecipe g) {
-                try {
-                    g.init();
-                    ItemStack s = g.getOutput();
-                    IGun gun = s == null ? null : IGun.getIGunOrNull(s);
-                    if (gun != null) {
-                        out.putIfAbsent(gun.getGunId(s).toString(), g.getId().toString());
-                    }
-                } catch (RuntimeException e) {
-                    // receta rara: se saltea
+                String gun = gunOf(g);
+                if (gun != null) {
+                    out.putIfAbsent(gun, g.getId().toString());
                 }
             }
         }
         return out;
+    }
+
+    /** El arma que da la receta: por su resultado, o por el id ("tacz:gun/glock_17" → "tacz:glock_17"). */
+    static String gunOf(GunSmithTableRecipe g) {
+        try {
+            g.init();
+            ItemStack s = g.getOutput();
+            IGun gun = s == null || s.isEmpty() ? null : IGun.getIGunOrNull(s);
+            if (gun != null) {
+                return gun.getGunId(s).toString();
+            }
+        } catch (RuntimeException e) {
+            // sigue con el id
+        }
+        String path = g.getId().getPath();
+        return path.startsWith("gun/") ? g.getId().getNamespace() + ":" + path.substring(4) : null;
     }
 }

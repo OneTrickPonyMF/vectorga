@@ -145,7 +145,7 @@ public class ScrapGameTests {
     @GameTest(template = T, batch = "desguace")
     public static void everyGunRecipeIsFoundForScrapping(GameTestHelper h) {
         java.util.Map<String, String> ids = com.vectorga.scrap.ScrapperGunEntries.recipeIds(h.getLevel().getServer());
-        h.assertTrue(ids.containsKey("tacz:glock_17"), "no encontré la receta de la Glock: " + ids.size() + " armas");
+        h.assertTrue("tacz:gun/glock_17".equals(ids.get("tacz:glock_17")), "receta de la Glock: " + ids.get("tacz:glock_17") + " (" + ids.size() + " armas)");
         h.assertTrue(com.vectorga.scrap.ScrapperGunEntries.fill(h.getLevel().getServer()) == 0,
                 "sin Item Scrapper no debería agregar nada");
         h.succeed();
