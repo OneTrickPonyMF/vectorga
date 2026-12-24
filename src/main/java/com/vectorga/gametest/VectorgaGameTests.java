@@ -924,4 +924,62 @@ public class VectorgaGameTests {
         h.assertTrue(dead, "/kill no funciona dentro de la zona");
         h.succeed();
     }
+
+    // ---------- Edificios propios: loot temático ----------
+
+    static final String[] OWN = {"almacen", "farmacia", "estacionamiento", "comisaria", "armeria", "supermercado", "hospital"};
+
+    @GameTest(template = T, batch = "edificios_loot")
+    public static void ownBuildingLootTablesLoad(GameTestHelper h) {
+        for (String b : OWN) {
+            ResourceLocation id = new ResourceLocation(VectorgaMod.MOD_ID, "chests/" + b);
+            h.assertTrue(h.getLevel().getServer().getLootData().getLootTable(id) != LootTable.EMPTY, "falta la tabla " + b);
+            int items = 0;
+            for (int i = 0; i < 20; i++) {
+                items += roll(h, id).size();
+            }
+            h.assertTrue(items > 0, b + " no dio nada en 20 tiradas");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "edificios_loot")
+    public static void pharmacyGivesHealing(GameTestHelper h) {
+        boolean healing = false;
+        for (int i = 0; i < 50 && !healing; i++) {
+            for (ItemStack s : roll(h, new ResourceLocation(VectorgaMod.MOD_ID, "chests/farmacia"))) {
+                String id = ForgeRegistries.ITEMS.getKey(s.getItem()).toString();
+                healing |= id.startsWith("firstaid:") || id.equals("minecraft:paper") || id.equals("minecraft:honey_bottle");
+            }
+        }
+        h.assertTrue(healing, "la farmacia no dio curaciones en 50 tiradas");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "edificios_loot")
+    public static void armoryGivesAmmo(GameTestHelper h) {
+        boolean ammo = false;
+        for (int i = 0; i < 50 && !ammo; i++) {
+            for (ItemStack s : roll(h, new ResourceLocation(VectorgaMod.MOD_ID, "chests/armeria"))) {
+                ammo |= ForgeRegistries.ITEMS.getKey(s.getItem()).toString().equals("tacz:ammo");
+            }
+        }
+        h.assertTrue(ammo, "la armería no dio munición en 50 tiradas");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "edificios_loot")
+    public static void noTreasureInOwnBuildings(GameTestHelper h) {
+        Set<Item> treasure = Set.of(net.minecraft.world.item.Items.DIAMOND, net.minecraft.world.item.Items.EMERALD,
+                net.minecraft.world.item.Items.GOLD_INGOT, net.minecraft.world.item.Items.ENCHANTED_BOOK,
+                net.minecraft.world.item.Items.DIAMOND_SWORD);
+        for (String b : OWN) {
+            for (int i = 0; i < 200; i++) {
+                for (ItemStack s : roll(h, new ResourceLocation(VectorgaMod.MOD_ID, "chests/" + b))) {
+                    h.assertTrue(!treasure.contains(s.getItem()), b + " dio " + s);
+                }
+            }
+        }
+        h.succeed();
+    }
 }
