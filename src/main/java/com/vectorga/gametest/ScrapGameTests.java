@@ -154,4 +154,14 @@ public class ScrapGameTests {
                 "sin Item Scrapper no debería agregar nada");
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "chatarra_recetas")
+    public static void convertedGunRecipeStillMakesTheGun(GameTestHelper h) {
+        GunSmithTableRecipe r = recipe(h, "tacz:gun/glock_17");
+        net.minecraft.world.item.ItemStack out = r.getOutput();
+        com.tacz.guns.api.item.IGun gun = out == null ? null : com.tacz.guns.api.item.IGun.getIGunOrNull(out);
+        h.assertTrue(gun != null, "la receta de la Glock ya no da un arma: " + out);
+        h.assertTrue("tacz:glock_17".equals(gun.getGunId(out).toString()), "da otra arma: " + gun.getGunId(out));
+        h.succeed();
+    }
 }
