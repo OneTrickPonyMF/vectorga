@@ -396,56 +396,58 @@ public class SporeGameTests {
 
     @GameTest(template = T, batch = "esporas_recuperar", timeoutTicks = 200)
     public static void recoverInSporesPaysMore(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = VectorgaGameTests.openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.server.level.ServerPlayer p = VectorgaGameTests.shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        // Sala con piso a ~200 bloques del puesto, en el aire, y su zona de esporas.
-        BlockPos c = o.center().offset(200, 20, 0);
-        int cx = c.getX() >> 4;
-        int cz = c.getZ() >> 4;
-        int y0 = c.getY();
-        for (int x = 0; x < 16; x++) {
-            for (int z = 0; z < 16; z++) {
-                BlockPos q = new BlockPos((cx << 4) + x, y0, (cz << 4) + z);
-                h.getLevel().setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
-                for (int dy = 1; dy <= 3; dy++) {
-                    h.getLevel().setBlock(q.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        VectorgaGameTests.outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = VectorgaGameTests.openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.server.level.ServerPlayer p = VectorgaGameTests.shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            // Sala con piso a ~200 bloques del puesto, en el aire, y su zona de esporas.
+            BlockPos c = o.center().offset(200, 20, 0);
+            int cx = c.getX() >> 4;
+            int cz = c.getZ() >> 4;
+            int y0 = c.getY();
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    BlockPos q = new BlockPos((cx << 4) + x, y0, (cz << 4) + z);
+                    h.getLevel().setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+                    for (int dy = 1; dy <= 3; dy++) {
+                        h.getLevel().setBlock(q.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                    }
                 }
             }
-        }
-        SporeData spores = SporeData.get(h.getLevel());
-        SporeBox box = new SporeBox(y0, y0 + 3);
-        spores.add(cx, cz, box);
-        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
-        data.jobsFor(p);
-        data.setJobs(p.getUUID(), List.of(new com.vectorga.jobs.Job(0, com.vectorga.jobs.JobType.RECUPERAR, "", 1, 10,
-                null, com.vectorga.jobs.Job.State.OFRECIDO, 0)));
-        double old = VectorgaConfig.SPORE_RECOVER.get();
-        VectorgaConfig.SPORE_RECOVER.set(1.0);
-        com.vectorga.jobs.JobService.Result r;
-        try {
-            r = com.vectorga.jobs.JobService.accept(p, o, 0);
-        } finally {
-            VectorgaConfig.SPORE_RECOVER.set(old);
-        }
-        com.vectorga.jobs.Job j = data.peek(p.getUUID()).jobs.get(0);
-        int[] t = com.vectorga.jobs.JobGuide.parseTarget(j.target());
-        BlockPos pkg = t == null ? null : new BlockPos(t[0], t[1], t[2]);
-        boolean inBox = pkg != null && (pkg.getX() >> 4) == cx && (pkg.getZ() >> 4) == cz && box.contains(pkg.getY());
-        boolean isPackage = pkg != null && h.getLevel().getBlockState(pkg).is(com.vectorga.registry.ModBlocks.PAQUETE.get());
-        if (pkg != null) {
-            com.vectorga.jobs.JobEvents.completeTarget(h.getLevel(), p, com.vectorga.jobs.JobType.RECUPERAR, pkg);
-            h.getLevel().setBlock(pkg, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-        }
-        com.vectorga.jobs.Job.State after = data.peek(p.getUUID()).jobs.get(0).state();
-        spores.removeChunk(cx, cz);
-        VectorgaGameTests.removePlayer(h, p);
-        VectorgaGameTests.removeOutpost(h, o);
-        h.assertTrue(r == com.vectorga.jobs.JobService.Result.OK, "aceptar dio " + r);
-        h.assertTrue(j.target().endsWith(",esporas"), "destino " + j.target());
-        h.assertTrue(j.rewardBase() == 15, "premio " + j.rewardBase());
-        h.assertTrue(inBox, "el paquete no quedó en la zona: " + pkg);
-        h.assertTrue(isPackage, "no hay paquete en " + pkg);
-        h.assertTrue(after == com.vectorga.jobs.Job.State.CUMPLIDO, "tomar el paquete dejó el encargo en " + after);
-        h.succeed();
+            SporeData spores = SporeData.get(h.getLevel());
+            SporeBox box = new SporeBox(y0, y0 + 3);
+            spores.add(cx, cz, box);
+            com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+            data.jobsFor(p);
+            data.setJobs(p.getUUID(), List.of(new com.vectorga.jobs.Job(0, com.vectorga.jobs.JobType.RECUPERAR, "", 1, 10,
+                    null, com.vectorga.jobs.Job.State.OFRECIDO, 0)));
+            double old = VectorgaConfig.SPORE_RECOVER.get();
+            VectorgaConfig.SPORE_RECOVER.set(1.0);
+            com.vectorga.jobs.JobService.Result r;
+            try {
+                r = com.vectorga.jobs.JobService.accept(p, o, 0);
+            } finally {
+                VectorgaConfig.SPORE_RECOVER.set(old);
+            }
+            com.vectorga.jobs.Job j = data.peek(p.getUUID()).jobs.get(0);
+            int[] t = com.vectorga.jobs.JobGuide.parseTarget(j.target());
+            BlockPos pkg = t == null ? null : new BlockPos(t[0], t[1], t[2]);
+            boolean inBox = pkg != null && (pkg.getX() >> 4) == cx && (pkg.getZ() >> 4) == cz && box.contains(pkg.getY());
+            boolean isPackage = pkg != null && h.getLevel().getBlockState(pkg).is(com.vectorga.registry.ModBlocks.PAQUETE.get());
+            if (pkg != null) {
+                com.vectorga.jobs.JobEvents.completeTarget(h.getLevel(), p, com.vectorga.jobs.JobType.RECUPERAR, pkg);
+                h.getLevel().setBlock(pkg, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+            com.vectorga.jobs.Job.State after = data.peek(p.getUUID()).jobs.get(0).state();
+            spores.removeChunk(cx, cz);
+            VectorgaGameTests.removePlayer(h, p);
+            VectorgaGameTests.removeOutpost(h, o);
+            h.assertTrue(r == com.vectorga.jobs.JobService.Result.OK, "aceptar dio " + r);
+            h.assertTrue(j.target().endsWith(",esporas"), "destino " + j.target());
+            h.assertTrue(j.rewardBase() == 15, "premio " + j.rewardBase());
+            h.assertTrue(inBox, "el paquete no quedó en la zona: " + pkg);
+            h.assertTrue(isPackage, "no hay paquete en " + pkg);
+            h.assertTrue(after == com.vectorga.jobs.Job.State.CUMPLIDO, "tomar el paquete dejó el encargo en " + after);
+            h.succeed();
+        });
     }
 }

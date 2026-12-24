@@ -510,6 +510,35 @@ public class VectorgaGameTests {
         return spot;
     }
 
+    /**
+     * Fuerza los chunks del puesto de prueba y corre {@code body} recién cuando sus entidades son accesibles: en un
+     * chunk recién forzado, lo que se agrega el mismo tick no se ve hasta que el chunk pasa a "entity ticking".
+     */
+    static void outpostReady(GameTestHelper h, Runnable body) {
+        BlockPos spot = h.absolutePos(new BlockPos(8, 1, 8)).offset(48, 0, 0);
+        forceChunks(h, spot, true);
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                h.getLevel().getChunk((spot.getX() >> 4) + dx, (spot.getZ() >> 4) + dz);
+            }
+        }
+        waitEntityTicking(h, spot, 0, body);
+    }
+
+    private static void waitEntityTicking(GameTestHelper h, BlockPos spot, int waited, Runnable body) {
+        boolean ready = true;
+        for (int dx = -3; dx <= 3 && ready; dx++) {
+            for (int dz = -3; dz <= 3 && ready; dz++) {
+                ready = h.getLevel().isPositionEntityTicking(spot.offset(dx * 16, 0, dz * 16));
+            }
+        }
+        if (ready || waited >= 60) {
+            body.run();
+        } else {
+            h.runAfterDelay(1, () -> waitEntityTicking(h, spot, waited + 1, body));
+        }
+    }
+
     static void forceChunks(GameTestHelper h, BlockPos spot, boolean force) {
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
@@ -546,45 +575,51 @@ public class VectorgaGameTests {
 
     @GameTest(template = T, batch = "puesto_fedra", timeoutTicks = 100)
     public static void placeFedraSpawnsThreeTraders(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
-                com.vectorga.outpost.Variant.FEDRA);
-        java.util.Set<com.vectorga.trade.TraderRole> r = roles(h, o);
-        boolean registered = com.vectorga.outpost.OutpostData.get(h.getLevel()).all().stream()
-                .anyMatch(x -> x.id() == o.id());
-        boolean exitOutside = !com.vectorga.outpost.SafeZone.inside(o.center().getX(), o.center().getZ(),
-                o.exit().getX(), o.exit().getZ(), 24);
-        boolean noMarkers = BlockPos.betweenClosedStream(o.center().offset(-16, -1, -16), o.center().offset(16, 3, 16))
-                .noneMatch(p -> h.getLevel().getBlockState(p).is(net.minecraft.world.level.block.Blocks.STRUCTURE_BLOCK));
-        removeOutpost(h, o);
-        h.assertTrue(registered, "el puesto no quedó registrado");
-        h.assertTrue(r.equals(java.util.EnumSet.allOf(com.vectorga.trade.TraderRole.class)), "roles " + r);
-        h.assertTrue(exitOutside, "la salida queda adentro de la zona: " + o.exit());
-        h.assertTrue(noMarkers, "quedaron marcadores");
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                    com.vectorga.outpost.Variant.FEDRA);
+            java.util.Set<com.vectorga.trade.TraderRole> r = roles(h, o);
+            boolean registered = com.vectorga.outpost.OutpostData.get(h.getLevel()).all().stream()
+                    .anyMatch(x -> x.id() == o.id());
+            boolean exitOutside = !com.vectorga.outpost.SafeZone.inside(o.center().getX(), o.center().getZ(),
+                    o.exit().getX(), o.exit().getZ(), 24);
+            boolean noMarkers = BlockPos.betweenClosedStream(o.center().offset(-16, -1, -16), o.center().offset(16, 3, 16))
+                    .noneMatch(p -> h.getLevel().getBlockState(p).is(net.minecraft.world.level.block.Blocks.STRUCTURE_BLOCK));
+            removeOutpost(h, o);
+            h.assertTrue(registered, "el puesto no quedó registrado");
+            h.assertTrue(r.equals(java.util.EnumSet.allOf(com.vectorga.trade.TraderRole.class)), "roles " + r);
+            h.assertTrue(exitOutside, "la salida queda adentro de la zona: " + o.exit());
+            h.assertTrue(noMarkers, "quedaron marcadores");
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "puesto_luciernagas", timeoutTicks = 100)
     public static void placeLuciernagasSpawnsGeneral(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
-                com.vectorga.outpost.Variant.LUCIERNAGAS);
-        java.util.Set<com.vectorga.trade.TraderRole> r = roles(h, o);
-        removeOutpost(h, o);
-        h.assertTrue(r.equals(java.util.EnumSet.of(com.vectorga.trade.TraderRole.GENERAL)), "roles " + r);
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                    com.vectorga.outpost.Variant.LUCIERNAGAS);
+            java.util.Set<com.vectorga.trade.TraderRole> r = roles(h, o);
+            removeOutpost(h, o);
+            h.assertTrue(r.equals(java.util.EnumSet.of(com.vectorga.trade.TraderRole.GENERAL)), "roles " + r);
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "puesto_reponer", timeoutTicks = 100)
     public static void restockRespawnsMissingTraders(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
-                com.vectorga.outpost.Variant.FEDRA);
-        h.getLevel().getEntitiesOfClass(com.vectorga.entity.TraderEntity.class,
-                new net.minecraft.world.phys.AABB(o.center()).inflate(40)).get(0).discard();
-        int back = com.vectorga.outpost.OutpostPlacer.respawnMissingTraders(h.getLevel(), o);
-        int now = roles(h, o).size();
-        removeOutpost(h, o);
-        h.assertTrue(back == 1, "volvió a poner " + back);
-        h.assertTrue(now == 3, "hay " + now + " roles");
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                    com.vectorga.outpost.Variant.FEDRA);
+            h.getLevel().getEntitiesOfClass(com.vectorga.entity.TraderEntity.class,
+                    new net.minecraft.world.phys.AABB(o.center()).inflate(40)).get(0).discard();
+            int back = com.vectorga.outpost.OutpostPlacer.respawnMissingTraders(h.getLevel(), o);
+            int now = roles(h, o).size();
+            removeOutpost(h, o);
+            h.assertTrue(back == 1, "volvió a poner " + back);
+            h.assertTrue(now == 3, "hay " + now + " roles");
+            h.succeed();
+        });
     }
 
     private static final java.util.concurrent.atomic.AtomicInteger PLAYERS = new java.util.concurrent.atomic.AtomicInteger();
@@ -615,117 +650,127 @@ public class VectorgaGameTests {
 
     @GameTest(template = T, batch = "zona_dano", timeoutTicks = 100)
     public static void damageBlockedInZone(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
-                com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.world.entity.animal.Pig inside = net.minecraft.world.entity.EntityType.PIG.create(h.getLevel());
-        net.minecraft.world.phys.Vec3 a = inZone(o, 6, 0);
-        inside.moveTo(a.x, a.y, a.z);
-        h.getLevel().addFreshEntity(inside);
-        net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
-        net.minecraft.world.phys.Vec3 b = inZone(o, 40, 0);
-        z.moveTo(b.x, b.y, b.z);
-        h.getLevel().addFreshEntity(z);
-        net.minecraft.server.level.ServerPlayer p = realPlayer(h, inZone(o, 3, 0), false);
-        net.minecraft.world.entity.animal.Pig outside = net.minecraft.world.entity.EntityType.PIG.create(h.getLevel());
-        net.minecraft.world.phys.Vec3 c = inZone(o, 30, 0);
-        outside.moveTo(c.x, c.y, c.z);
-        h.getLevel().addFreshEntity(outside);
-        float before = inside.getHealth();
-        inside.hurt(h.getLevel().damageSources().mobAttack(z), 4F);
-        p.hurt(h.getLevel().damageSources().mobAttack(z), 4F);
-        outside.hurt(h.getLevel().damageSources().playerAttack(p), 4F);
-        boolean insideSafe = inside.getHealth() == before;
-        boolean playerSafe = p.getHealth() == p.getMaxHealth();
-        boolean outsideSafe = outside.getHealth() == outside.getMaxHealth();
-        removePlayer(h, p);
-        inside.discard();
-        outside.discard();
-        z.discard();
-        removeOutpost(h, o);
-        h.assertTrue(insideSafe, "el animal de adentro recibió daño");
-        h.assertTrue(playerSafe, "el jugador de adentro recibió daño");
-        h.assertTrue(outsideSafe, "el jugador de adentro hizo daño afuera");
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                    com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.world.entity.animal.Pig inside = net.minecraft.world.entity.EntityType.PIG.create(h.getLevel());
+            net.minecraft.world.phys.Vec3 a = inZone(o, 6, 0);
+            inside.moveTo(a.x, a.y, a.z);
+            h.getLevel().addFreshEntity(inside);
+            net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+            net.minecraft.world.phys.Vec3 b = inZone(o, 40, 0);
+            z.moveTo(b.x, b.y, b.z);
+            h.getLevel().addFreshEntity(z);
+            net.minecraft.server.level.ServerPlayer p = realPlayer(h, inZone(o, 3, 0), false);
+            net.minecraft.world.entity.animal.Pig outside = net.minecraft.world.entity.EntityType.PIG.create(h.getLevel());
+            net.minecraft.world.phys.Vec3 c = inZone(o, 30, 0);
+            outside.moveTo(c.x, c.y, c.z);
+            h.getLevel().addFreshEntity(outside);
+            float before = inside.getHealth();
+            inside.hurt(h.getLevel().damageSources().mobAttack(z), 4F);
+            p.hurt(h.getLevel().damageSources().mobAttack(z), 4F);
+            outside.hurt(h.getLevel().damageSources().playerAttack(p), 4F);
+            boolean insideSafe = inside.getHealth() == before;
+            boolean playerSafe = p.getHealth() == p.getMaxHealth();
+            boolean outsideSafe = outside.getHealth() == outside.getMaxHealth();
+            removePlayer(h, p);
+            inside.discard();
+            outside.discard();
+            z.discard();
+            removeOutpost(h, o);
+            h.assertTrue(insideSafe, "el animal de adentro recibió daño");
+            h.assertTrue(playerSafe, "el jugador de adentro recibió daño");
+            h.assertTrue(outsideSafe, "el jugador de adentro hizo daño afuera");
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "zona_bloques", timeoutTicks = 100)
     public static void breakBlockedInZone(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
-                com.vectorga.outpost.Variant.LUCIERNAGAS);
-        BlockPos wall = o.center().offset(-7, 1, -9);
-        net.minecraft.server.level.ServerPlayer survival = realPlayer(h, inZone(o, 2, 2), false);
-        net.minecraft.server.level.ServerPlayer admin = realPlayer(h, inZone(o, 2, 3), true);
-        net.minecraftforge.event.level.BlockEvent.BreakEvent e1 = new net.minecraftforge.event.level.BlockEvent.BreakEvent(
-                h.getLevel(), wall, h.getLevel().getBlockState(wall), survival);
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(e1);
-        net.minecraftforge.event.level.BlockEvent.BreakEvent e2 = new net.minecraftforge.event.level.BlockEvent.BreakEvent(
-                h.getLevel(), wall, h.getLevel().getBlockState(wall), admin);
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(e2);
-        removePlayer(h, survival);
-        removePlayer(h, admin);
-        removeOutpost(h, o);
-        h.assertTrue(e1.isCanceled(), "un jugador común rompió el puesto");
-        h.assertTrue(!e2.isCanceled(), "el administrador en creativo no pudo romper");
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                    com.vectorga.outpost.Variant.LUCIERNAGAS);
+            BlockPos wall = o.center().offset(-7, 1, -9);
+            net.minecraft.server.level.ServerPlayer survival = realPlayer(h, inZone(o, 2, 2), false);
+            net.minecraft.server.level.ServerPlayer admin = realPlayer(h, inZone(o, 2, 3), true);
+            net.minecraftforge.event.level.BlockEvent.BreakEvent e1 = new net.minecraftforge.event.level.BlockEvent.BreakEvent(
+                    h.getLevel(), wall, h.getLevel().getBlockState(wall), survival);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(e1);
+            net.minecraftforge.event.level.BlockEvent.BreakEvent e2 = new net.minecraftforge.event.level.BlockEvent.BreakEvent(
+                    h.getLevel(), wall, h.getLevel().getBlockState(wall), admin);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(e2);
+            removePlayer(h, survival);
+            removePlayer(h, admin);
+            removeOutpost(h, o);
+            h.assertTrue(e1.isCanceled(), "un jugador común rompió el puesto");
+            h.assertTrue(!e2.isCanceled(), "el administrador en creativo no pudo romper");
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "zona_monstruos", timeoutTicks = 120)
     public static void monsterPushedOut(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
-                com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
-        net.minecraft.world.phys.Vec3 a = inZone(o, 0, 14);
-        z.moveTo(a.x, a.y, a.z);
-        z.setNoAi(true);
-        h.getLevel().addFreshEntity(z);
-        h.runAfterDelay(45, () -> {
-            double d = Math.sqrt(Math.pow(z.getX() - o.center().getX() - 0.5, 2) + Math.pow(z.getZ() - o.center().getZ() - 0.5, 2));
-            z.discard();
-            removeOutpost(h, o);
-            h.assertTrue(d > 24, "el zombi sigue adentro, a " + d);
-            h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                    com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+            net.minecraft.world.phys.Vec3 a = inZone(o, 0, 14);
+            z.moveTo(a.x, a.y, a.z);
+            z.setNoAi(true);
+            h.getLevel().addFreshEntity(z);
+            h.runAfterDelay(45, () -> {
+                double d = Math.sqrt(Math.pow(z.getX() - o.center().getX() - 0.5, 2) + Math.pow(z.getZ() - o.center().getZ() - 0.5, 2));
+                z.discard();
+                removeOutpost(h, o);
+                h.assertTrue(d > 24, "el zombi sigue adentro, a " + d);
+                h.succeed();
+            });
         });
     }
 
     @GameTest(template = T, batch = "zona_cierre", timeoutTicks = 120)
     public static void closedOutpostMovesPlayersOut(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
-                com.vectorga.outpost.Variant.LUCIERNAGAS);
-        long time = h.getLevel().getDayTime();
-        net.minecraft.server.level.ServerPlayer p = realPlayer(h, inZone(o, 1, 1), false);
-        h.getLevel().setDayTime(16500);
-        h.runAfterDelay(45, () -> {
-            double d = p.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(o.exit()));
-            removePlayer(h, p);
-            h.getLevel().setDayTime(time);
-            removeOutpost(h, o);
-            h.assertTrue(d < 2, "el jugador no salió: está a " + d + " de la salida");
-            h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                    com.vectorga.outpost.Variant.LUCIERNAGAS);
+            long time = h.getLevel().getDayTime();
+            net.minecraft.server.level.ServerPlayer p = realPlayer(h, inZone(o, 1, 1), false);
+            h.getLevel().setDayTime(16500);
+            h.runAfterDelay(45, () -> {
+                double d = p.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(o.exit()));
+                removePlayer(h, p);
+                h.getLevel().setDayTime(time);
+                removeOutpost(h, o);
+                h.assertTrue(d < 2, "el jugador no salió: está a " + d + " de la salida");
+                h.succeed();
+            });
         });
     }
 
     @GameTest(template = T, batch = "zona_saqueadores", timeoutTicks = 160)
     public static void saqueadoresIgnorePlayersInZone(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
-                com.vectorga.outpost.Variant.LUCIERNAGAS);
-        long time = h.getLevel().getDayTime();
-        h.getLevel().setDayTime(6000);
-        net.minecraft.server.level.ServerPlayer p = realPlayer(h, inZone(o, 0, 20), false);
-        com.saqueadores.entity.SaqueadorEntity s = com.saqueadores.registry.ModEntities.SAQUEADOR.get().create(h.getLevel());
-        net.minecraft.world.phys.Vec3 a = inZone(o, 0, 28);
-        s.moveTo(a.x, p.getY(), a.z, 180F, 0F);
-        s.setFrozenForTest(true);
-        s.setYHeadRot(180F);
-        s.setYBodyRot(180F);
-        h.getLevel().addFreshEntity(s);
-        h.runAfterDelay(100, () -> {
-            boolean targeted = s.state() != com.saqueadores.awareness.AwarenessState.TRANQUILO;
-            removePlayer(h, p);
-            s.discard();
-            h.getLevel().setDayTime(time);
-            removeOutpost(h, o);
-            h.assertTrue(!targeted, "el saqueador apuntó al jugador de la zona");
-            h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                    com.vectorga.outpost.Variant.LUCIERNAGAS);
+            long time = h.getLevel().getDayTime();
+            h.getLevel().setDayTime(6000);
+            net.minecraft.server.level.ServerPlayer p = realPlayer(h, inZone(o, 0, 20), false);
+            com.saqueadores.entity.SaqueadorEntity s = com.saqueadores.registry.ModEntities.SAQUEADOR.get().create(h.getLevel());
+            net.minecraft.world.phys.Vec3 a = inZone(o, 0, 28);
+            s.moveTo(a.x, p.getY(), a.z, 180F, 0F);
+            s.setFrozenForTest(true);
+            s.setYHeadRot(180F);
+            s.setYBodyRot(180F);
+            h.getLevel().addFreshEntity(s);
+            h.runAfterDelay(100, () -> {
+                boolean targeted = s.state() != com.saqueadores.awareness.AwarenessState.TRANQUILO;
+                removePlayer(h, p);
+                s.discard();
+                h.getLevel().setDayTime(time);
+                removeOutpost(h, o);
+                h.assertTrue(!targeted, "el saqueador apuntó al jugador de la zona");
+                h.succeed();
+            });
         });
     }
 
@@ -761,172 +806,190 @@ public class VectorgaGameTests {
 
     @GameTest(template = T, batch = "comercio_comprar", timeoutTicks = 100)
     public static void buyRemovesCouponsAndStock(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
-        int before = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
-        com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        int after = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
-        int coupons = count(p, ModItems.CUPON.get());
-        int bread = count(p, net.minecraft.world.item.Items.BREAD);
-        removePlayer(h, p);
-        removeOutpost(h, o);
-        h.assertTrue(r == com.vectorga.trade.TradeMath.Result.OK, "resultado " + r);
-        h.assertTrue(coupons == 8, "cupones " + coupons);
-        h.assertTrue(bread == 2, "pan " + bread);
-        h.assertTrue(before == 16 && after == 15, "stock " + before + " -> " + after);
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+            int before = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
+            com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            int after = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
+            int coupons = count(p, ModItems.CUPON.get());
+            int bread = count(p, net.minecraft.world.item.Items.BREAD);
+            removePlayer(h, p);
+            removeOutpost(h, o);
+            h.assertTrue(r == com.vectorga.trade.TradeMath.Result.OK, "resultado " + r);
+            h.assertTrue(coupons == 8, "cupones " + coupons);
+            h.assertTrue(bread == 2, "pan " + bread);
+            h.assertTrue(before == 16 && after == 15, "stock " + before + " -> " + after);
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "comercio_sin_cupones", timeoutTicks = 100)
     public static void buyWithoutCouponsFails(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 1);
-        com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        int coupons = count(p, ModItems.CUPON.get());
-        int bread = count(p, net.minecraft.world.item.Items.BREAD);
-        removePlayer(h, p);
-        removeOutpost(h, o);
-        h.assertTrue(r == com.vectorga.trade.TradeMath.Result.SIN_CUPONES, "resultado " + r);
-        h.assertTrue(coupons == 1 && bread == 0, "cambió el inventario: " + coupons + " cupones, " + bread + " pan");
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 1);
+            com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            int coupons = count(p, ModItems.CUPON.get());
+            int bread = count(p, net.minecraft.world.item.Items.BREAD);
+            removePlayer(h, p);
+            removeOutpost(h, o);
+            h.assertTrue(r == com.vectorga.trade.TradeMath.Result.SIN_CUPONES, "resultado " + r);
+            h.assertTrue(coupons == 1 && bread == 0, "cambió el inventario: " + coupons + " cupones, " + bread + " pan");
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "comercio_lleno", timeoutTicks = 100)
     public static void buyWithFullInventoryDrops(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
-        for (int i = 0; i < 36; i++) {
-            if (p.getInventory().getItem(i).isEmpty()) {
-                p.getInventory().setItem(i, new ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+            for (int i = 0; i < 36; i++) {
+                if (p.getInventory().getItem(i).isEmpty()) {
+                    p.getInventory().setItem(i, new ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+                }
             }
-        }
-        com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        boolean dropped = !h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                p.getBoundingBox().inflate(4), e -> e.getItem().is(net.minecraft.world.item.Items.BREAD)).isEmpty();
-        h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(4))
-                .forEach(net.minecraft.world.entity.Entity::discard);
-        removePlayer(h, p);
-        removeOutpost(h, o);
-        h.assertTrue(r == com.vectorga.trade.TradeMath.Result.OK, "resultado " + r);
-        h.assertTrue(dropped, "el pan no cayó al piso");
-        h.succeed();
+            com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            boolean dropped = !h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    p.getBoundingBox().inflate(4), e -> e.getItem().is(net.minecraft.world.item.Items.BREAD)).isEmpty();
+            h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(4))
+                    .forEach(net.minecraft.world.entity.Entity::discard);
+            removePlayer(h, p);
+            removeOutpost(h, o);
+            h.assertTrue(r == com.vectorga.trade.TradeMath.Result.OK, "resultado " + r);
+            h.assertTrue(dropped, "el pan no cayó al piso");
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "comercio_ultimo", timeoutTicks = 100)
     public static void lastLotSellsOnce(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        com.vectorga.outpost.OutpostData.get(h.getLevel()).stock(o.id()).take("general/vende/0", 15,
-                com.vectorga.outpost.OutpostSchedule.day(h.getLevel().getDayTime()));
-        net.minecraft.server.level.ServerPlayer a = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
-        net.minecraft.server.level.ServerPlayer b = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
-        com.vectorga.trade.TradeMath.Result ra = com.vectorga.trade.TradeService.buy(a, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        com.vectorga.trade.TradeMath.Result rb = com.vectorga.trade.TradeService.buy(b, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        int paid = 20 - count(a, ModItems.CUPON.get()) - count(b, ModItems.CUPON.get());
-        removePlayer(h, a);
-        removePlayer(h, b);
-        removeOutpost(h, o);
-        h.assertTrue(ra == com.vectorga.trade.TradeMath.Result.OK, "primero " + ra);
-        h.assertTrue(rb == com.vectorga.trade.TradeMath.Result.SIN_STOCK, "segundo " + rb);
-        h.assertTrue(paid == 2, "se cobraron " + paid);
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            com.vectorga.outpost.OutpostData.get(h.getLevel()).stock(o.id()).take("general/vende/0", 15,
+                    com.vectorga.outpost.OutpostSchedule.day(h.getLevel().getDayTime()));
+            net.minecraft.server.level.ServerPlayer a = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+            net.minecraft.server.level.ServerPlayer b = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+            com.vectorga.trade.TradeMath.Result ra = com.vectorga.trade.TradeService.buy(a, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            com.vectorga.trade.TradeMath.Result rb = com.vectorga.trade.TradeService.buy(b, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            int paid = 20 - count(a, ModItems.CUPON.get()) - count(b, ModItems.CUPON.get());
+            removePlayer(h, a);
+            removePlayer(h, b);
+            removeOutpost(h, o);
+            h.assertTrue(ra == com.vectorga.trade.TradeMath.Result.OK, "primero " + ra);
+            h.assertTrue(rb == com.vectorga.trade.TradeMath.Result.SIN_STOCK, "segundo " + rb);
+            h.assertTrue(paid == 2, "se cobraron " + paid);
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "comercio_tope", timeoutTicks = 100)
     public static void sellRespectsCap(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        for (int i = 0; i < 3; i++) {
-            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ROTTEN_FLESH, 64));
-        }
-        int ok = 0;
-        com.vectorga.trade.TradeMath.Result last = null;
-        for (int i = 0; i < 9; i++) {
-            last = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-            if (last == com.vectorga.trade.TradeMath.Result.OK) {
-                ok++;
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            for (int i = 0; i < 3; i++) {
+                p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ROTTEN_FLESH, 64));
             }
-        }
-        int coupons = count(p, ModItems.CUPON.get());
-        int flesh = count(p, net.minecraft.world.item.Items.ROTTEN_FLESH);
-        removePlayer(h, p);
-        removeOutpost(h, o);
-        h.assertTrue(ok == 8, "vendió " + ok + " lotes");
-        h.assertTrue(last == com.vectorga.trade.TradeMath.Result.TOPE, "la novena dio " + last);
-        h.assertTrue(coupons == 8, "cupones " + coupons);
-        h.assertTrue(flesh == 192 - 128, "carne " + flesh);
-        h.succeed();
+            int ok = 0;
+            com.vectorga.trade.TradeMath.Result last = null;
+            for (int i = 0; i < 9; i++) {
+                last = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+                if (last == com.vectorga.trade.TradeMath.Result.OK) {
+                    ok++;
+                }
+            }
+            int coupons = count(p, ModItems.CUPON.get());
+            int flesh = count(p, net.minecraft.world.item.Items.ROTTEN_FLESH);
+            removePlayer(h, p);
+            removeOutpost(h, o);
+            h.assertTrue(ok == 8, "vendió " + ok + " lotes");
+            h.assertTrue(last == com.vectorga.trade.TradeMath.Result.TOPE, "la novena dio " + last);
+            h.assertTrue(coupons == 8, "cupones " + coupons);
+            h.assertTrue(flesh == 192 - 128, "carne " + flesh);
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "comercio_calibre", timeoutTicks = 100)
     public static void sellAmmoMatchesCaliber(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.FEDRA);
-        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.ARMERO, 0);
-        com.vectorga.trade.TradeData armero = com.vectorga.trade.TradeDataLoader.get(com.vectorga.trade.TraderRole.ARMERO);
-        com.vectorga.trade.TradeData.Offer glock = armero.buys().get(0);
-        com.vectorga.trade.TradeData.Offer other = armero.buys().stream()
-                .filter(x -> x.kind().equals("municion_de") && !com.vectorga.trade.OfferStacks.matches(glock,
-                        com.vectorga.trade.OfferStacks.stack(x))).findFirst().get();
-        p.getInventory().add(com.vectorga.trade.OfferStacks.stack(other));
-        com.vectorga.trade.TradeMath.Result wrong = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.ARMERO, 0);
-        p.getInventory().add(com.vectorga.trade.OfferStacks.stack(glock));
-        com.vectorga.trade.TradeMath.Result right = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.ARMERO, 0);
-        String why = "abierto=" + com.vectorga.trade.TradeService.isOpen(h.getLevel()) + " hora=" + h.getLevel().getDayTime()
-                + " comerciantes=" + h.getLevel().getEntitiesOfClass(com.vectorga.entity.TraderEntity.class,
-                        p.getBoundingBox().inflate(40)).stream().map(t -> t.role() + "#" + t.outpostId() + "@"
-                        + (int) Math.sqrt(t.distanceToSqr(p))).toList() + " puesto=" + o.id();
-        removePlayer(h, p);
-        removeOutpost(h, o);
-        h.assertTrue(wrong == com.vectorga.trade.TradeMath.Result.SIN_OBJETOS, "otro calibre dio " + wrong + " (" + why + ")");
-        h.assertTrue(right == com.vectorga.trade.TradeMath.Result.OK, "el calibre correcto dio " + right);
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.FEDRA);
+            net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.ARMERO, 0);
+            com.vectorga.trade.TradeData armero = com.vectorga.trade.TradeDataLoader.get(com.vectorga.trade.TraderRole.ARMERO);
+            com.vectorga.trade.TradeData.Offer glock = armero.buys().get(0);
+            com.vectorga.trade.TradeData.Offer other = armero.buys().stream()
+                    .filter(x -> x.kind().equals("municion_de") && !com.vectorga.trade.OfferStacks.matches(glock,
+                            com.vectorga.trade.OfferStacks.stack(x))).findFirst().get();
+            p.getInventory().add(com.vectorga.trade.OfferStacks.stack(other));
+            com.vectorga.trade.TradeMath.Result wrong = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.ARMERO, 0);
+            p.getInventory().add(com.vectorga.trade.OfferStacks.stack(glock));
+            com.vectorga.trade.TradeMath.Result right = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.ARMERO, 0);
+            String why = "abierto=" + com.vectorga.trade.TradeService.isOpen(h.getLevel()) + " hora=" + h.getLevel().getDayTime()
+                    + " comerciantes=" + h.getLevel().getEntitiesOfClass(com.vectorga.entity.TraderEntity.class,
+                            p.getBoundingBox().inflate(40)).stream().map(t -> t.role() + "#" + t.outpostId() + "@"
+                            + (int) Math.sqrt(t.distanceToSqr(p))).toList() + " puesto=" + o.id();
+            removePlayer(h, p);
+            removeOutpost(h, o);
+            h.assertTrue(wrong == com.vectorga.trade.TradeMath.Result.SIN_OBJETOS, "otro calibre dio " + wrong + " (" + why + ")");
+            h.assertTrue(right == com.vectorga.trade.TradeMath.Result.OK, "el calibre correcto dio " + right);
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "comercio_cerrado", timeoutTicks = 100)
     public static void tradeFailsWhenClosed(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        long time = h.getLevel().getDayTime();
-        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
-        h.getLevel().setDayTime(17000);
-        com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        h.getLevel().setDayTime(time);
-        removePlayer(h, p);
-        removeOutpost(h, o);
-        h.assertTrue(r == com.vectorga.trade.TradeMath.Result.CERRADO, "resultado " + r);
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            long time = h.getLevel().getDayTime();
+            net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+            h.getLevel().setDayTime(17000);
+            com.vectorga.trade.TradeMath.Result r = com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            h.getLevel().setDayTime(time);
+            removePlayer(h, p);
+            removeOutpost(h, o);
+            h.assertTrue(r == com.vectorga.trade.TradeMath.Result.CERRADO, "resultado " + r);
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "comercio_reponer", timeoutTicks = 100)
     public static void restockAfterThreeDays(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        long time = h.getLevel().getDayTime();
-        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
-        com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        int mid = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
-        h.getLevel().setDayTime(time + 3 * 24000L);
-        int later = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
-        h.getLevel().setDayTime(time);
-        removePlayer(h, p);
-        removeOutpost(h, o);
-        h.assertTrue(mid == 15, "después de comprar " + mid);
-        h.assertTrue(later == 16, "3 días después " + later);
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            long time = h.getLevel().getDayTime();
+            net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 10);
+            com.vectorga.trade.TradeService.buy(p, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            int mid = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
+            h.getLevel().setDayTime(time + 3 * 24000L);
+            int later = com.vectorga.trade.TradeService.stockLeft(h.getLevel(), o, com.vectorga.trade.TraderRole.GENERAL, true, 0);
+            h.getLevel().setDayTime(time);
+            removePlayer(h, p);
+            removeOutpost(h, o);
+            h.assertTrue(mid == 15, "después de comprar " + mid);
+            h.assertTrue(later == 16, "3 días después " + later);
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "zona_kill", timeoutTicks = 100)
     public static void killWorksInZone(GameTestHelper h) {
-        // La zona segura frena el daño, pero /kill y caer al vacío tienen que seguir funcionando (para administrar).
-        com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
-                com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.world.entity.animal.Pig pig = net.minecraft.world.entity.EntityType.PIG.create(h.getLevel());
-        net.minecraft.world.phys.Vec3 a = inZone(o, 5, 0);
-        pig.moveTo(a.x, a.y, a.z);
-        h.getLevel().addFreshEntity(pig);
-        pig.kill();
-        boolean dead = !pig.isAlive();
-        pig.discard();
-        removeOutpost(h, o);
-        h.assertTrue(dead, "/kill no funciona dentro de la zona");
-        h.succeed();
+        outpostReady(h, () -> {
+            // La zona segura frena el daño, pero /kill y caer al vacío tienen que seguir funcionando (para administrar).
+            com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
+                    com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.world.entity.animal.Pig pig = net.minecraft.world.entity.EntityType.PIG.create(h.getLevel());
+            net.minecraft.world.phys.Vec3 a = inZone(o, 5, 0);
+            pig.moveTo(a.x, a.y, a.z);
+            h.getLevel().addFreshEntity(pig);
+            pig.kill();
+            boolean dead = !pig.isAlive();
+            pig.discard();
+            removeOutpost(h, o);
+            h.assertTrue(dead, "/kill no funciona dentro de la zona");
+            h.succeed();
+        });
     }
 
     // ---------- Edificios propios: loot temático ----------
@@ -1138,71 +1201,77 @@ public class VectorgaGameTests {
 
     @GameTest(template = T, batch = "encargos_entregar", timeoutTicks = 100)
     public static void deliverConseguirPays(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
-        data.jobsFor(p);
-        data.setStreak(p.getUUID(), 0, -100);
-        int bread = -1;
-        java.util.List<com.vectorga.trade.TradeData.Offer> req = com.vectorga.jobs.JobRequests.get();
-        for (int i = 0; i < req.size(); i++) {
-            if (req.get(i).id().equals("minecraft:bread")) {
-                bread = i;
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+            data.jobsFor(p);
+            data.setStreak(p.getUUID(), 0, -100);
+            int bread = -1;
+            java.util.List<com.vectorga.trade.TradeData.Offer> req = com.vectorga.jobs.JobRequests.get();
+            for (int i = 0; i < req.size(); i++) {
+                if (req.get(i).id().equals("minecraft:bread")) {
+                    bread = i;
+                }
             }
-        }
-        data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.CONSEGUIR, "pedido:" + bread, 1, 5,
-                com.vectorga.jobs.Job.State.ACEPTADO)));
-        p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.BREAD, req.get(bread).count()));
-        com.vectorga.jobs.JobService.Result d = com.vectorga.jobs.JobService.deliver(p, o, 0);
-        com.vectorga.jobs.JobService.Result c = com.vectorga.jobs.JobService.claim(p, o, 0);
-        int coupons = count(p, ModItems.CUPON.get());
-        int left = count(p, net.minecraft.world.item.Items.BREAD);
-        removePlayer(h, p);
-        removeOutpost(h, o);
-        h.assertTrue(d == com.vectorga.jobs.JobService.Result.OK, "entregar dio " + d);
-        h.assertTrue(c == com.vectorga.jobs.JobService.Result.OK, "cobrar dio " + c);
-        h.assertTrue(left == 0, "quedó pan: " + left);
-        h.assertTrue(coupons == 5, "cupones " + coupons);
-        h.succeed();
+            data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.CONSEGUIR, "pedido:" + bread, 1, 5,
+                    com.vectorga.jobs.Job.State.ACEPTADO)));
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.BREAD, req.get(bread).count()));
+            com.vectorga.jobs.JobService.Result d = com.vectorga.jobs.JobService.deliver(p, o, 0);
+            com.vectorga.jobs.JobService.Result c = com.vectorga.jobs.JobService.claim(p, o, 0);
+            int coupons = count(p, ModItems.CUPON.get());
+            int left = count(p, net.minecraft.world.item.Items.BREAD);
+            removePlayer(h, p);
+            removeOutpost(h, o);
+            h.assertTrue(d == com.vectorga.jobs.JobService.Result.OK, "entregar dio " + d);
+            h.assertTrue(c == com.vectorga.jobs.JobService.Result.OK, "cobrar dio " + c);
+            h.assertTrue(left == 0, "quedó pan: " + left);
+            h.assertTrue(coupons == 5, "cupones " + coupons);
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "encargos_cobrar", timeoutTicks = 100)
     public static void claimOnlyOnce(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
-        data.jobsFor(p);
-        data.setStreak(p.getUUID(), 0, -100);
-        data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.CAZAR, "infectados", 1, 6,
-                com.vectorga.jobs.Job.State.CUMPLIDO)));
-        com.vectorga.jobs.JobService.Result a = com.vectorga.jobs.JobService.claim(p, o, 0);
-        com.vectorga.jobs.JobService.Result b = com.vectorga.jobs.JobService.claim(p, o, 0);
-        int coupons = count(p, ModItems.CUPON.get());
-        removePlayer(h, p);
-        removeOutpost(h, o);
-        h.assertTrue(a == com.vectorga.jobs.JobService.Result.OK && b != com.vectorga.jobs.JobService.Result.OK,
-                "cobró " + a + " y " + b);
-        h.assertTrue(coupons == 6, "cupones " + coupons);
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+            data.jobsFor(p);
+            data.setStreak(p.getUUID(), 0, -100);
+            data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.CAZAR, "infectados", 1, 6,
+                    com.vectorga.jobs.Job.State.CUMPLIDO)));
+            com.vectorga.jobs.JobService.Result a = com.vectorga.jobs.JobService.claim(p, o, 0);
+            com.vectorga.jobs.JobService.Result b = com.vectorga.jobs.JobService.claim(p, o, 0);
+            int coupons = count(p, ModItems.CUPON.get());
+            removePlayer(h, p);
+            removeOutpost(h, o);
+            h.assertTrue(a == com.vectorga.jobs.JobService.Result.OK && b != com.vectorga.jobs.JobService.Result.OK,
+                    "cobró " + a + " y " + b);
+            h.assertTrue(coupons == 6, "cupones " + coupons);
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "encargos_racha", timeoutTicks = 100)
     public static void streakAddsTenPercent(GameTestHelper h) {
-        com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
-        net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
-        com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
-        data.jobsFor(p);
-        data.setStreak(p.getUUID(), 1, com.vectorga.jobs.JobData.today() - 1);
-        data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.CAZAR, "infectados", 1, 10,
-                com.vectorga.jobs.Job.State.CUMPLIDO)));
-        com.vectorga.jobs.JobService.claim(p, o, 0);
-        int coupons = count(p, ModItems.CUPON.get());
-        int streak = data.jobsFor(p).streak;
-        removePlayer(h, p);
-        removeOutpost(h, o);
-        h.assertTrue(coupons == 11, "cupones " + coupons);
-        h.assertTrue(streak == 2, "racha " + streak);
-        h.succeed();
+        outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
+            net.minecraft.server.level.ServerPlayer p = shopper(h, o, com.vectorga.trade.TraderRole.GENERAL, 0);
+            com.vectorga.jobs.JobData data = com.vectorga.jobs.JobData.get(h.getLevel());
+            data.jobsFor(p);
+            data.setStreak(p.getUUID(), 1, com.vectorga.jobs.JobData.today() - 1);
+            data.setJobs(p.getUUID(), java.util.List.of(job(com.vectorga.jobs.JobType.CAZAR, "infectados", 1, 10,
+                    com.vectorga.jobs.Job.State.CUMPLIDO)));
+            com.vectorga.jobs.JobService.claim(p, o, 0);
+            int coupons = count(p, ModItems.CUPON.get());
+            int streak = data.jobsFor(p).streak;
+            removePlayer(h, p);
+            removeOutpost(h, o);
+            h.assertTrue(coupons == 11, "cupones " + coupons);
+            h.assertTrue(streak == 2, "racha " + streak);
+            h.succeed();
+        });
     }
 
     @GameTest(template = T, batch = "encargos_permisos")
