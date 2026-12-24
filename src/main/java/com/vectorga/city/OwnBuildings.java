@@ -14,6 +14,19 @@ public final class OwnBuildings {
     private OwnBuildings() {
     }
 
+    /** El ambiente de un piso de un edificio propio ({@code floorIndex} 0 = planta baja, negativos = sótanos). */
+    public static Furnishing.Room room(String type, int floorIndex) {
+        return switch (type) {
+            case "hospital" -> floorIndex == 0 ? Furnishing.Room.HOSPITAL_GUARDIA : Furnishing.Room.HOSPITAL_SALA;
+            case "farmacia" -> Furnishing.Room.FARMACIA;
+            case "supermercado" -> Furnishing.Room.SUPERMERCADO;
+            case "almacen" -> Furnishing.Room.ALMACEN;
+            case "comisaria" -> Furnishing.Room.COMISARIA;
+            case "armeria" -> Furnishing.Room.ARMERIA;
+            default -> Furnishing.Room.ESTACIONAMIENTO;
+        };
+    }
+
     /** El tipo de edificio propio para un id de edificio de Lost Cities, o vacío si no es propio. */
     public static Optional<String> typeOf(String buildingId) {
         if (buildingId == null || !buildingId.startsWith(NAMESPACE + ":")) {

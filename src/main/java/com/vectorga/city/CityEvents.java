@@ -85,9 +85,19 @@ public final class CityEvents {
             double chance = VectorgaConfig.BARREL_CHANCE.get();
             int max = VectorgaConfig.BARREL_MAX.get();
             int first = -Math.max(0, chunk.getNumCellars());
+            java.util.Optional<String> own = OwnBuildings.typeOf(
+                    chunk.getBuildingId() == null ? null : chunk.getBuildingId().toString());
             for (int i = 0; i < ys.size(); i++) {
                 int floorIndex = first + i;
                 long seed = ExtraBarrels.seed(level.getSeed(), cx, cz, floorIndex);
+                if (own.isPresent()) {
+                    // Edificio propio: siempre se ambienta con lo suyo y no lleva barriles extra (ya trae su loot).
+                    if (VectorgaConfig.FURNISH_ON.get()) {
+                        FurnishingPlacer.furnish(level, origin, ys.get(i), floorIndex, seed, FurnishingPlacer.REGISTRY,
+                                OwnBuildings.room(own.get(), floorIndex));
+                    }
+                    continue;
+                }
                 if (VectorgaConfig.FURNISH_ON.get()
                         && new java.util.Random(seed ^ 0xF00DL).nextDouble() < VectorgaConfig.FURNISH_CHANCE.get()) {
                     FurnishingPlacer.furnish(level, origin, ys.get(i), floorIndex, seed, FurnishingPlacer.REGISTRY);

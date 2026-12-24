@@ -147,4 +147,39 @@ public class FurnishingTest {
             assertTrue(first.above(), first.above().endsWith("_fridge"));
         }
     }
+
+    @Test
+    public void ownRoomsNeverComeUpAtRandom() {
+        Set<Room> own = Set.of(Room.FARMACIA, Room.HOSPITAL_GUARDIA, Room.HOSPITAL_SALA, Room.SUPERMERCADO,
+                Room.ALMACEN, Room.COMISARIA, Room.ARMERIA, Room.ESTACIONAMIENTO);
+        java.util.Random r = new java.util.Random(3);
+        for (int i = 0; i < 10000; i++) {
+            assertFalse(own.contains(Furnishing.pickRoom(r.nextDouble())));
+        }
+    }
+
+    @Test
+    public void supermarketUsesOnlyItsPieces() {
+        Cell[][] g = BarrelSpotsTest.room();
+        for (long seed = 0; seed < 20; seed++) {
+            for (Placement pl : Furnishing.plan(g, Room.SUPERMERCADO, 6, seed)) {
+                String id = pl.piece().id();
+                assertTrue(id, id.startsWith("farmersdelight:") || id.startsWith("supplementaries:")
+                        || id.endsWith("_fridge") || id.endsWith("_freezer"));
+            }
+        }
+    }
+
+    @Test
+    public void ownRoomsUseTheBuildingLoot() {
+        Cell[][] g = BarrelSpotsTest.room();
+        boolean any = false;
+        for (Placement pl : Furnishing.plan(g, Room.FARMACIA, 6, 7)) {
+            if (pl.piece().loot() != null) {
+                any = true;
+                assertEquals("vectorga:chests/farmacia", pl.piece().loot());
+            }
+        }
+        assertTrue("la farmacia no tiene muebles con loot", any);
+    }
 }

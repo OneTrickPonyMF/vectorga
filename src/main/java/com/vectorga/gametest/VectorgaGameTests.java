@@ -982,4 +982,29 @@ public class VectorgaGameTests {
         }
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "edificios_comando")
+    public static void ownBuildingCommandRuns(GameTestHelper h) {
+        net.minecraft.commands.CommandSourceStack src = h.getLevel().getServer().createCommandSourceStack()
+                .withPosition(Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2)))).withLevel(h.getLevel())
+                .withPermission(2).withSuppressedOutput();
+        int r = h.getLevel().getServer().getCommands().performPrefixedCommand(src, "vectorga edificios 4");
+        h.assertTrue(r >= 0, "el comando falló");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "edificios_ambientes")
+    public static void ownRoomsSkipMissingMods(GameTestHelper h) {
+        // En CI no están Refurbished, Supplementaries ni Farmer's Delight: el ambiente no pone nada inexistente
+        // y no falla.
+        BlockPos origin = h.absolutePos(new BlockPos(0, 0, 0));
+        int placed = com.vectorga.city.FurnishingPlacer.furnish(h.getLevel(), origin, origin.getY(), 0, 42L,
+                com.vectorga.city.FurnishingPlacer.REGISTRY, com.vectorga.city.Furnishing.Room.FARMACIA);
+        for (BlockPos p : BlockPos.betweenClosed(origin.offset(0, 1, 0), origin.offset(15, 2, 15))) {
+            String id = ForgeRegistries.BLOCKS.getKey(h.getLevel().getBlockState(p).getBlock()).toString();
+            h.assertTrue(!id.startsWith("supplementaries:") || ModList.get().isLoaded("supplementaries"), "puso " + id);
+        }
+        h.assertTrue(placed >= 0, "falló");
+        h.succeed();
+    }
 }

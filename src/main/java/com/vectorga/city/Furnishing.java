@@ -12,6 +12,9 @@ import java.util.Set;
 public final class Furnishing {
     public static final String RF = "refurbished_furniture:";
     public static final String HE = "horror_element_mod:";
+    public static final String SUP = "supplementaries:";
+    public static final String FD = "farmersdelight:";
+    public static final String IW = "immersive_weathering:";
     /**
      * Los muebles de Refurbished tienen el frente del lado contrario a su propiedad "facing" (en el juego quedaban de
      * espaldas a la habitación); el resto de los bloques miran hacia su "facing".
@@ -25,7 +28,10 @@ public final class Furnishing {
     public static final String LOOT_BOTIQUIN = "vectorga:chests/botiquin";
 
     public enum Room {
-        COCINA(25), LIVING(30), OFICINA(25), BANO(10), SAQUEADO(10);
+        COCINA(25), LIVING(30), OFICINA(25), BANO(10), SAQUEADO(10),
+        // Ambientes de los edificios propios: peso 0, nunca salen al azar (los elige OwnBuildings.room).
+        FARMACIA(0), HOSPITAL_GUARDIA(0), HOSPITAL_SALA(0), SUPERMERCADO(0), ALMACEN(0), COMISARIA(0), ARMERIA(0),
+        ESTACIONAMIENTO(0);
 
         final int weight;
 
@@ -100,6 +106,71 @@ public final class Furnishing {
                 p.add(new Piece(RF + wood + "_drawer", true, LOOT_BOTIQUIN, null));
             }
             case SAQUEADO -> {
+            }
+            case FARMACIA -> {
+                String loot = "vectorga:chests/farmacia";
+                p.add(new Piece(RF + wood + "_storage_cabinet", true, loot, null));
+                p.add(new Piece(SUP + "jar", true, null, null));
+                p.add(new Piece(RF + wood + "_drawer", true, loot, null));
+                p.add(new Piece(SUP + "item_shelf", true, null, null));
+                p.add(new Piece(SUP + "jar", true, null, null));
+                p.add(new Piece(RF + color + "_basin", true, null, null));
+            }
+            case HOSPITAL_GUARDIA, HOSPITAL_SALA -> {
+                String loot = "vectorga:chests/hospital";
+                p.add(new Piece(HE + "hospital_bed", true, null, null));
+                p.add(new Piece(RF + wood + "_drawer", true, loot, null));
+                if (room == Room.HOSPITAL_GUARDIA) {
+                    p.add(new Piece(RF + wood + "_desk", true, null, null));
+                    p.add(new Piece(RF + "computer", true, null, null));
+                } else {
+                    p.add(new Piece(HE + "hospital_bed", true, null, null));
+                    p.add(new Piece(HE + "hospital_bed", true, null, null));
+                }
+                p.add(new Piece(RF + wood + "_storage_cabinet", true, loot, null));
+                p.add(new Piece(RF + color + "_basin", true, null, null));
+            }
+            case SUPERMERCADO -> {
+                String loot = "vectorga:chests/supermercado";
+                p.add(new Piece(RF + tone + "_freezer", true, loot, RF + tone + "_fridge"));
+                p.add(new Piece(FD + "potato_crate", true, null, null));
+                p.add(new Piece(FD + "carrot_crate", true, null, null));
+                p.add(new Piece(SUP + "sack", true, loot, null));
+                p.add(new Piece(FD + "cabbage_crate", true, null, null));
+                p.add(new Piece(FD + "onion_crate", true, null, null));
+            }
+            case ALMACEN -> {
+                String loot = "vectorga:chests/almacen";
+                p.add(new Piece(FD + wood + "_cabinet", true, loot, null));
+                p.add(new Piece(SUP + "sack", true, loot, null));
+                p.add(new Piece(FD + "rice_bag", true, null, null));
+                p.add(new Piece(RF + wood + "_crate", true, loot, null));
+                p.add(new Piece(RF + color + "_cooler", true, null, null));
+                p.add(new Piece(FD + "potato_crate", true, null, null));
+            }
+            case COMISARIA -> {
+                String loot = "vectorga:chests/comisaria";
+                p.add(new Piece(RF + wood + "_desk", true, null, null));
+                p.add(new Piece(RF + "computer", true, null, null));
+                p.add(new Piece(RF + wood + "_storage_cabinet", true, loot, null));
+                p.add(new Piece(SUP + "notice_board", true, null, null));
+                p.add(new Piece(RF + wood + "_chair", false, null, null));
+                p.add(new Piece(HE + "barbed_wire", true, null, null));
+            }
+            case ARMERIA -> {
+                String loot = "vectorga:chests/armeria";
+                p.add(new Piece(SUP + "item_shelf", true, null, null));
+                p.add(new Piece(RF + wood + "_storage_cabinet", true, loot, null));
+                p.add(new Piece(RF + "workbench", true, null, null));
+                p.add(new Piece(SUP + "item_shelf", true, null, null));
+                p.add(new Piece(RF + wood + "_crate", true, loot, null));
+            }
+            case ESTACIONAMIENTO -> {
+                p.add(new Piece(RF + "recycle_bin", true, null, null));
+                p.add(new Piece(IW + "oak_leaf_pile", false, null, null));
+                p.add(new Piece(IW + "moss", true, null, null));
+                p.add(new Piece(IW + "oak_leaf_pile", true, null, null));
+                p.add(new Piece(IW + "moss", false, null, null));
             }
         }
         return p;

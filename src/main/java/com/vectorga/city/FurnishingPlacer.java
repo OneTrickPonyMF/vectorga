@@ -38,6 +38,12 @@ public final class FurnishingPlacer {
     /** Amuebla el piso cuyo suelo está en {@code floorY}. Devuelve cuántos muebles puso. */
     public static int furnish(WorldGenLevel level, BlockPos chunkOrigin, int floorY, int floorIndex, long seed,
                               Function<String, BlockState> resolver) {
+        return furnish(level, chunkOrigin, floorY, floorIndex, seed, resolver, null);
+    }
+
+    /** Igual, pero con un ambiente fijo ({@code room}); null sortea uno (edificios de Lost Cities). */
+    public static int furnish(WorldGenLevel level, BlockPos chunkOrigin, int floorY, int floorIndex, long seed,
+                              Function<String, BlockState> resolver, Room fixedRoom) {
         Cell[][] grid = new Cell[16][16];
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
@@ -45,7 +51,8 @@ public final class FurnishingPlacer {
             }
         }
         Random rnd = new Random(seed ^ 0x9E3779B97F4A7C15L);
-        Room room = Furnishing.pickRoom(rnd.nextDouble());
+        Room picked = Furnishing.pickRoom(rnd.nextDouble());
+        Room room = fixedRoom != null ? fixedRoom : picked;
         List<Placement> plan = Furnishing.plan(grid, room, VectorgaConfig.FURNITURE_MAX.get(), seed);
         Set<Long> taken = new HashSet<>();
         int placed = 0;
