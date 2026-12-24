@@ -870,9 +870,13 @@ public class VectorgaGameTests {
         com.vectorga.trade.TradeMath.Result wrong = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.ARMERO, 0);
         p.getInventory().add(com.vectorga.trade.OfferStacks.stack(glock));
         com.vectorga.trade.TradeMath.Result right = com.vectorga.trade.TradeService.sell(p, o, com.vectorga.trade.TraderRole.ARMERO, 0);
+        String why = "abierto=" + com.vectorga.trade.TradeService.isOpen(h.getLevel()) + " hora=" + h.getLevel().getDayTime()
+                + " comerciantes=" + h.getLevel().getEntitiesOfClass(com.vectorga.entity.TraderEntity.class,
+                        p.getBoundingBox().inflate(40)).stream().map(t -> t.role() + "#" + t.outpostId() + "@"
+                        + (int) Math.sqrt(t.distanceToSqr(p))).toList() + " puesto=" + o.id();
         removePlayer(h, p);
         removeOutpost(h, o);
-        h.assertTrue(wrong == com.vectorga.trade.TradeMath.Result.SIN_OBJETOS, "otro calibre dio " + wrong);
+        h.assertTrue(wrong == com.vectorga.trade.TradeMath.Result.SIN_OBJETOS, "otro calibre dio " + wrong + " (" + why + ")");
         h.assertTrue(right == com.vectorga.trade.TradeMath.Result.OK, "el calibre correcto dio " + right);
         h.succeed();
     }
