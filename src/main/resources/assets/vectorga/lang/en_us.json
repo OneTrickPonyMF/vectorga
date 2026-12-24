@@ -66,5 +66,8 @@
   "vectorga.hud.limpiar": "Clear camp",
   "vectorga.hud.cobrar": "✔ claim",
   "key.vectorga.encargos": "Show/hide jobs",
-  "key.categories.vectorga": "Vectorga"
+  "key.categories.vectorga": "Vectorga",
+  "item.vectorga.filtro": "Mask filter",
+  "block.vectorga.esporas_suelo": "Spores",
+  "block.vectorga.esporas_colgantes": "Hanging spores"
 }

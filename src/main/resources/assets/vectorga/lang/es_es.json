@@ -66,5 +66,8 @@
   "vectorga.hud.limpiar": "Limpiar campamento",
   "vectorga.hud.cobrar": "✔ cobrar",
   "key.vectorga.encargos": "Mostrar/ocultar encargos",
-  "key.categories.vectorga": "Vectorga"
+  "key.categories.vectorga": "Vectorga",
+  "item.vectorga.filtro": "Filtro de máscara",
+  "block.vectorga.esporas_suelo": "Esporas",
+  "block.vectorga.esporas_colgantes": "Esporas colgantes"
 }

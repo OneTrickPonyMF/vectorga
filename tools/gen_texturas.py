@@ -75,3 +75,98 @@ def paquete():
 cupon()
 paquete()
 print("Texturas escritas en", OUT)
+
+
+# --- Esporas ---------------------------------------------------------------
+SPORE = [(196, 192, 132, 255), (176, 171, 112, 255), (214, 208, 158, 255), (150, 146, 96, 255)]
+MOLD = [(96, 104, 70, 255), (118, 124, 84, 255), (80, 86, 58, 255)]
+
+
+def esporas_suelo():
+    """Capa de hongo sobre el piso: manchas pálidas y verdosas, con huecos (16x16)."""
+    rnd = random.Random(71)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(16):
+        for y in range(16):
+            r = rnd.random()
+            if r < 0.55:
+                px[x, y] = rnd.choice(MOLD)
+            elif r < 0.85:
+                px[x, y] = rnd.choice(SPORE)
+    for _ in range(6):  # bolitas de esporas
+        x, y = rnd.randrange(1, 15), rnd.randrange(1, 15)
+        px[x, y] = SPORE[2]
+        px[x + 1, y] = SPORE[0]
+    img.save(os.path.join(BLOCK_OUT, "esporas_suelo.png"))
+
+
+def esporas_colgantes():
+    """Hilos de hongo que cuelgan del techo con bolsas de esporas en las puntas (16x16, cruz)."""
+    rnd = random.Random(73)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(1, 15, 2):
+        length = rnd.randrange(5, 15)
+        for y in range(length):
+            px[x, y] = rnd.choice(MOLD)
+        px[x, length] = SPORE[0]
+        if length + 1 < 16:
+            px[x, length + 1] = SPORE[2]
+        if x + 1 < 16 and rnd.random() < 0.5:
+            px[x + 1, length] = SPORE[1]
+    img.save(os.path.join(BLOCK_OUT, "esporas_colgantes.png"))
+
+
+def espora_particulas():
+    """Tres partículas de espora: punto pálido con halo (8x8)."""
+    for i, size in enumerate((1, 2, 3)):
+        img = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+        px = img.load()
+        c = 3
+        for x in range(8):
+            for y in range(8):
+                d = abs(x - c) + abs(y - c)
+                if d < size:
+                    px[x, y] = SPORE[2]
+                elif d == size:
+                    px[x, y] = (SPORE[1][0], SPORE[1][1], SPORE[1][2], 140)
+        img.save(os.path.join(PARTICLE_OUT, "espora_%d.png" % i))
+
+
+def filtro():
+    """Filtro de máscara: cilindro gris con rosca y rejilla (16x16)."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    body = (92, 96, 100, 255)
+    light = (140, 145, 150, 255)
+    dark = (56, 58, 62, 255)
+    for x in range(3, 13):
+        for y in range(4, 14):
+            px[x, y] = body
+    for y in range(4, 14):
+        px[3, y] = dark
+        px[12, y] = dark
+        px[5, y] = light
+    for x in range(3, 13):
+        px[x, 4] = dark
+        px[x, 13] = dark
+    for x in range(5, 11):  # rosca
+        px[x, 2] = dark
+        px[x, 3] = light
+    for x in (6, 8, 10):  # rejilla
+        for y in (7, 9, 11):
+            px[x, y] = dark
+    px[9, 6] = (186, 160, 64, 255)  # etiqueta amarilla
+    px[10, 6] = (186, 160, 64, 255)
+    img.save(os.path.join(OUT, "filtro.png"))
+
+
+BLOCK_OUT = os.path.join(ROOT, "src/main/resources/assets/vectorga/textures/block")
+PARTICLE_OUT = os.path.join(ROOT, "src/main/resources/assets/vectorga/textures/particle")
+os.makedirs(BLOCK_OUT, exist_ok=True)
+os.makedirs(PARTICLE_OUT, exist_ok=True)
+esporas_suelo()
+esporas_colgantes()
+espora_particulas()
+filtro()

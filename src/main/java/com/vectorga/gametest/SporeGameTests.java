@@ -142,4 +142,40 @@ public class SporeGameTests {
         h.assertTrue(new SporeBox(52, 63).equals(b), "sótano " + b);
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "esporas_decor")
+    public static void decorPlacesGrowthInsideBox(GameTestHelper h) {
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+                h.setBlock(new BlockPos(x, 4, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        BlockPos lo = h.absolutePos(new BlockPos(8, 1, 8));
+        SporeBox box = new SporeBox(lo.getY(), lo.getY() + 2);
+        int cx = lo.getX() >> 4;
+        int cz = lo.getZ() >> 4;
+        int placed = com.vectorga.spores.SporeDecor.place(h.getLevel(), cx, cz, box, 7L);
+        int outside = 0;
+        int found = 0;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = box.minY() - 3; y <= box.maxY() + 3; y++) {
+                    BlockPos p = new BlockPos((cx << 4) + x, y, (cz << 4) + z);
+                    net.minecraft.world.level.block.Block b = h.getLevel().getBlockState(p).getBlock();
+                    if (b == com.vectorga.registry.ModBlocks.ESPORAS_SUELO.get()
+                            || b == com.vectorga.registry.ModBlocks.ESPORAS_COLGANTES.get()) {
+                        found++;
+                        if (!box.contains(y)) {
+                            outside++;
+                        }
+                    }
+                }
+            }
+        }
+        h.assertTrue(placed >= 6, "puso " + placed);
+        h.assertTrue(found >= placed, "encontrados " + found + " de " + placed);
+        h.assertTrue(outside == 0, "fuera de la caja: " + outside);
+        h.succeed();
+    }
 }

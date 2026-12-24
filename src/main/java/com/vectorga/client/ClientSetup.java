@@ -13,6 +13,11 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void onRegisterParticles(net.minecraftforge.client.event.RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(com.vectorga.registry.ModParticles.ESPORA.get(), SporeParticle.Provider::new);
+    }
+
+    @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.COMERCIANTE.get(), TraderRenderer::new);
     }

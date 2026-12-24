@@ -21,6 +21,16 @@ public final class ModBlocks {
             () -> new SupplyPackageBlock(BlockBehaviour.Properties.of().strength(-1F, 3600000F).sound(SoundType.WOOL)
                     .noOcclusion().noLootTable()));
 
+    /** Hongo de esporas sobre el piso (decorativo, sin colisión, no dropea nada). */
+    public static final RegistryObject<Block> ESPORAS_SUELO = BLOCKS.register("esporas_suelo",
+            () -> new com.vectorga.spores.SporeGrowthBlock(BlockBehaviour.Properties.of().noCollission().noOcclusion()
+                    .instabreak().sound(SoundType.MOSS_CARPET).noLootTable().replaceable(), false));
+
+    /** Hilos de esporas colgando del techo (decorativo). */
+    public static final RegistryObject<Block> ESPORAS_COLGANTES = BLOCKS.register("esporas_colgantes",
+            () -> new com.vectorga.spores.SporeGrowthBlock(BlockBehaviour.Properties.of().noCollission().noOcclusion()
+                    .instabreak().sound(SoundType.HANGING_ROOTS).noLootTable().replaceable(), true));
+
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<SupplyPackageBlockEntity>> PAQUETE_BE = BLOCK_ENTITIES.register(
             "paquete", () -> BlockEntityType.Builder.of(SupplyPackageBlockEntity::new, PAQUETE.get()).build(null));

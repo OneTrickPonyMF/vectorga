@@ -23,12 +23,21 @@ public final class ModItems {
     public static final RegistryObject<Item> FILTRO = ITEMS.register("filtro",
             () -> new Item(new Item.Properties().stacksTo(16)));
 
+    public static final RegistryObject<Item> ESPORAS_SUELO = ITEMS.register("esporas_suelo",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.ESPORAS_SUELO.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ESPORAS_COLGANTES = ITEMS.register("esporas_colgantes",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.ESPORAS_COLGANTES.get(), new Item.Properties()));
+
     private ModItems() {}
 
     public static void onCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(CUPON);
             event.accept(FILTRO);
+        }
+        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            event.accept(ESPORAS_SUELO);
+            event.accept(ESPORAS_COLGANTES);
         }
     }
 }

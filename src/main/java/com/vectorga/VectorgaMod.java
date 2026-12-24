@@ -24,6 +24,7 @@ public class VectorgaMod {
         modBus.addListener(ModItems::onCreativeTab);
         com.vectorga.registry.ModEntities.ENTITIES.register(modBus);
         com.vectorga.registry.ModBlocks.BLOCKS.register(modBus);
+        com.vectorga.registry.ModParticles.PARTICLES.register(modBus);
         com.vectorga.registry.ModBlocks.BLOCK_ENTITIES.register(modBus);
         modBus.addListener(com.vectorga.registry.ModEntities::onAttributes);
         MinecraftForge.EVENT_BUS.addListener(VectorgaCommand::onRegisterCommands);
