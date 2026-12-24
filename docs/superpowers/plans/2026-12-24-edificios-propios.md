@@ -4,7 +4,7 @@
 
 **Goal:** Que las ciudades de Lost Cities tengan siete edificios propios (almacén, farmacia, estacionamiento, comisaría, armería, supermercado y hospital), cada uno con su aspecto y su tabla de loot.
 
-**Architecture:** Los edificios son datos de Lost Cities dentro del jar de Vectorga (`data/vectorga/lostcities/{parts,buildings,multibuildings}`), generados por un script Python (`tools/gen_edificios.py`) con paleta local de bloques vanilla. Vectorga reemplaza `citystyle_common` de Lost Cities para sumarlos a la lista de edificios, y amplía `chestloot` para que sus cofres usen tablas temáticas (`inbuilding`). El paso de Vectorga que amuebla y pone barriles saltea estos edificios (ya traen su interior), pero les sigue poniendo la capa de abandono de Horror Element.
+**Architecture:** Los edificios son datos de Lost Cities dentro del jar de Vectorga (`data/vectorga/lostcities/{parts,buildings,multibuildings}`), generados por un script Python (`tools/gen_edificios.py`) con paleta local de bloques vanilla. Vectorga reemplaza `citystyle_common` de Lost Cities para sumarlos a la lista de edificios, y amplía `chestloot` para que sus cofres usen tablas temáticas (`inbuilding`). El paso de Vectorga que amuebla los edificios de Lost Cities ambienta estos con muebles y objetos de los mods del modpack según el tipo de edificio (sin barriles extra), más la capa de abandono.
 
 **Tech Stack:** igual que las partes anteriores (Forge 1.20.1, Lost Cities 1.20-7.5.13 desde `libs/`, JUnit 4 local, GameTests y prueba de servidor en GitHub Actions). Script con Python 3 y sus pruebas con `python3 tools/test_gen_edificios.py`.
 
@@ -37,7 +37,7 @@
 2. Si Lost Cities no carga los recursos de otro namespace, los edificios no aparecen sin ningún error: al arrancar el servidor Vectorga cuenta sus edificios en el registro de Lost Cities y lo escribe en el log; la prueba de servidor de CI falla si no son 7 (Task 4).
 3. Reemplazar `citystyle_common` entero puede borrar algo de Lost Cities: el script lo arma a partir del original del jar y solo agrega entradas → test que compara que todas las claves y entradas originales siguen (Task 4).
 4. Los cofres de los edificios propios usan la tabla temática y no la común: la entrada `inbuilding` tiene factor 1000 → GameTest de las tablas y test del JSON de condiciones (Task 3).
-5. El amueblado y los barriles de Vectorga no deben llenar los edificios propios con muebles de living → test puro `CityEvents.isOwnBuilding` (Task 5).
+5. Los edificios propios no deben recibir muebles de living o cocina al azar: solo los de su ambiente → tests de `OwnBuildings.room` y de los pesos 0 (Task 5).
 
 ---
 
@@ -122,23 +122,39 @@ assert floors("estacionamiento") == (3, 4) and floors("comisaria") == (2, 3)
 - `multibuildings`: `vectorga:supermercado` 0,08, `vectorga:hospital` 0,06.
 
 **Interfaces — Produces:**
-- `OwnBuildings.IDS` (los 7 nombres) y `OwnBuildings.countLoaded(ServerLevel) -> int`: cuántos de los 5 edificios y 2 multiedificios encuentra en los registros de Lost Cities (`getLostInfo(level).getBuildings().get(level, id)` y `getMultiBuildings()`).
+- `OwnBuildings.TYPES` (los 7 nombres) y `OwnBuildings.countLoaded(ServerLevel) -> int`: cuántos de los 5 edificios y 2 multiedificios encuentra en los registros de Lost Cities (`getLostInfo(level).getBuildings().get(level, id)` y `getMultiBuildings()`).
 - Al iniciar el servidor (`ServerStartedEvent`), log `Vectorga: N de 7 edificios propios cargados en Lost Cities` (WARN si N < 7).
 - CI: la prueba de servidor falla si el log no tiene `7 de 7 edificios propios`.
 
 - [ ] **Step 1: Test** en `test_gen_edificios.py`: el `citystyle_common.json` generado conserva todas las claves y entradas del original y agrega las 7 nuevas con los pesos de arriba.
 - [ ] **Step 2:** Correr → falla. **Step 3:** Escribir `gen_citystyle.py`, generar, `OwnBuildings`, log y paso de CI. **Step 4:** Tests OK y CI verde con `7 de 7`. **Step 5:** Commit "Edificios: aparecen en las ciudades".
 
-### Task 5: Amueblado, barriles y comando para encontrarlos
+### Task 5: Ambientación con los mods del modpack y comando para encontrarlos
 
-**Files:** Modify `city/CityEvents.java`, `command/VectorgaCommand.java`; Test `src/test/java/com/vectorga/city/OwnBuildingsTest.java` (lógica pura en `OwnBuildings.isOwnBuilding(String id)`).
+El usuario pidió ambientar con mods. Se usan los que **ya están en el modpack** (nadie tiene que descargar nada nuevo): Refurbished Furniture, Horror Element, Supplementaries, Farmer's Delight e Immersive Weathering. Igual que el amueblado de la parte 2a, Vectorga los pone después de que Lost Cities genera el chunk y saltea los bloques que no existan, así un mod que falte nunca rompe la generación.
 
-- `CityEvents.processChunk`: si el edificio del chunk es propio (`isOwnBuilding(info.getBuildingId().toString())`), no amuebla ni pone barriles extra, pero sí la capa de abandono de Horror Element (sangre, restos) y las barricadas de ventanas.
-- `/vectorga edificios [radio en chunks, 32 por defecto]` (permiso 2): lista los edificios propios cercanos con tipo, coordenadas y distancia, el más cercano primero. Para encontrarlos al probar.
+**Files:** Modify `city/Furnishing.java` (ambientes nuevos), `city/CityEvents.java`, `city/FurnishingPlacer.java` (si hace falta para piezas sin `facing`), `command/VectorgaCommand.java`; Create `city/OwnBuildings.java` (lógica pura de qué edificio es y qué ambiente le toca); Tests `src/test/java/com/vectorga/city/OwnBuildingsTest.java`, `FurnishingTest.java`.
 
-- [ ] **Step 1: Test puro** `isOwnBuilding("vectorga:farmacia")` true, `("vectorga:hospital10")` true, `("lostcities:building1")` false, `(null)` false.
-- [ ] **Step 2:** Correr → falla. **Step 3:** Implementar `isOwnBuilding`, el cambio en `processChunk` y el comando. GameTest `ownBuildingCommandRuns` (el comando responde sin error en el mundo de pruebas, aunque no haya ciudades).
-- [ ] **Step 4:** Tests OK y CI verde. **Step 5:** Commit "Edificios: sin muebles genéricos y comando para encontrarlos".
+**Interfaces — Produces:**
+- `OwnBuildings.typeOf(String buildingId) -> Optional<String>`: `"vectorga:hospital10"` → `"hospital"`, `"vectorga:farmacia"` → `"farmacia"`, `"lostcities:building1"` → vacío, `null` → vacío.
+- `OwnBuildings.room(String type, int floorIndex, int cellars) -> Furnishing.Room`: el ambiente de cada piso según el edificio (abajo).
+- `Furnishing.Room` suma: `FARMACIA`, `HOSPITAL_SALA`, `HOSPITAL_GUARDIA`, `SUPERMERCADO`, `ALMACEN`, `COMISARIA`, `ARMERIA`, `ESTACIONAMIENTO`, con peso 0 (nunca salen al azar en edificios de Lost Cities; solo los elige `OwnBuildings.room`).
+- En `CityEvents.processChunk`, si el chunk es de un edificio propio: amuebla cada piso con `OwnBuildings.room(...)` (siempre, sin la chance por piso), no pone barriles extra, y sí pone la capa de abandono y las barricadas. El loot de los muebles que guardan cosas es la tabla del edificio (`vectorga:chests/<tipo>`).
+- `/vectorga edificios [radio en chunks, 32 por defecto]` (permiso 2): lista los edificios propios cercanos con tipo, coordenadas y distancia, el más cercano primero.
+
+**Piezas por ambiente** (ids verificados en los jars del modpack; `RF` = `refurbished_furniture:`, `HE` = `horror_element_mod:`, `SUP` = `supplementaries:`, `FD` = `farmersdelight:`, `IW` = `immersive_weathering:`):
+- FARMACIA: `RF{tono}_storage_cabinet` (loot), `RF{madera}_drawer` (loot), `SUP:jar` ×2 sobre el mostrador o contra pared, `SUP:item_shelf`, `RF{tono}_fridge` (vacunas, sin loot), `RF{color}_basin`.
+- HOSPITAL_GUARDIA / HOSPITAL_SALA: `HE:hospital_bed` ×2–3, `RF{madera}_drawer` (loot), `RF{tono}_storage_cabinet` (loot), `RF{color}_basin`; en guardia además `RF:computer` sobre `RF{madera}_desk`.
+- SUPERMERCADO: `FD:potato_crate`, `FD:carrot_crate`, `FD:cabbage_crate`, `FD:tomato_crate`, `FD:onion_crate`, `RF{tono}_fridge` + `RF{tono}_freezer` (loot), `SUP:sack` (loot).
+- ALMACEN: `FD:{madera}_cabinet` (loot), `SUP:sack` (loot), `FD:rice_bag`, `RF:crate` de la madera del piso (loot), `RF{color}_cooler`.
+- COMISARIA: `RF{madera}_desk` + `RF:computer`, `RF{tono}_storage_cabinet` (loot), `SUP:notice_board`, `RF{madera}_chair`, `HE:barbed_wire` en la sala de armas.
+- ARMERIA: `SUP:item_shelf` ×2, `RF{tono}_storage_cabinet` (loot), `RF:workbench`, `RF{madera}_crate` (loot).
+- ESTACIONAMIENTO: `RF:recycle_bin`, `IW:oak_leaf_pile` ×2–3, `IW:moss` ×2 (sin loot; el loot va en los baúles de los autos de la parte).
+- Abandono extra en edificios propios: `IW:oak_leaf_pile` y `IW:moss` en planta baja (0–2), además de lo de Horror Element.
+
+- [ ] **Step 1: Tests puros** `OwnBuildingsTest`: los casos de `typeOf` de arriba; `room("hospital", 0, 0) == HOSPITAL_GUARDIA`, `room("hospital", 3, 0) == HOSPITAL_SALA`, `room("farmacia", 0, 0) == FARMACIA`, `room("armeria", -1, 1) == ARMERIA`. `FurnishingTest`: los ambientes nuevos tienen peso 0 (`pickRoom` nunca los devuelve en 10 000 tiradas) y `plan(..., Room.SUPERMERCADO, ...)` solo usa piezas de su lista.
+- [ ] **Step 2:** Correr → falla. **Step 3:** Implementar; GameTest `ownBuildingCommandRuns` (el comando responde sin error aunque no haya ciudades) y GameTest `ownRoomsSkipMissingMods` (con el resolvedor del registro, en CI sin esos mods, un piso de FARMACIA no pone nada que no exista y no falla).
+- [ ] **Step 4:** Tests OK y CI verde. **Step 5:** Commit "Edificios: ambientación con los mods del modpack y comando para encontrarlos".
 
 ### Task 6: Instalar y revisar en el juego
 
