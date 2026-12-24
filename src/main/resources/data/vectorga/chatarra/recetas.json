@@ -1,0 +1,14 @@
+{
+  "recetas": {
+    "lrtactical:throwable/molotov": [
+      {"item": "vectorga:alcohol", "count": 1},
+      {"item": "vectorga:tela", "count": 1},
+      {"item": "minecraft:glass_bottle", "count": 1}
+    ],
+    "lrtactical:melee/dagger": [
+      {"item": "vectorga:chatarra", "count": 3},
+      {"item": "vectorga:cinta", "count": 1},
+      {"item": "minecraft:stick", "count": 1}
+    ]
+  }
+}

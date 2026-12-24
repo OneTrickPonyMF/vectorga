@@ -1,0 +1,89 @@
+package com.vectorga.gametest;
+
+import com.tacz.guns.crafting.GunSmithTableIngredient;
+import com.tacz.guns.crafting.GunSmithTableRecipe;
+import com.vectorga.VectorgaMod;
+import com.vectorga.registry.ModItems;
+import com.vectorga.scrap.ScrapRecipes;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/** Pruebas de las recetas con chatarra. */
+@GameTestHolder(VectorgaMod.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class ScrapGameTests {
+    static final String T = VectorgaGameTests.T;
+
+    static int count(List<GunSmithTableIngredient> in, Item item) {
+        int n = 0;
+        for (GunSmithTableIngredient i : in) {
+            if (i.getIngredient().test(new net.minecraft.world.item.ItemStack(item))) {
+                n += i.getCount();
+            }
+        }
+        return n;
+    }
+
+    static GunSmithTableRecipe recipe(GameTestHelper h, String id) {
+        Optional<? extends Recipe<?>> r = h.getLevel().getRecipeManager().byKey(new ResourceLocation(id));
+        h.assertTrue(r.isPresent() && r.get() instanceof GunSmithTableRecipe, "no está la receta " + id);
+        return (GunSmithTableRecipe) r.get();
+    }
+
+    @GameTest(template = T, batch = "chatarra_recetas")
+    public static void taczAmmoUsesScrap(GameTestHelper h) {
+        GunSmithTableRecipe r = recipe(h, "tacz:ammo/45acp");
+        int scrap = count(r.getInputs(), ModItems.CHATARRA.get());
+        int copper = count(r.getInputs(), Items.COPPER_INGOT);
+        int powder = count(r.getInputs(), Items.GUNPOWDER);
+        h.assertTrue(scrap == 5, "chatarra " + scrap);
+        h.assertTrue(copper == 0, "sigue pidiendo cobre: " + copper);
+        h.assertTrue(powder == 2, "pólvora " + powder);
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "chatarra_recetas")
+    public static void taczGunNeedsParts(GameTestHelper h) {
+        GunSmithTableRecipe r = recipe(h, "tacz:gun/glock_17");
+        int parts = count(r.getInputs(), ModItems.PIEZAS_ARMA.get());
+        h.assertTrue(parts >= 2 && parts <= 6, "piezas " + parts);
+        h.assertTrue(count(r.getInputs(), Items.IRON_INGOT) == 0, "sigue pidiendo hierro");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "chatarra_recetas")
+    public static void fixedRecipeReplacesInputs(GameTestHelper h) {
+        GunSmithTableRecipe base = recipe(h, "tacz:ammo/45acp");
+        GunSmithTableRecipe fake = new GunSmithTableRecipe(new ResourceLocation("lrtactical", "throwable/molotov"),
+                base.getResult(), List.of(new GunSmithTableIngredient(Ingredient.of(Items.BLAZE_POWDER), 3)));
+        Map<ResourceLocation, List<ScrapRecipes.Input>> fixed = ScrapRecipes.parseFixed(com.google.gson.JsonParser
+                .parseString("{\"recetas\":{\"lrtactical:throwable/molotov\":[{\"item\":\"vectorga:alcohol\",\"count\":1},"
+                        + "{\"item\":\"vectorga:tela\"},{\"item\":\"minecraft:glass_bottle\"}]}}").getAsJsonObject());
+        GunSmithTableRecipe out = ScrapRecipes.convert(fake, fixed);
+        h.assertTrue(count(out.getInputs(), ModItems.ALCOHOL.get()) == 1, "alcohol");
+        h.assertTrue(count(out.getInputs(), ModItems.TELA.get()) == 1, "tela");
+        h.assertTrue(count(out.getInputs(), Items.GLASS_BOTTLE) == 1, "botella");
+        h.assertTrue(count(out.getInputs(), Items.BLAZE_POWDER) == 0, "quedó el polvo de blaze");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "chatarra_recetas")
+    public static void filterUsesScrap(GameTestHelper h) {
+        Optional<? extends Recipe<?>> r = h.getLevel().getRecipeManager().byKey(new ResourceLocation("vectorga", "filtro"));
+        h.assertTrue(r.isPresent(), "no está la receta del filtro");
+        boolean scrap = r.get().getIngredients().stream()
+                .anyMatch(i -> i.test(new net.minecraft.world.item.ItemStack(ModItems.CHATARRA.get())));
+        h.assertTrue(scrap, "el filtro no pide chatarra");
+        h.succeed();
+    }
+}

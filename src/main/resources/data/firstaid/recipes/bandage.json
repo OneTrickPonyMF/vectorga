@@ -1,0 +1,6 @@
+{
+  "conditions": [{"type": "forge:mod_loaded", "modid": "firstaid"}],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [{"item": "vectorga:tela"}, {"item": "vectorga:tela"}, {"item": "vectorga:alcohol"}],
+  "result": {"item": "firstaid:bandage", "count": 2}
+}
