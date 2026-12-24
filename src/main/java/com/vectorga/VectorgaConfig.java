@@ -33,6 +33,8 @@ public final class VectorgaConfig {
     public static final ForgeConfigSpec.IntValue SPORE_WARN;
     public static final ForgeConfigSpec.DoubleValue SPORE_DAMAGE_START;
     public static final ForgeConfigSpec.DoubleValue SPORE_DAMAGE_MAX;
+    public static final ForgeConfigSpec.BooleanValue MUTANTS_ON;
+    public static final ForgeConfigSpec.IntValue MUTANTS_CAP;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -87,6 +89,10 @@ public final class VectorgaConfig {
         SPORE_DAMAGE_START = b.comment("Daño del primer golpe de esporas (2 = un corazón); sube 1 cada 10 segundos")
                 .defineInRange("danioInicial", 2.0, 0.0, 20.0);
         SPORE_DAMAGE_MAX = b.comment("Daño máximo por golpe de esporas").defineInRange("danioMaximo", 6.0, 0.0, 40.0);
+        MUTANTS_ON = b.comment("Hacer aparecer infectados (data/vectorga/esporas/criaturas.json) dentro de las zonas")
+                .define("mutantes", true);
+        MUTANTS_CAP = b.comment("Máximo de infectados dentro de las esporas a 32 bloques de cada jugador")
+                .defineInRange("topeMutantes", 6, 0, 32);
         b.pop();
         SPEC = b.build();
     }

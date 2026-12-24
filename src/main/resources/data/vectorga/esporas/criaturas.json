@@ -1,0 +1,13 @@
+{
+  "criaturas": [
+    {"id": "gore_edition:cordyceps_zombie", "peso": 30},
+    {"id": "mutantszombies:crawler", "peso": 20},
+    {"id": "gore_edition:disarmed_cordyceps_zombie", "peso": 10},
+    {"id": "mutantszombies:spitter", "peso": 12},
+    {"id": "mutantszombies:blister_zombie", "peso": 10},
+    {"id": "deaceased:stunner", "peso": 8},
+    {"id": "mutantszombies:zombie_brute", "peso": 7},
+    {"id": "mutantszombies:mutant_brute", "peso": 3},
+    {"id": "minecraft:zombie", "peso": 5}
+  ]
+}

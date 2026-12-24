@@ -41,6 +41,7 @@ public class VectorgaMod {
         MinecraftForge.EVENT_BUS.register(com.vectorga.jobs.JobRequests.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.jobs.JobEvents.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.spores.SporeEvents.class);
+        MinecraftForge.EVENT_BUS.register(com.vectorga.spores.SporeCreatures.class);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, VectorgaConfig.SPEC);
         LOGGER.info("Vectorga cargado");
     }

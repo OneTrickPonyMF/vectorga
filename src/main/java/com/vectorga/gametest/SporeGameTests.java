@@ -296,4 +296,101 @@ public class SporeGameTests {
         h.assertTrue(recipe, "no está la receta del filtro");
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "esporas_criaturas")
+    public static void creaturesSkipMissingMods(GameTestHelper h) {
+        List<com.vectorga.spores.WeightedPick.Entry<net.minecraft.world.entity.EntityType<?>>> list =
+                com.vectorga.spores.SporeCreatures.get();
+        boolean zombie = false;
+        for (var e : list) {
+            h.assertTrue(e.value() != null, "criatura nula");
+            h.assertTrue(e.value() != net.minecraft.world.entity.EntityType.PIG, "un id faltante se convirtió en chancho");
+            zombie |= e.value() == net.minecraft.world.entity.EntityType.ZOMBIE;
+            String ns = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(e.value()).getNamespace();
+            h.assertTrue(net.minecraftforge.fml.ModList.get().isLoaded(ns) || ns.equals("minecraft"),
+                    "criatura de un mod ausente: " + ns);
+        }
+        h.assertTrue(zombie, "falta el zombi en la lista de criaturas");
+        h.succeed();
+    }
+
+    /** Sala oscura en todo el chunk del jugador: piso en y0, techo en y0+4, caja y0..y0+3. Devuelve el jugador. */
+    static net.minecraft.server.level.ServerPlayer darkRoom(GameTestHelper h) {
+        BlockPos base = h.absolutePos(new BlockPos(1, 1, 1));
+        int cx = base.getX() >> 4;
+        int cz = base.getZ() >> 4;
+        int y0 = base.getY() - 1;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                BlockPos p = new BlockPos((cx << 4) + x, y0, (cz << 4) + z);
+                h.getLevel().setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+                h.getLevel().setBlock(p.above(4), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+                for (int dy = 1; dy <= 3; dy++) {
+                    h.getLevel().setBlock(p.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+        SporeData.get(h.getLevel()).add(cx, cz, new SporeBox(y0, y0 + 3));
+        // El jugador en una esquina del chunk, así hay lugares a más de 12 bloques.
+        return VectorgaGameTests.realPlayer(h, new net.minecraft.world.phys.Vec3((cx << 4) + 0.5, y0 + 1, (cz << 4) + 0.5),
+                false);
+    }
+
+    static void clearRoom(GameTestHelper h, net.minecraft.server.level.ServerPlayer p) {
+        BlockPos base = h.absolutePos(new BlockPos(1, 1, 1));
+        int cx = base.getX() >> 4;
+        int cz = base.getZ() >> 4;
+        int y0 = base.getY() - 1;
+        SporeData.get(h.getLevel()).removeChunk(cx, cz);
+        VectorgaGameTests.removePlayer(h, p);
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                BlockPos q = new BlockPos((cx << 4) + x, y0 + 4, (cz << 4) + z);
+                h.getLevel().setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+    }
+
+    @GameTest(template = T, batch = "esporas_spawn1")
+    public static void spawnerSpawnsInsideBox(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = darkRoom(h);
+        net.minecraft.world.entity.Entity e = null;
+        for (int i = 0; i < 5 && e == null; i++) {
+            e = com.vectorga.spores.SporeSpawner.trySpawn(h.getLevel(), p, new java.util.Random(31 + i));
+        }
+        boolean inside = e != null && SporeData.get(h.getLevel()).contains(e.blockPosition());
+        double dist = e == null ? 0 : Math.sqrt(e.distanceToSqr(p));
+        if (e != null) {
+            e.discard();
+        }
+        clearRoom(h, p);
+        h.assertTrue(inside, "no apareció nada dentro de la zona");
+        h.assertTrue(dist >= 12, "apareció a " + dist + " del jugador");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_spawn2")
+    public static void spawnerRespectsCap(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = darkRoom(h);
+        BlockPos feet = p.blockPosition();
+        List<net.minecraft.world.entity.monster.Zombie> zs = new java.util.ArrayList<>();
+        for (int i = 0; i < VectorgaConfig.MUTANTS_CAP.get(); i++) {
+            net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+            z.moveTo(feet.getX() + 3 + i + 0.5, feet.getY(), feet.getZ() + 3.5);
+            h.getLevel().addFreshEntity(z);
+            zs.add(z);
+        }
+        net.minecraft.world.entity.Entity e = null;
+        for (int i = 0; i < 5 && e == null; i++) {
+            e = com.vectorga.spores.SporeSpawner.trySpawn(h.getLevel(), p, new java.util.Random(31 + i));
+        }
+        boolean none = e == null;
+        if (e != null) {
+            e.discard();
+        }
+        zs.forEach(net.minecraft.world.entity.Entity::discard);
+        clearRoom(h, p);
+        h.assertTrue(none, "apareció un infectado con el tope lleno");
+        h.succeed();
+    }
 }

@@ -41,8 +41,12 @@ public final class SporeEvents {
         if (event.phase != TickEvent.Phase.END || ++ticks % 20 != 0) {
             return;
         }
+        boolean spawn = ticks % 100 == 0;
         for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) {
             tickPlayer(p);
+            if (spawn && INSIDE.contains(p.getUUID())) {
+                SporeSpawner.trySpawn(p.serverLevel(), p, new java.util.Random(p.getRandom().nextLong()));
+            }
         }
     }
 
