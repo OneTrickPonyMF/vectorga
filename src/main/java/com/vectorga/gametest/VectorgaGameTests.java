@@ -278,7 +278,8 @@ public class VectorgaGameTests {
         for (int i = 0; i < 200; i++) {
             List<ItemStack> items = roll(h, new ResourceLocation("vectorga", "chests/botiquin"));
             h.assertTrue(items.stream().allMatch(s -> id(s.getItem()).startsWith("firstaid:")
-                    || s.is(net.minecraft.world.item.Items.PAPER) || s.is(net.minecraft.world.item.Items.HONEY_BOTTLE)),
+                    || s.is(net.minecraft.world.item.Items.PAPER) || s.is(net.minecraft.world.item.Items.HONEY_BOTTLE)
+                    || s.is(ModItems.ALCOHOL.get()) || s.is(ModItems.TELA.get())),
                     "el botiquín dio otra cosa");
         }
         h.succeed();

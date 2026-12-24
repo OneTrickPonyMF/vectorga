@@ -23,6 +23,18 @@
     {
       "item": "minecraft:string",
       "cantidad": 16
+    },
+    {
+      "item": "vectorga:piezas_arma",
+      "cantidad": 2
+    },
+    {
+      "item": "vectorga:tela",
+      "cantidad": 6
+    },
+    {
+      "item": "vectorga:chatarra",
+      "cantidad": 16
     }
   ]
 }

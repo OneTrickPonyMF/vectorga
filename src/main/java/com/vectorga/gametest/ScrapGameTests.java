@@ -86,4 +86,25 @@ public class ScrapGameTests {
         h.assertTrue(scrap, "el filtro no pide chatarra");
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "chatarra_datos")
+    public static void scrapTablesLoad(GameTestHelper h) {
+        for (String t : List.of("metal", "electro")) {
+            boolean scrap = VectorgaGameTests.roll(h, new ResourceLocation(VectorgaMod.MOD_ID, "desarme/" + t)).stream()
+                    .anyMatch(s -> s.is(ModItems.CHATARRA.get()));
+            h.assertTrue(scrap, "desarme/" + t + " no dio chatarra");
+        }
+        boolean cloth = VectorgaGameTests.roll(h, new ResourceLocation(VectorgaMod.MOD_ID, "desarme/tela")).stream()
+                .anyMatch(s -> s.is(ModItems.TELA.get()));
+        h.assertTrue(cloth, "desarme/tela no dio tela");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "chatarra_datos")
+    public static void tradeBuysScrap(GameTestHelper h) {
+        com.vectorga.trade.TradeData general = com.vectorga.trade.TradeDataLoader.get(com.vectorga.trade.TraderRole.GENERAL);
+        boolean buys = general.buys().stream().anyMatch(o -> "vectorga:chatarra".equals(o.id()));
+        h.assertTrue(buys, "el general no compra chatarra");
+        h.succeed();
+    }
 }

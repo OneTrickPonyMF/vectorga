@@ -1,0 +1,15 @@
+{
+  "refurbished_furniture:crimson_dark_ceiling_fan": [
+    {
+      "requiredHits": 3.0,
+      "explosionChance": 0.0,
+      "explosionPower": 0.0,
+      "useDurabilityMultiplier": false,
+      "roundingType": "STANDARD",
+      "lootable": {
+        "autoGenerateFromRecipe": false,
+        "lootTable": "vectorga:desarme/electro"
+      }
+    }
+  ]
+}

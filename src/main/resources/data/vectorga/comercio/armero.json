@@ -1,20 +1,100 @@
 {
   "vende": [
-    { "municion_de": "tacz:glock_17", "cantidad": 17, "precio": 3, "stock": 10 },
-    { "municion_de": "tacz:m1911", "cantidad": 8, "precio": 3, "stock": 10 },
-    { "municion_de": "tacz:ump45", "cantidad": 25, "precio": 5, "stock": 8 },
-    { "municion_de": "tacz:m870", "cantidad": 6, "precio": 4, "stock": 8 },
-    { "municion_de": "tacz:ak47", "cantidad": 30, "precio": 8, "stock": 6 },
-    { "municion_de": "tacz:m4a1", "cantidad": 30, "precio": 8, "stock": 6 },
-    { "arma": "tacz:glock_17", "precio": 40, "stock": 1 },
-    { "arma": "tacz:m870", "precio": 60, "stock": 1 }
+    {
+      "municion_de": "tacz:glock_17",
+      "cantidad": 17,
+      "precio": 3,
+      "stock": 10
+    },
+    {
+      "municion_de": "tacz:m1911",
+      "cantidad": 8,
+      "precio": 3,
+      "stock": 10
+    },
+    {
+      "municion_de": "tacz:ump45",
+      "cantidad": 25,
+      "precio": 5,
+      "stock": 8
+    },
+    {
+      "municion_de": "tacz:m870",
+      "cantidad": 6,
+      "precio": 4,
+      "stock": 8
+    },
+    {
+      "municion_de": "tacz:ak47",
+      "cantidad": 30,
+      "precio": 8,
+      "stock": 6
+    },
+    {
+      "municion_de": "tacz:m4a1",
+      "cantidad": 30,
+      "precio": 8,
+      "stock": 6
+    },
+    {
+      "arma": "tacz:glock_17",
+      "precio": 40,
+      "stock": 1
+    },
+    {
+      "arma": "tacz:m870",
+      "precio": 60,
+      "stock": 1
+    },
+    {
+      "item": "vectorga:piezas_arma",
+      "cantidad": 1,
+      "precio": 6,
+      "stock": 3
+    }
   ],
   "compra": [
-    { "municion_de": "tacz:glock_17", "cantidad": 17, "precio": 1, "tope": 6 },
-    { "municion_de": "tacz:m1911", "cantidad": 8, "precio": 1, "tope": 6 },
-    { "municion_de": "tacz:ump45", "cantidad": 25, "precio": 2, "tope": 6 },
-    { "municion_de": "tacz:m870", "cantidad": 6, "precio": 2, "tope": 6 },
-    { "municion_de": "tacz:ak47", "cantidad": 30, "precio": 3, "tope": 6 },
-    { "municion_de": "tacz:m4a1", "cantidad": 30, "precio": 3, "tope": 6 }
+    {
+      "municion_de": "tacz:glock_17",
+      "cantidad": 17,
+      "precio": 1,
+      "tope": 6
+    },
+    {
+      "municion_de": "tacz:m1911",
+      "cantidad": 8,
+      "precio": 1,
+      "tope": 6
+    },
+    {
+      "municion_de": "tacz:ump45",
+      "cantidad": 25,
+      "precio": 2,
+      "tope": 6
+    },
+    {
+      "municion_de": "tacz:m870",
+      "cantidad": 6,
+      "precio": 2,
+      "tope": 6
+    },
+    {
+      "municion_de": "tacz:ak47",
+      "cantidad": 30,
+      "precio": 3,
+      "tope": 6
+    },
+    {
+      "municion_de": "tacz:m4a1",
+      "cantidad": 30,
+      "precio": 3,
+      "tope": 6
+    },
+    {
+      "item": "vectorga:piezas_arma",
+      "cantidad": 1,
+      "precio": 2,
+      "tope": 6
+    }
   ]
 }
