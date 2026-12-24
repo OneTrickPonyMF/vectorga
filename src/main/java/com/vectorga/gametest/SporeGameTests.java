@@ -145,16 +145,21 @@ public class SporeGameTests {
 
     @GameTest(template = T, batch = "esporas_decor")
     public static void decorPlacesGrowthInsideBox(GameTestHelper h) {
-        for (int x = 0; x < 16; x++) {
-            for (int z = 0; z < 16; z++) {
-                h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
-                h.setBlock(new BlockPos(x, 4, z), net.minecraft.world.level.block.Blocks.STONE);
-            }
-        }
         BlockPos lo = h.absolutePos(new BlockPos(8, 1, 8));
         SporeBox box = new SporeBox(lo.getY(), lo.getY() + 2);
         int cx = lo.getX() >> 4;
         int cz = lo.getZ() >> 4;
+        // Sala en todo el chunk: piso, tres de aire y techo.
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                BlockPos q = new BlockPos((cx << 4) + x, lo.getY() - 1, (cz << 4) + z);
+                h.getLevel().setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+                h.getLevel().setBlock(q.above(4), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+                for (int dy = 1; dy <= 3; dy++) {
+                    h.getLevel().setBlock(q.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
         int placed = com.vectorga.spores.SporeDecor.place(h.getLevel(), cx, cz, box, 7L);
         int outside = 0;
         int found = 0;
@@ -173,7 +178,27 @@ public class SporeGameTests {
                 }
             }
         }
-        h.assertTrue(placed >= 6, "puso " + placed);
+        int moss = 0;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = box.minY(); y <= box.maxY(); y++) {
+                    if (h.getLevel().getBlockState(new BlockPos((cx << 4) + x, y, (cz << 4) + z))
+                            .is(net.minecraft.world.level.block.Blocks.MOSS_CARPET)) {
+                        moss++;
+                    }
+                }
+            }
+        }
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int dy = 0; dy <= 3; dy++) {
+                    h.getLevel().setBlock(new BlockPos((cx << 4) + x, lo.getY() + dy, (cz << 4) + z),
+                            net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                }
+            }
+        }
+        h.assertTrue(placed >= 10, "puso " + placed);
+        h.assertTrue(moss >= 1, "no puso musgo");
         h.assertTrue(found >= placed, "encontrados " + found + " de " + placed);
         h.assertTrue(outside == 0, "fuera de la caja: " + outside);
         h.succeed();

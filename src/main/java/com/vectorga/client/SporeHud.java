@@ -25,6 +25,12 @@ public final class SporeHud {
     private static final int TEXT = 0xFFE8D8B0;
     private static final int WARN = 0xFFE07A5F;
     private static volatile SporeStatusPacket status = SporeStatusPacket.OUTSIDE;
+    private static final float FOG_R = 0.30F;
+    private static final float FOG_G = 0.40F;
+    private static final float FOG_B = 0.18F;
+    private static final float FOG_FAR = 24F;
+    /** 0 = sin niebla de esporas, 1 = toda; sube y baja en un segundo. */
+    private static float fogBlend;
 
     private SporeHud() {
     }
@@ -92,6 +98,8 @@ public final class SporeHud {
             if (event.phase != TickEvent.Phase.END || mc.player == null || mc.level == null || mc.isPaused()) {
                 return;
             }
+            float target = status.inZone() ? 1F : 0F;
+            fogBlend += Math.signum(target - fogBlend) * Math.min(0.05F, Math.abs(target - fogBlend));
             if (!status.inZone()) {
                 return;
             }
@@ -104,9 +112,38 @@ public final class SporeHud {
             }
         }
 
+        /** El aire de las esporas: niebla verde que se acerca a ~24 bloques (con o sin máscara). */
+        @SubscribeEvent
+        public static void onFogColor(net.minecraftforge.client.event.ViewportEvent.ComputeFogColor event) {
+            float b = fogBlend;
+            if (b <= 0F) {
+                return;
+            }
+            event.setRed(lerp(event.getRed(), FOG_R, b));
+            event.setGreen(lerp(event.getGreen(), FOG_G, b));
+            event.setBlue(lerp(event.getBlue(), FOG_B, b));
+        }
+
+        @SubscribeEvent
+        public static void onRenderFog(net.minecraftforge.client.event.ViewportEvent.RenderFog event) {
+            float b = fogBlend;
+            if (b <= 0F || event.getMode() != net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN) {
+                return;
+            }
+            float far = Math.min(event.getFarPlaneDistance(), lerp(event.getFarPlaneDistance(), FOG_FAR, b));
+            event.setFarPlaneDistance(far);
+            event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), lerp(event.getNearPlaneDistance(), 0F, b)));
+            event.setCanceled(true);
+        }
+
+        private static float lerp(float a, float c, float t) {
+            return a + (c - a) * t;
+        }
+
         @SubscribeEvent
         public static void onLogout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
             status = SporeStatusPacket.OUTSIDE;
+            fogBlend = 0F;
         }
 
         @SubscribeEvent
