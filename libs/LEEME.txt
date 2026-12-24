@@ -1,5 +1,5 @@
 Jars que usa Vectorga para compilar y para las pruebas (no van dentro del .jar de Vectorga):
 
 - lostcities-1.20-7.5.13.jar: The Lost Cities de McJty (licencia MIT), la misma versión que instala CurseForge.
-- saqueadores-0.2.0.jar: el mod Saqueadores (OneTrickPonyMF/saqueadores), compilado de la rama zonas-protegidas (con la API de zonas protegidas).
+- saqueadores-0.3.0.jar: el mod Saqueadores (OneTrickPonyMF/saqueadores), compilado de la rama campamento-vaciado (API de zonas protegidas, evento de campamento vaciado y lista de campamentos).
   Cuando cambie Saqueadores, reemplazar este archivo por el jar nuevo.
