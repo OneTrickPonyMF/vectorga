@@ -1007,4 +1007,23 @@ public class VectorgaGameTests {
         h.assertTrue(placed >= 0, "falló");
         h.succeed();
     }
+
+    // ---------- Encargos ----------
+
+    @GameTest(template = T, batch = "encargos_datos")
+    public static void infectedTagLoads(GameTestHelper h) {
+        net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> tag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ENTITY_TYPE, new ResourceLocation(VectorgaMod.MOD_ID, "infectados"));
+        h.assertTrue(net.minecraft.world.entity.EntityType.ZOMBIE.is(tag), "el zombi no está en vectorga:infectados");
+        h.assertTrue(!net.minecraft.world.entity.EntityType.PIG.is(tag), "el chancho está en vectorga:infectados");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "encargos_datos")
+    public static void conseguirDataLoads(GameTestHelper h) {
+        java.util.List<com.vectorga.trade.TradeData.Offer> pedidos = com.vectorga.jobs.JobRequests.get();
+        long valid = pedidos.stream().filter(o -> !com.vectorga.trade.OfferStacks.stack(o).isEmpty()).count();
+        h.assertTrue(valid >= 4, "pedidos válidos: " + valid + " de " + pedidos.size());
+        h.succeed();
+    }
 }

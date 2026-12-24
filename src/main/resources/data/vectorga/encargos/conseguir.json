@@ -1,0 +1,28 @@
+{
+  "pedidos": [
+    {
+      "item": "firstaid:bandage",
+      "cantidad": 10
+    },
+    {
+      "item": "minecraft:bread",
+      "cantidad": 6
+    },
+    {
+      "municion_de": "tacz:glock_17",
+      "cantidad": 30
+    },
+    {
+      "municion_de": "tacz:ak47",
+      "cantidad": 30
+    },
+    {
+      "item": "minecraft:leather",
+      "cantidad": 8
+    },
+    {
+      "item": "minecraft:string",
+      "cantidad": 16
+    }
+  ]
+}

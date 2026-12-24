@@ -1,0 +1,85 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:zombie",
+    "minecraft:zombie_villager",
+    "minecraft:husk",
+    "minecraft:drowned",
+    {
+      "id": "mutantszombies:zombie_brute",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:mutant_brute",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:blister_zombie",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:split_head_zombie",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:crawler",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:spitter",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:rotten_mutant",
+      "required": false
+    },
+    {
+      "id": "undeadnights:horde_zombie",
+      "required": false
+    },
+    {
+      "id": "undeadnights:demolition_zombie",
+      "required": false
+    },
+    {
+      "id": "undeadnights:elite_zombie",
+      "required": false
+    },
+    {
+      "id": "gore_edition:cordyceps_zombie",
+      "required": false
+    },
+    {
+      "id": "gore_edition:cordyceps_husk",
+      "required": false
+    },
+    {
+      "id": "gore_edition:headless_zombie",
+      "required": false
+    },
+    {
+      "id": "gore_edition:disarmed_zombie",
+      "required": false
+    },
+    {
+      "id": "gore_edition:disarmed_cordyceps_zombie",
+      "required": false
+    },
+    {
+      "id": "gore_edition:severedlegs_zombie",
+      "required": false
+    },
+    {
+      "id": "deaceased:stunner",
+      "required": false
+    },
+    {
+      "id": "deaceased:bugger",
+      "required": false
+    },
+    {
+      "id": "deaceased:thedigger",
+      "required": false
+    }
+  ]
+}
