@@ -1,0 +1,13 @@
+{
+  "ofertas": 3,
+  "tipos": {
+    "pistol":  {"precio": 8,  "peso": 100},
+    "smg":     {"precio": 12, "peso": 80},
+    "shotgun": {"precio": 12, "peso": 60},
+    "rifle":   {"precio": 18, "peso": 50},
+    "sniper":  {"precio": 24, "peso": 30},
+    "mg":      {"precio": 30, "peso": 20},
+    "rpg":     {"precio": 35, "peso": 15},
+    "default": {"precio": 15, "peso": 20}
+  }
+}

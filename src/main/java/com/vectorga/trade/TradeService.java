@@ -31,9 +31,20 @@ public final class TradeService {
                 t -> t.outpostId() == o.id() && t.role() == role && t.isAlive()).isEmpty();
     }
 
+    /** Lo que vende ese comerciante en este puesto: lo fijo de los datos y, el armero, los planos del período. */
+    public static List<TradeData.Offer> sellsFor(ServerLevel level, Outpost o, TraderRole role) {
+        List<TradeData.Offer> fixed = TradeDataLoader.get(role).sells();
+        if (role != TraderRole.ARMERO) {
+            return fixed;
+        }
+        List<TradeData.Offer> all = new java.util.ArrayList<>(fixed);
+        all.addAll(BlueprintOffers.offers(level, o));
+        return all;
+    }
+
     /** Lo que queda de una oferta ({@code sells}: stock de lo que vende; si no, tope de lo que compra). */
     public static int stockLeft(ServerLevel level, Outpost o, TraderRole role, boolean sells, int index) {
-        List<TradeData.Offer> offers = sells ? TradeDataLoader.get(role).sells() : TradeDataLoader.get(role).buys();
+        List<TradeData.Offer> offers = sells ? sellsFor(level, o, role) : TradeDataLoader.get(role).buys();
         if (index < 0 || index >= offers.size()) {
             return 0;
         }
@@ -46,7 +57,7 @@ public final class TradeService {
         if (!isOpen(level) || !nearTrader(p, o, role)) {
             return TradeMath.Result.CERRADO;
         }
-        List<TradeData.Offer> offers = TradeDataLoader.get(role).sells();
+        List<TradeData.Offer> offers = sellsFor(level, o, role);
         if (index < 0 || index >= offers.size()) {
             return TradeMath.Result.SIN_STOCK;
         }

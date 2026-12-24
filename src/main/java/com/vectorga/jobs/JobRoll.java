@@ -8,7 +8,7 @@ import java.util.UUID;
 /** Sorteo reproducible de los encargos del día y de las semillas de sus destinos. */
 public final class JobRoll {
     private static final int[] WEIGHTS = {35, 35, 20, 10}; // Conseguir, Cazar, Recuperar, Limpiar
-    private static final String[] BONUS = {"municion", "botiquin", "accesorio"};
+    private static final String[] BONUS = {"municion", "botiquin", "accesorio", "plano"};
 
     private JobRoll() {
     }

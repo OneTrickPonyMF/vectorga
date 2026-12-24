@@ -128,4 +128,17 @@ public class ScrapGameTests {
         h.assertTrue(armero.sells().stream().anyMatch(o -> "minecraft:gunpowder".equals(o.id())), "el armero no vende pólvora");
         h.succeed();
     }
+
+    @GameTest(template = T, batch = "planos")
+    public static void armeroKeepsFixedOffersWithoutBlueprintMod(GameTestHelper h) {
+        VectorgaGameTests.outpostReady(h, () -> {
+            com.vectorga.outpost.Outpost o = VectorgaGameTests.openOutpost(h, com.vectorga.outpost.Variant.FEDRA);
+            List<com.vectorga.trade.TradeData.Offer> all = com.vectorga.trade.TradeService.sellsFor(h.getLevel(), o,
+                    com.vectorga.trade.TraderRole.ARMERO);
+            int fixed = com.vectorga.trade.TradeDataLoader.get(com.vectorga.trade.TraderRole.ARMERO).sells().size();
+            VectorgaGameTests.removeOutpost(h, o);
+            h.assertTrue(all.size() == fixed, "sin TaCZ Blueprints el armero tiene " + all.size() + " ofertas, esperaba " + fixed);
+            h.succeed();
+        });
+    }
 }

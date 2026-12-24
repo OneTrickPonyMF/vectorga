@@ -86,5 +86,6 @@
   "item.vectorga.piezas_arma": "Gun parts",
   "item.vectorga.tela": "Cloth",
   "item.vectorga.alcohol": "Alcohol",
-  "item.vectorga.cinta": "Duct tape"
+  "item.vectorga.cinta": "Duct tape",
+  "vectorga.encargos.extra_plano": "(+ weapon blueprint)"
 }

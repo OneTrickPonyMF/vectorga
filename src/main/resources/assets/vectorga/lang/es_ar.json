@@ -86,5 +86,6 @@
   "item.vectorga.piezas_arma": "Piezas de arma",
   "item.vectorga.tela": "Tela",
   "item.vectorga.alcohol": "Alcohol",
-  "item.vectorga.cinta": "Cinta"
+  "item.vectorga.cinta": "Cinta",
+  "vectorga.encargos.extra_plano": "(+ plano de arma)"
 }

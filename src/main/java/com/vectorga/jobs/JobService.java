@@ -155,6 +155,10 @@ public final class JobService {
             }
             case "accesorio" -> AttachmentItemBuilder.create().setId(new ResourceLocation("tacz", "extended_mag_1"))
                     .setCount(1).build();
+            case "plano" -> {
+                ItemStack s = com.vectorga.trade.BlueprintOffers.starter(java.util.concurrent.ThreadLocalRandom.current().nextLong());
+                yield s.isEmpty() ? bonus("municion") : s;
+            }
             default -> ItemStack.EMPTY;
         };
     }

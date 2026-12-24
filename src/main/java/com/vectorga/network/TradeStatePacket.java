@@ -32,8 +32,9 @@ public record TradeStatePacket(int outpostId, String role, int coupons, List<Row
         int coupons = CouponWallet.count(p);
         TradeData data = TradeDataLoader.get(role);
         List<Row> sells = new ArrayList<>();
-        for (int i = 0; i < data.sells().size(); i++) {
-            TradeData.Offer offer = data.sells().get(i);
+        List<TradeData.Offer> offered = TradeService.sellsFor(p.serverLevel(), o, role);
+        for (int i = 0; i < offered.size(); i++) {
+            TradeData.Offer offer = offered.get(i);
             ItemStack s = OfferStacks.stack(offer);
             if (!s.isEmpty()) {
                 int left = TradeService.stockLeft(p.serverLevel(), o, role, true, i);
