@@ -133,24 +133,11 @@ public final class ScrapperBridge {
         }
     }
 
-    /** Las condiciones de NBT ya cargadas para un objeto (null = sirve para cualquiera). */
-    public static List<String> nbtsFor(String itemId) {
-        List<String> out = new ArrayList<>();
-        for (Object c : configs().getOrDefault(itemId, List.of())) {
-            try {
-                Field f = c.getClass().getDeclaredField("requiredNbt");
-                f.setAccessible(true);
-                out.add((String) f.get(c));
-            } catch (ReflectiveOperationException e) {
-                out.add(null);
-            }
-        }
-        return out;
-    }
-
-    /** Agrega entradas al final de la lista de un objeto; devuelve cuántas se agregaron. */
-    @SuppressWarnings("unchecked")
-    public static int add(String itemId, List<JsonObject> entries) {
+    /**
+     * Pone nuestras entradas de armas al principio de la lista de armas (la mesa usa la primera que coincide) y saca
+     * las que hubiéramos puesto antes. Devuelve cuántas quedaron.
+     */
+    public static int putFirst(String itemId, List<JsonObject> entries) {
         if (!loaded() || entries.isEmpty()) {
             return 0;
         }
@@ -161,15 +148,39 @@ public final class ScrapperBridge {
             Gson gson = (Gson) g.get(null);
             Class<?> cfg = Class.forName(PKG + "configs.json.Scrapper_conversionsConfig$ScrapConfig");
             Map<String, List<Object>> map = configs();
-            List<Object> list = map.computeIfAbsent(itemId, k -> new ArrayList<>());
+            List<Object> list = new ArrayList<>(map.getOrDefault(itemId, List.of()));
+            list.removeIf(c -> ScrapperGuns.isOurs(lootTableOf(c)));
+            List<Object> ours = new ArrayList<>();
             for (JsonObject e : entries) {
-                list.add(gson.fromJson(e, cfg));
+                ours.add(gson.fromJson(e, cfg));
             }
+            ours.addAll(list);
+            map.put(itemId, ours);
             return entries.size();
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             VectorgaMod.LOGGER.warn("Vectorga: no pude agregar armas a la mesa de desguace", e);
             return 0;
         }
+    }
+
+    private static String lootTableOf(Object config) {
+        try {
+            Field l = config.getClass().getField("lootable");
+            Object lootable = l.get(config);
+            if (lootable == null) {
+                return null;
+            }
+            Field t = lootable.getClass().getDeclaredField("lootTable");
+            t.setAccessible(true);
+            return (String) t.get(lootable);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    /** La lista vale para todos solo en un servidor dedicado; ahí hay que mandársela a los jugadores. */
+    public static boolean sharedList() {
+        return !net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient();
     }
 
     public static void sync(ServerPlayer player) {
@@ -178,21 +189,6 @@ public final class ScrapperBridge {
                     .invoke(null, player);
         } catch (ReflectiveOperationException | LinkageError e) {
             VectorgaMod.LOGGER.warn("Vectorga: no pude mandar la mesa de desguace al jugador", e);
-        }
-    }
-
-    /** Copia lo cargado en el servidor a la lista del cliente (partida de un jugador: mismo programa). */
-    @SuppressWarnings("unchecked")
-    public static void pushToLocalClient() {
-        try {
-            Class<?> dm = Class.forName(PKG + "data.ScrapperDataManager");
-            Map<String, List<Object>> copy = new java.util.HashMap<>();
-            configs().forEach((k, v) -> copy.put(k, new ArrayList<>(v)));
-            if (!copy.isEmpty()) {
-                dm.getMethod("updateClientConfigs", Map.class).invoke(null, copy);
-            }
-        } catch (ReflectiveOperationException | LinkageError e) {
-            VectorgaMod.LOGGER.warn("Vectorga: no pude pasar la mesa de desguace al cliente", e);
         }
     }
 
@@ -207,7 +203,7 @@ public final class ScrapperBridge {
             sy.setAccessible(true);
             Map<String, List<Object>> client = (Map<String, List<Object>>) cf.get(null);
             String id = String.valueOf(ForgeRegistries.ITEMS.getKey(stack.getItem()));
-            return "objeto=" + id + " nbt=" + stack.getTag() + " servidor=" + configs().size() + "/"
+            return "objeto=" + id + " nbt=" + stack.getTag() + " lista=" + configs().size() + "/"
                     + configs().getOrDefault(id, List.of()).size() + " cliente=" + client.size() + "/"
                     + client.getOrDefault(id, List.of()).size() + " sincronizado=" + sy.get(null)
                     + " encontrada=" + scrappable(stack);
@@ -222,7 +218,9 @@ public final class ScrapperBridge {
             return Map.of();
         }
         try {
-            Field f = Class.forName(PKG + "data.ScrapperDataManager").getDeclaredField("SERVER_CONFIGS");
+            // La mesa lee CLIENT_CONFIGS en todo programa con pantalla (también el servidor de una partida local).
+            Field f = Class.forName(PKG + "data.ScrapperDataManager")
+                    .getDeclaredField(sharedList() ? "SERVER_CONFIGS" : "CLIENT_CONFIGS");
             f.setAccessible(true);
             return (Map<String, List<Object>>) f.get(null);
         } catch (ReflectiveOperationException | LinkageError e) {

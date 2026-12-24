@@ -143,9 +143,13 @@ public class ScrapGameTests {
     }
 
     @GameTest(template = T, batch = "desguace")
-    public static void everyGunRecipeIsFoundForScrapping(GameTestHelper h) {
-        java.util.Map<String, String> ids = com.vectorga.scrap.ScrapperGunEntries.recipeIds(h.getLevel().getServer());
-        h.assertTrue("tacz:gun/glock_17".equals(ids.get("tacz:glock_17")), "receta de la Glock: " + ids.get("tacz:glock_17") + " (" + ids.size() + " armas)");
+    public static void gunScrapLootGivesScrapAndParts(GameTestHelper h) {
+        for (String t : new String[]{"arma_chica", "arma", "arma_grande"}) {
+            java.util.List<net.minecraft.world.item.ItemStack> loot = VectorgaGameTests.roll(h,
+                    new net.minecraft.resources.ResourceLocation("vectorga", "desarme/" + t));
+            h.assertTrue(loot.stream().filter(x -> x.is(ModItems.CHATARRA.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum() >= 1, t + ": sin chatarra " + loot);
+            h.assertTrue(loot.stream().filter(x -> x.is(ModItems.PIEZAS_ARMA.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum() >= 1, t + ": sin piezas " + loot);
+        }
         h.assertTrue(com.vectorga.scrap.ScrapperGunEntries.fill(h.getLevel().getServer()) == 0,
                 "sin Item Scrapper no debería agregar nada");
         h.succeed();
