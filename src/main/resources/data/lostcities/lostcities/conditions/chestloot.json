@@ -23,6 +23,61 @@
       "factor": 20,
       "value": "vectorga:chests/ciudad_raro",
       "inpart": "rail_dungeon2"
+    },
+    {
+      "factor": 1000,
+      "value": "vectorga:chests/almacen",
+      "inbuilding": [
+        "vectorga:almacen"
+      ]
+    },
+    {
+      "factor": 1000,
+      "value": "vectorga:chests/farmacia",
+      "inbuilding": [
+        "vectorga:farmacia"
+      ]
+    },
+    {
+      "factor": 1000,
+      "value": "vectorga:chests/estacionamiento",
+      "inbuilding": [
+        "vectorga:estacionamiento"
+      ]
+    },
+    {
+      "factor": 1000,
+      "value": "vectorga:chests/comisaria",
+      "inbuilding": [
+        "vectorga:comisaria"
+      ]
+    },
+    {
+      "factor": 1000,
+      "value": "vectorga:chests/armeria",
+      "inbuilding": [
+        "vectorga:armeria"
+      ]
+    },
+    {
+      "factor": 1000,
+      "value": "vectorga:chests/supermercado",
+      "inbuilding": [
+        "vectorga:supermercado00",
+        "vectorga:supermercado01",
+        "vectorga:supermercado10",
+        "vectorga:supermercado11"
+      ]
+    },
+    {
+      "factor": 1000,
+      "value": "vectorga:chests/hospital",
+      "inbuilding": [
+        "vectorga:hospital00",
+        "vectorga:hospital01",
+        "vectorga:hospital10",
+        "vectorga:hospital11"
+      ]
     }
   ]
 }
