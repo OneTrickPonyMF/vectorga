@@ -6,7 +6,37 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Protegen la $(l)Gas Mask$(), la $(l)Hazmat Mask$(), la $(l)Fire Fighter Mask$() y los cascos químicos (CHEMICAL PROTECTIVE y ARMORED CHEMICAL). Un casco común no sirve."
+      "text": "Solo protegen estas máscaras y cascos; un casco común no sirve. Todas necesitan filtro."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "survival_instinct:gas_mask_helmet",
+      "text": "",
+      "title": "Máscara de gas"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "survival_instinct:hazmat_helmet",
+      "text": "",
+      "title": "Máscara hazmat"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "survival_instinct:fire_fighter_helmet",
+      "text": "",
+      "title": "Máscara de bombero"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "lrarmor:chemical_protective_helmet",
+      "text": "",
+      "title": "Casco químico"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "lrarmor:armored_chemical_helmet",
+      "text": "",
+      "title": "Casco químico blindado"
     },
     {
       "type": "patchouli:spotlight",

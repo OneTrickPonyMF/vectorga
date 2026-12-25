@@ -1,9 +1,15 @@
 {
   "name": "La mesa de armas",
-  "icon": "vectorga:piezas_arma",
+  "icon": "tacz:gun_smith_table",
   "category": "vectorga:armas",
   "sortnum": 0,
   "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "tacz:gun_smith_table",
+      "text": "Acá se fabrican armas, munición y accesorios.",
+      "title": "Mesa de armas"
+    },
     {
       "type": "patchouli:text",
       "text": "Armas, munición y accesorios se fabrican en la $(l)mesa de armas$() (Gun Smith Table).$(br2)Las recetas piden $(item)chatarra$() en vez de lingotes, y las armas además $(item)piezas de arma$(): de 2 a 6, más cuanto más grande es el arma."

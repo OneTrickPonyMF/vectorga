@@ -5,6 +5,12 @@
   "sortnum": 0,
   "pages": [
     {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:esporas_suelo",
+      "text": "Si ves estos hongos, estás en zona de esporas.",
+      "title": "Hongos de esporas"
+    },
+    {
       "type": "patchouli:text",
       "text": "Las esporas están $(l)bajo tierra$(): sótanos de edificios y túneles y estaciones del subte. Se notan por la niebla verde, el moho, la sangre verde y los cuerpos.$(br2)En la calle, arriba de un sótano, no pasa nada."
     },

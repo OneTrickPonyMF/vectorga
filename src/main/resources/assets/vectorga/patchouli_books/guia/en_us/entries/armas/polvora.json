@@ -7,7 +7,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "minecraft:gunpowder",
-      "text": "Para fabricar munición.$(li)Cofres de armerías, comisarías y estacionamientos.$(li)El armero vende 4 por 2 cupones.$(li)Desarmando balas en la mesa de desguace.",
+      "text": "Para fabricar munición.$(li)Cofres de armerías, comisarías y estacionamientos.$(li)El armero vende.$(li)Desarmando balas en la mesa de desguace.",
       "title": "Pólvora"
     }
   ]

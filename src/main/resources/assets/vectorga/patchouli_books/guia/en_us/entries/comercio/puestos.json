@@ -5,6 +5,12 @@
   "sortnum": 0,
   "pages": [
     {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:cupon",
+      "text": "La moneda de los puestos.",
+      "title": "Cupón"
+    },
+    {
       "type": "patchouli:text",
       "text": "En los puestos de FEDRA y de los Luciérnagas hay tres comerciantes: $(l)general$(), $(l)médico$() y $(l)armero$(). Click derecho para abrir el comercio.$(br2)Abren a las 6 y cierran a las 22 (hora del juego); te avisan una hora antes."
     },

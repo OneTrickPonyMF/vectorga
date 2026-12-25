@@ -5,6 +5,12 @@
   "sortnum": 1,
   "pages": [
     {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:paquete",
+      "text": "Lo que buscás en los encargos de Recuperar. Agarralo y volvé a un puesto a cobrar.",
+      "title": "Paquete de suministros"
+    },
+    {
       "type": "patchouli:text",
       "text": "Cada día tenés encargos nuevos en la pestaña $(l)Encargos$() de cualquier comerciante.$(br2)Los aceptados se ven en un panel con su progreso; lo abrís y cerrás con $(k:key.vectorga.encargos)."
     },

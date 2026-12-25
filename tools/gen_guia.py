@@ -81,34 +81,36 @@ ENTRIES = {
         ]),
     ],
     "armas": [
-        ("mesa_armas", "La mesa de armas", "vectorga:piezas_arma", [
+        ("mesa_armas", "La mesa de armas", "tacz:gun_smith_table", [
+            spot("tacz:gun_smith_table", "Acá se fabrican armas, munición y accesorios.", "Mesa de armas"),
             text("Armas, munición y accesorios se fabrican en la $(l)mesa de armas$() (Gun Smith Table).$(br2)"
                  "Las recetas piden $(item)chatarra$() en vez de lingotes, y las armas además $(item)piezas de arma"
                  "$(): de 2 a 6, más cuanto más grande es el arma."),
             text("La munición y los accesorios están desde el principio.$(br2)Las $(l)armas$() solo aparecen en la "
                  "mesa cuando aprendiste su plano. Mirá la entrada $(l)Planos$()."),
         ]),
-        ("planos", "Planos", "minecraft:paper", [
+        ("planos", "Planos", "taczblueprints:blueprint_pistol", [
+            spot("taczblueprints:blueprint_pistol", "Hay un plano por tipo de arma: pistola, subfusil, escopeta, "
+                 "rifle, francotirador, ametralladora y lanzacohetes.", "Plano"),
             text("Cada arma tiene su plano. Lo usás con $(l)click derecho$() en la mano y esa arma queda aprendida "
                  "$(l)solo para vos$().$(br2)Conviene repartirse: cada uno aprende armas distintas y se fabrican "
                  "para el grupo."),
             text("$(l)Dónde conseguirlos:$()$(li)El $(l)armero$() vende 3 planos que cambian en cada reposición y "
                  "son distintos en cada puesto.$(li)Cofres de armerías y comisarías.$(li)A veces, en cualquier "
                  "cofre.$(li)Algunos encargos dan un plano de pistola o subfusil."),
-            text("$(l)Precios en el armero$() (cupones):$(br)Pistola 8 · Subfusil 12 · Escopeta 12$(br)Rifle 18 · "
-                 "Francotirador 24$(br)Ametralladora 30 · Lanzacohetes 35$(br2)Las pistolas salen más seguido; las "
-                 "armas pesadas son raras."),
+            text("Los precios los ves en el armero. Las pistolas son las más comunes y baratas; las armas pesadas "
+                 "son raras y caras."),
         ]),
         ("polvora", "Pólvora", "minecraft:gunpowder", [
             spot("minecraft:gunpowder",
                  "Para fabricar munición.$(li)Cofres de armerías, comisarías y estacionamientos.$(li)El armero "
-                 "vende 4 por 2 cupones.$(li)Desarmando balas en la mesa de desguace.", "Pólvora"),
+                 "vende.$(li)Desarmando balas en la mesa de desguace.", "Pólvora"),
         ]),
     ],
     "chatarra": [
         ("materiales", "Materiales", "vectorga:chatarra", [
             spot("vectorga:chatarra", "Metal viejo. Sale de cofres de la ciudad, oficinas y estacionamientos, y de "
-                 "desarmar cosas de metal. El comerciante general compra 16 por 1 cupón.", "Chatarra"),
+                 "desarmar cosas de metal. El comerciante general la compra.", "Chatarra"),
             spot("vectorga:piezas_arma", "Para fabricar armas. Armerías, comisarías, estacionamientos y zonas de "
                  "esporas; también desarmando electrónica o armas. El armero las vende y las compra.",
                  "Piezas de arma"),
@@ -135,6 +137,7 @@ ENTRIES = {
     ],
     "esporas": [
         ("donde", "Dónde hay esporas", "vectorga:esporas_suelo", [
+            spot("vectorga:esporas_suelo", "Si ves estos hongos, estás en zona de esporas.", "Hongos de esporas"),
             text("Las esporas están $(l)bajo tierra$(): sótanos de edificios y túneles y estaciones del subte. Se "
                  "notan por la niebla verde, el moho, la sangre verde y los cuerpos.$(br2)En la calle, arriba de un "
                  "sótano, no pasa nada."),
@@ -143,8 +146,12 @@ ENTRIES = {
                  "de las estaciones pueden tener piezas de arma."),
         ]),
         ("mascaras", "Máscaras y filtros", "vectorga:filtro", [
-            text("Protegen la $(l)Gas Mask$(), la $(l)Hazmat Mask$(), la $(l)Fire Fighter Mask$() y los cascos "
-                 "químicos (CHEMICAL PROTECTIVE y ARMORED CHEMICAL). Un casco común no sirve."),
+            text("Solo protegen estas máscaras y cascos; un casco común no sirve. Todas necesitan filtro."),
+            spot("survival_instinct:gas_mask_helmet", "", "Máscara de gas"),
+            spot("survival_instinct:hazmat_helmet", "", "Máscara hazmat"),
+            spot("survival_instinct:fire_fighter_helmet", "", "Máscara de bombero"),
+            spot("lrarmor:chemical_protective_helmet", "", "Casco químico"),
+            spot("lrarmor:armored_chemical_helmet", "", "Casco químico blindado"),
             spot("vectorga:filtro", "La máscara solo protege con filtro. Cada filtro dura $(l)5 minutos$() dentro de "
                  "las esporas; afuera no se gasta. Una máscara nueva trae uno puesto.", "Filtro"),
             text("Llevá filtros de repuesto en el inventario: cuando se acaba el que tenés puesto, se cambia solo."
@@ -154,6 +161,7 @@ ENTRIES = {
     ],
     "comercio": [
         ("puestos", "Los puestos", "vectorga:cupon", [
+            spot("vectorga:cupon", "La moneda de los puestos.", "Cupón"),
             text("En los puestos de FEDRA y de los Luciérnagas hay tres comerciantes: $(l)general$(), "
                  "$(l)médico$() y $(l)armero$(). Click derecho para abrir el comercio.$(br2)Abren a las 6 y cierran a "
                  "las 22 (hora del juego); te avisan una hora antes."),
@@ -161,6 +169,8 @@ ENTRIES = {
                  "repone cada $(l)3 días$() de juego.$(br2)Alrededor del puesto hay una zona segura."),
         ]),
         ("encargos", "Encargos", "vectorga:paquete", [
+            spot("vectorga:paquete", "Lo que buscás en los encargos de Recuperar. Agarralo y volvé a un puesto a cobrar.",
+                 "Paquete de suministros"),
             text(f"Cada día tenés encargos nuevos en la pestaña $(l)Encargos$() de cualquier comerciante.$(br2)Los "
                  f"aceptados se ven en un panel con su progreso; lo abrís y cerrás con {k('key.vectorga.encargos')}."),
             text("$(l)Tipos:$()$(li)Conseguir: traer objetos.$(li)Cazar: matar infectados o saqueadores.$(li)"

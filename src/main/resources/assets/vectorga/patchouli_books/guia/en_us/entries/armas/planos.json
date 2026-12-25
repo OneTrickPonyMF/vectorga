@@ -1,9 +1,15 @@
 {
   "name": "Planos",
-  "icon": "minecraft:paper",
+  "icon": "taczblueprints:blueprint_pistol",
   "category": "vectorga:armas",
   "sortnum": 1,
   "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "taczblueprints:blueprint_pistol",
+      "text": "Hay un plano por tipo de arma: pistola, subfusil, escopeta, rifle, francotirador, ametralladora y lanzacohetes.",
+      "title": "Plano"
+    },
     {
       "type": "patchouli:text",
       "text": "Cada arma tiene su plano. Lo usás con $(l)click derecho$() en la mano y esa arma queda aprendida $(l)solo para vos$().$(br2)Conviene repartirse: cada uno aprende armas distintas y se fabrican para el grupo."
@@ -14,7 +20,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Precios en el armero$() (cupones):$(br)Pistola 8 · Subfusil 12 · Escopeta 12$(br)Rifle 18 · Francotirador 24$(br)Ametralladora 30 · Lanzacohetes 35$(br2)Las pistolas salen más seguido; las armas pesadas son raras."
+      "text": "Los precios los ves en el armero. Las pistolas son las más comunes y baratas; las armas pesadas son raras y caras."
     }
   ]
 }
