@@ -92,5 +92,14 @@
   "vectorga.desguace.golpear": "Left click with the hammer to scrap",
   "vectorga.esporas.sin_filtro": "Your mask has no filter: carry spare filters",
   "vectorga.guia.boton": "Guide",
-  "vectorga.guia.tooltip": "Survival guide"
+  "vectorga.guia.tooltip": "Survival guide",
+  "vectorga.asedio.empieza": "Radio: the %s outpost is under attack! (X %s, Z %s) Go defend it.",
+  "vectorga.asedio.waypoint": "Outpost under attack",
+  "vectorga.asedio.barra": "Outpost under attack — wave %s/%s · %s left · %s:%s",
+  "vectorga.asedio.ganado": "The outpost held! Each defender got %s coupons and the outpost restocked.",
+  "vectorga.asedio.perdido": "The outpost fell: it stays closed until tomorrow.",
+  "vectorga.asedio.no_atiende": "The outpost is under attack or closed after one: no trading today.",
+  "vectorga.asedio.sin_puesto": "No outpost nearby.",
+  "vectorga.asedio.no_hay": "No attack in progress.",
+  "vectorga.asedio.terminado": "Attack ended."
 }

@@ -36,6 +36,13 @@ public final class VectorgaConfig {
     public static final ForgeConfigSpec.BooleanValue MUTANTS_ON;
     public static final ForgeConfigSpec.IntValue MUTANTS_CAP;
     public static final ForgeConfigSpec.DoubleValue SPORE_RECOVER;
+    public static final ForgeConfigSpec.BooleanValue SIEGE_ON;
+    public static final ForgeConfigSpec.IntValue SIEGE_EVERY_DAYS;
+    public static final ForgeConfigSpec.IntValue SIEGE_HOUR;
+    public static final ForgeConfigSpec.IntValue SIEGE_MIN_PLAYERS;
+    public static final ForgeConfigSpec.IntValue SIEGE_MINUTES;
+    public static final ForgeConfigSpec.IntValue SIEGE_REWARD;
+    public static final ForgeConfigSpec.IntValue SIEGE_REACH;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -96,6 +103,18 @@ public final class VectorgaConfig {
                 .defineInRange("topeMutantes", 6, 0, 32);
         SPORE_RECOVER = b.comment("Chance de que el paquete de un encargo Recuperar vaya a una zona de esporas (paga 50 % más)")
                 .defineInRange("chanceRecuperarEnEsporas", 0.30, 0.0, 1.0);
+        b.pop();
+        b.push("asedio");
+        SIEGE_ON = b.comment("Ataques de infectados a los puestos").define("activado", true);
+        SIEGE_EVERY_DAYS = b.comment("Días de juego mínimos entre un ataque y el siguiente")
+                .defineInRange("cadaDias", 4, 1, 60);
+        SIEGE_HOUR = b.comment("Hora del juego en que puede empezar un ataque").defineInRange("hora", 15, 0, 23);
+        SIEGE_MIN_PLAYERS = b.comment("Jugadores conectados necesarios para que haya ataque")
+                .defineInRange("minJugadores", 2, 1, 50);
+        SIEGE_MINUTES = b.comment("Minutos para matar las 3 olas").defineInRange("minutos", 8, 2, 30);
+        SIEGE_REWARD = b.comment("Cupones para cada jugador que ayudó a defender").defineInRange("recompensa", 6, 0, 64);
+        SIEGE_REACH = b.comment("Solo se ataca un puesto a esta distancia (bloques) de algún jugador")
+                .defineInRange("distanciaMaxima", 1500, 100, 10000);
         b.pop();
         SPEC = b.build();
     }

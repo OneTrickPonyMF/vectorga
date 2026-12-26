@@ -87,6 +87,10 @@ public class TraderEntity extends PathfinderMob {
                     com.vectorga.VectorgaConfig.OPEN_HOUR.get()), true);
             return net.minecraft.world.InteractionResult.CONSUME;
         }
+        if (com.vectorga.siege.SiegeService.blocksTrade(sp.serverLevel(), outpostId)) {
+            sp.displayClientMessage(Component.translatable("vectorga.asedio.no_atiende"), true);
+            return net.minecraft.world.InteractionResult.CONSUME;
+        }
         com.vectorga.network.ModNetwork.send(sp, com.vectorga.network.TradeStatePacket.of(sp, outpost.get(), role()));
         return net.minecraft.world.InteractionResult.CONSUME;
     }

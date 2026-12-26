@@ -86,7 +86,8 @@ public final class SporeSpawner {
     @net.minecraftforge.eventbus.api.SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST,
             receiveCanceled = true)
     public static void onJoin(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
-        if (event.isCanceled() && !event.loadedFromDisk() && event.getEntity().getTags().contains(TAG)) {
+        if (event.isCanceled() && !event.loadedFromDisk() && (event.getEntity().getTags().contains(TAG)
+                || event.getEntity().getTags().contains(com.vectorga.siege.SiegeService.TAG))) {
             event.setCanceled(false);
         }
     }

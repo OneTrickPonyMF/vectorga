@@ -137,7 +137,8 @@ public final class OutpostEvents {
             double cz = o.center().getZ() + 0.5;
             AABB watch = new AABB(o.center()).inflate(r + WATCH_MARGIN, 64, r + WATCH_MARGIN);
             List<Mob> monsters = level.getEntitiesOfClass(Mob.class, watch,
-                    m -> m instanceof Enemy && !(m instanceof TraderEntity) && SafeZone.inside(cx, cz, m.getX(), m.getZ(), r));
+                    m -> m instanceof Enemy && !(m instanceof TraderEntity) && SafeZone.inside(cx, cz, m.getX(), m.getZ(), r)
+                            && !com.vectorga.siege.SiegeService.underSiege(level, o.id()));
             for (Mob m : monsters) {
                 double[] out = SafeZone.pushOut(cx, cz, m.getX(), m.getZ(), r, 4);
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(out[0]),

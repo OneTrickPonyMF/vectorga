@@ -1,0 +1,11 @@
+{
+  "criaturas": [
+    {"id": "minecraft:zombie", "peso": 12},
+    {"id": "undeadnights:horde_zombie", "peso": 14},
+    {"id": "gore_edition:cordyceps_zombie", "peso": 10},
+    {"id": "mutantszombies:crawler", "peso": 8},
+    {"id": "mutantszombies:spitter", "peso": 5, "desdeDia": 3},
+    {"id": "undeadnights:elite_zombie", "peso": 4, "desdeDia": 5},
+    {"id": "mutantszombies:zombie_brute", "peso": 2, "desdeDia": 10}
+  ]
+}

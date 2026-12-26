@@ -65,7 +65,10 @@ public final class VectorgaCommand {
                                                 .executes(c -> sporesCreate(c.getSource(),
                                                         BlockPosArgument.getLoadedBlockPos(c, "desde"),
                                                         BlockPosArgument.getLoadedBlockPos(c, "hasta"))))))
-                        .then(Commands.literal("borrar").executes(c -> sporesDelete(c.getSource())))));
+                        .then(Commands.literal("borrar").executes(c -> sporesDelete(c.getSource()))))
+                .then(Commands.literal("asedio").requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("empezar").executes(c -> siegeStart(c.getSource())))
+                        .then(Commands.literal("terminar").executes(c -> siegeStop(c.getSource())))));
     }
 
     /** /vectorga encargos (para todos): tus encargos del día y la racha. */
@@ -243,5 +246,31 @@ public final class VectorgaCommand {
         src.sendSuccess(() -> Component.literal(o.isPresent() ? "Radio enviada a " + p.getName().getString()
                 + ": puesto " + o.get().id() : "No hay ningún puesto posible cerca de " + p.getName().getString()), true);
         return o.isPresent() ? 1 : 0;
+    }
+
+    private static int siegeStart(CommandSourceStack src) {
+        net.minecraft.server.level.ServerLevel level = src.getLevel();
+        var o = com.vectorga.outpost.OutpostData.get(level).nearest(BlockPos.containing(src.getPosition()));
+        if (o.isEmpty()) {
+            src.sendFailure(Component.translatable("vectorga.asedio.sin_puesto"));
+            return 0;
+        }
+        if (com.vectorga.siege.SiegeData.get(level).active() != null) {
+            siegeStop(src);
+        }
+        com.vectorga.siege.SiegeService.start(level, o.get());
+        return 1;
+    }
+
+    private static int siegeStop(CommandSourceStack src) {
+        net.minecraft.server.level.ServerLevel level = src.getLevel();
+        var data = com.vectorga.siege.SiegeData.get(level);
+        if (data.active() == null) {
+            src.sendFailure(Component.translatable("vectorga.asedio.no_hay"));
+            return 0;
+        }
+        com.vectorga.siege.SiegeService.end(level, data, null, false);
+        src.sendSuccess(() -> Component.translatable("vectorga.asedio.terminado"), true);
+        return 1;
     }
 }

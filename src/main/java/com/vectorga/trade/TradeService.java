@@ -54,7 +54,7 @@ public final class TradeService {
 
     public static TradeMath.Result buy(ServerPlayer p, Outpost o, TraderRole role, int index) {
         ServerLevel level = p.serverLevel();
-        if (!isOpen(level) || !nearTrader(p, o, role)) {
+        if (!isOpen(level) || com.vectorga.siege.SiegeService.blocksTrade(level, o.id()) || !nearTrader(p, o, role)) {
             return TradeMath.Result.CERRADO;
         }
         List<TradeData.Offer> offers = sellsFor(level, o, role);
@@ -80,7 +80,7 @@ public final class TradeService {
 
     public static TradeMath.Result sell(ServerPlayer p, Outpost o, TraderRole role, int index) {
         ServerLevel level = p.serverLevel();
-        if (!isOpen(level) || !nearTrader(p, o, role)) {
+        if (!isOpen(level) || com.vectorga.siege.SiegeService.blocksTrade(level, o.id()) || !nearTrader(p, o, role)) {
             return TradeMath.Result.CERRADO;
         }
         List<TradeData.Offer> offers = TradeDataLoader.get(role).buys();

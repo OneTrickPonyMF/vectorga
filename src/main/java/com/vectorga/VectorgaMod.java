@@ -42,6 +42,8 @@ public class VectorgaMod {
         MinecraftForge.EVENT_BUS.register(com.vectorga.jobs.JobEvents.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.spores.SporeEvents.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.spores.SporeSpawner.class);
+        MinecraftForge.EVENT_BUS.register(com.vectorga.siege.SiegeService.class);
+        MinecraftForge.EVENT_BUS.register(com.vectorga.siege.SiegeCreatures.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.outpost.OutpostRadio.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.scrap.ScrapRecipes.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.trade.BlueprintOffers.class);

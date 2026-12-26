@@ -92,5 +92,14 @@
   "vectorga.desguace.golpear": "Click izquierdo con el martillo para desarmar",
   "vectorga.esporas.sin_filtro": "La máscara no tiene filtro: llevá filtros de repuesto",
   "vectorga.guia.boton": "Guía",
-  "vectorga.guia.tooltip": "Guía de supervivencia"
+  "vectorga.guia.tooltip": "Guía de supervivencia",
+  "vectorga.asedio.empieza": "¡Radio: el puesto de %s está bajo ataque! (X %s, Z %s) Vayan a defenderlo.",
+  "vectorga.asedio.waypoint": "Puesto bajo ataque",
+  "vectorga.asedio.barra": "Puesto bajo ataque — ola %s/%s · quedan %s · %s:%s",
+  "vectorga.asedio.ganado": "¡El puesto resistió! Cada defensor recibió %s cupones y el puesto repuso mercadería.",
+  "vectorga.asedio.perdido": "El puesto cayó: queda cerrado hasta mañana.",
+  "vectorga.asedio.no_atiende": "El puesto está bajo ataque o quedó cerrado tras uno: hoy no se atiende.",
+  "vectorga.asedio.sin_puesto": "No hay un puesto cerca.",
+  "vectorga.asedio.no_hay": "No hay ningún ataque en curso.",
+  "vectorga.asedio.terminado": "Ataque terminado."
 }
