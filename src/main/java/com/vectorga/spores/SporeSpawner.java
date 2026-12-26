@@ -17,6 +17,9 @@ import net.minecraft.world.level.LightLayer;
 
 /** Hace aparecer infectados dentro de las zonas de esporas cerca de los jugadores. */
 public final class SporeSpawner {
+    /** Marca de los infectados que aparecen por las esporas. */
+    public static final String TAG = "vectorga_esporas";
+
     static final int ATTEMPTS = 12;
     static final int MIN_DIST = 12;
     static final int COUNT_RADIUS = 32;
@@ -38,7 +41,7 @@ public final class SporeSpawner {
         if (present >= VectorgaConfig.MUTANTS_CAP.get()) {
             return null;
         }
-        List<WeightedPick.Entry<EntityType<?>>> creatures = SporeCreatures.get();
+        List<WeightedPick.Entry<EntityType<?>>> creatures = SporeCreatures.get(level.getDayTime() / 24000L);
         if (creatures.isEmpty()) {
             return null;
         }
@@ -68,6 +71,7 @@ public final class SporeSpawner {
             }
             mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, r.nextFloat() * 360F, 0F);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null, null);
+            mob.addTag(TAG);
             level.addFreshEntityWithPassengers(mob);
             return mob;
         }
@@ -75,6 +79,18 @@ public final class SporeSpawner {
     }
 
     /** Primer lugar de pie (aire, aire arriba, piso firme) bajando desde el techo de la caja en esa columna. */
+    /**
+     * Las reglas de aparición del modpack (InControl) frenan a los infectados fuertes bajo tierra. Los de las esporas
+     * ya respetan su día ("desdeDia" en criaturas.json), así que nadie más los bloquea.
+     */
+    @net.minecraftforge.eventbus.api.SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST,
+            receiveCanceled = true)
+    public static void onJoin(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.isCanceled() && !event.loadedFromDisk() && event.getEntity().getTags().contains(TAG)) {
+            event.setCanceled(false);
+        }
+    }
+
     static BlockPos floorIn(ServerLevel level, int x, int z, SporeBox box) {
         for (int y = box.maxY() - 1; y >= box.minY(); y--) {
             BlockPos feet = new BlockPos(x, y, z);

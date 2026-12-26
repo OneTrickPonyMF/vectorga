@@ -338,7 +338,7 @@ public class SporeGameTests {
     @GameTest(template = T, batch = "esporas_criaturas")
     public static void creaturesSkipMissingMods(GameTestHelper h) {
         List<com.vectorga.spores.WeightedPick.Entry<net.minecraft.world.entity.EntityType<?>>> list =
-                com.vectorga.spores.SporeCreatures.get();
+                com.vectorga.spores.SporeCreatures.get(Long.MAX_VALUE);
         boolean zombie = false;
         for (var e : list) {
             h.assertTrue(e.value() != null, "criatura nula");
@@ -487,5 +487,32 @@ public class SporeGameTests {
             h.assertTrue(after == com.vectorga.jobs.Job.State.CUMPLIDO, "tomar el paquete dejó el encargo en " + after);
             h.succeed();
         });
+    }
+
+    @GameTest(template = T, batch = "esporas_mutantes")
+    public static void sporeCreaturesWaitForTheirDay(GameTestHelper h) {
+        com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(
+                "{\"criaturas\":[{\"id\":\"minecraft:zombie\",\"peso\":5},"
+                + "{\"id\":\"minecraft:husk\",\"peso\":3,\"desdeDia\":5}]}").getAsJsonObject();
+        var list = com.vectorga.spores.SporeCreatures.parse(json);
+        h.assertTrue(com.vectorga.spores.SporeCreatures.available(list, 4).size() == 1, "el día 4 no debería haber husk");
+        h.assertTrue(com.vectorga.spores.SporeCreatures.available(list, 5).size() == 2, "el día 5 ya debería haber husk");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "esporas_mutantes")
+    public static void sporeMutantsAreNotDeniedByOtherMods(GameTestHelper h) {
+        net.minecraft.world.entity.monster.Zombie ours = new net.minecraft.world.entity.monster.Zombie(h.getLevel());
+        ours.addTag(com.vectorga.spores.SporeSpawner.TAG);
+        net.minecraft.world.entity.monster.Zombie other = new net.minecraft.world.entity.monster.Zombie(h.getLevel());
+        var e1 = new net.minecraftforge.event.entity.EntityJoinLevelEvent(ours, h.getLevel(), false);
+        var e2 = new net.minecraftforge.event.entity.EntityJoinLevelEvent(other, h.getLevel(), false);
+        e1.setCanceled(true);
+        e2.setCanceled(true);
+        com.vectorga.spores.SporeSpawner.onJoin(e1);
+        com.vectorga.spores.SporeSpawner.onJoin(e2);
+        h.assertFalse(e1.isCanceled(), "un infectado de esporas no debería quedar bloqueado");
+        h.assertTrue(e2.isCanceled(), "a los demás no hay que tocarlos");
+        h.succeed();
     }
 }

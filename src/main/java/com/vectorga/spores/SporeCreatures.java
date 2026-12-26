@@ -16,36 +16,53 @@ import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** Infectados que aparecen en las zonas de esporas: {@code data/vectorga/esporas/criaturas.json} (id y peso). */
+/**
+ * Infectados que aparecen en las zonas de esporas: {@code data/vectorga/esporas/criaturas.json} (id, peso y
+ * opcionalmente "desdeDia": el primer día de juego en que puede aparecer).
+ */
 public final class SporeCreatures extends SimpleJsonResourceReloadListener {
-    private static volatile List<WeightedPick.Entry<ResourceLocation>> raw = List.of();
+    public record Creature(ResourceLocation id, int weight, int fromDay) {
+    }
+
+    private static volatile List<Creature> raw = List.of();
 
     public SporeCreatures() {
         super(new Gson(), "esporas");
     }
 
-    /** Solo las criaturas de mods instalados. */
-    public static List<WeightedPick.Entry<EntityType<?>>> get() {
+    /** Las criaturas de mods instalados que ya pueden aparecer el día {@code day}. */
+    public static List<WeightedPick.Entry<EntityType<?>>> get(long day) {
         List<WeightedPick.Entry<EntityType<?>>> out = new ArrayList<>();
-        for (WeightedPick.Entry<ResourceLocation> e : raw) {
-            if (ForgeRegistries.ENTITY_TYPES.containsKey(e.value())) {
-                out.add(new WeightedPick.Entry<>(ForgeRegistries.ENTITY_TYPES.getValue(e.value()), e.weight()));
+        for (Creature c : available(raw, day)) {
+            if (ForgeRegistries.ENTITY_TYPES.containsKey(c.id())) {
+                out.add(new WeightedPick.Entry<>(ForgeRegistries.ENTITY_TYPES.getValue(c.id()), c.weight()));
             } else {
-                VectorgaMod.LOGGER.debug("Vectorga: criatura de esporas {} no está instalada, se saltea", e.value());
+                VectorgaMod.LOGGER.debug("Vectorga: criatura de esporas {} no está instalada, se saltea", c.id());
             }
         }
         return out;
     }
 
-    static List<WeightedPick.Entry<ResourceLocation>> parse(JsonObject json) {
-        List<WeightedPick.Entry<ResourceLocation>> out = new ArrayList<>();
+    public static List<Creature> available(List<Creature> all, long day) {
+        List<Creature> out = new ArrayList<>();
+        for (Creature c : all) {
+            if (day >= c.fromDay()) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
+    public static List<Creature> parse(JsonObject json) {
+        List<Creature> out = new ArrayList<>();
         if (json.has("criaturas")) {
             for (JsonElement e : json.getAsJsonArray("criaturas")) {
                 JsonObject o = e.getAsJsonObject();
                 ResourceLocation id = ResourceLocation.tryParse(o.get("id").getAsString());
                 int weight = o.has("peso") ? o.get("peso").getAsInt() : 1;
+                int from = o.has("desdeDia") ? o.get("desdeDia").getAsInt() : 0;
                 if (id != null && weight > 0) {
-                    out.add(new WeightedPick.Entry<>(id, weight));
+                    out.add(new Creature(id, weight, from));
                 }
             }
         }

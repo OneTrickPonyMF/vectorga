@@ -6,8 +6,8 @@
     {"id": "mutantszombies:spitter", "peso": 12},
     {"id": "mutantszombies:blister_zombie", "peso": 10},
     {"id": "deaceased:stunner", "peso": 8},
-    {"id": "mutantszombies:zombie_brute", "peso": 7},
-    {"id": "mutantszombies:mutant_brute", "peso": 3},
+    {"id": "mutantszombies:zombie_brute", "peso": 7, "desdeDia": 5},
+    {"id": "mutantszombies:mutant_brute", "peso": 3, "desdeDia": 10},
     {"id": "minecraft:zombie", "peso": 5}
   ]
 }
