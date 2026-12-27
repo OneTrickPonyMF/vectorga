@@ -43,6 +43,9 @@ public final class VectorgaConfig {
     public static final ForgeConfigSpec.IntValue SIEGE_MINUTES;
     public static final ForgeConfigSpec.IntValue SIEGE_REWARD;
     public static final ForgeConfigSpec.IntValue SIEGE_REACH;
+    public static final ForgeConfigSpec.DoubleValue NOTE_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue PAPELITO_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue TAPE_CHANCE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -115,6 +118,14 @@ public final class VectorgaConfig {
         SIEGE_REWARD = b.comment("Cupones para cada jugador que ayudó a defender").defineInRange("recompensa", 6, 0, 64);
         SIEGE_REACH = b.comment("Solo se ataca un puesto a esta distancia (bloques) de algún jugador")
                 .defineInRange("distanciaMaxima", 1500, 100, 10000);
+        b.pop();
+        b.push("notas");
+        NOTE_CHANCE = b.comment("Chance de que un cofre de la ciudad traiga una nota (data/vectorga/notas)")
+                .defineInRange("probNota", 0.30, 0.0, 1.0);
+        PAPELITO_CHANCE = b.comment("Chance de que un cofre de la ciudad traiga un papelito con una frase del grupo")
+                .defineInRange("probPapelito", 0.08, 0.0, 1.0);
+        TAPE_CHANCE = b.comment("Chance de que un cofre de la ciudad traiga un casete (data/vectorga/casetes)")
+                .defineInRange("probCasete", 0.03, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }

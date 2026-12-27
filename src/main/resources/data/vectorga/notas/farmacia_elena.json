@@ -1,0 +1,39 @@
+{
+  "historia": "La farmacia de Elena",
+  "notas": [
+    {
+      "id": "elena_1",
+      "titulo": "Cartel del mostrador",
+      "texto": "NO HAY:\n- Paracetamol\n- Ibuprofeno\n- Barbijos\n- Alcohol en gel\n\nNO INSISTA.\nLa farmacéutica también es una persona.",
+      "lugares": [
+        "farmacia"
+      ]
+    },
+    {
+      "id": "elena_2",
+      "titulo": "Cuaderno de fiado",
+      "texto": "Sra. Gómez: antibiótico (paga el viernes)\nDon Alberto: pastillas de la presión\nChico del 4ºB: jarabe para la tos x3\nChico del 4ºB: jarabe x2 más\n\n(¿quién toma tanto jarabe?)",
+      "lugares": [
+        "farmacia",
+        "botiquin"
+      ]
+    },
+    {
+      "id": "elena_3",
+      "titulo": "Nota pegada en la trastienda",
+      "texto": "Dejo cerrada la trastienda.\n\nEl repartidor llegó con una mordida en el brazo. Dijo que fue un perro. Le di vendas y se fue.\n\nSi vuelve, NO le abran.\nElena",
+      "lugares": [
+        "farmacia"
+      ]
+    },
+    {
+      "id": "elena_4",
+      "titulo": "Última nota de Elena",
+      "texto": "Me llevo la insulina que quedaba al hospital, allá la necesitan más.\n\nSi entraste: llevate lo que sirva, pero dejá algo para el que venga después.\n\nNo seas como el del 4ºB.",
+      "lugares": [
+        "farmacia",
+        "hospital"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "historia": "Hospital, ala C",
+  "notas": [
+    {
+      "id": "hospital_1",
+      "titulo": "Planilla del turno noche",
+      "texto": "Cama 12: fiebre 40. Delira, pide agua y muerde la mano que se la da. Atarlo.\nCama 14: mejor.\nCama 15: llora, no quiere comer.\n\nEnf. Romero",
+      "lugares": [
+        "hospital",
+        "botiquin"
+      ]
+    },
+    {
+      "id": "hospital_2",
+      "titulo": "Protocolo nuevo",
+      "texto": "Desde hoy, todo paciente con \"hongos\" en la boca o la nariz va al ala C, y el ala C se cierra con llave.\n\nNo se atiende sin máscara.\nNo se discute.",
+      "lugares": [
+        "hospital"
+      ]
+    },
+    {
+      "id": "hospital_3",
+      "titulo": "Pizarrón del ala C",
+      "texto": "ALA C - NO ENTRAR\n\nPacientes: 23\nPacientes: 31\nPacientes: ?\n\nAl que borró el número: no es gracioso.",
+      "lugares": [
+        "hospital"
+      ]
+    },
+    {
+      "id": "hospital_4",
+      "titulo": "Carta sin mandar",
+      "texto": "Amor:\nvan 36 horas sin dormir. Elena, la de la farmacia, trajo insulina. Es una genia.\n\nDicen que FEDRA viene a \"limpiar\" el hospital. No sé qué significa.\n\nGuardame un mate para cuando vuelva.",
+      "lugares": [
+        "hospital"
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ KNOWN_ITEMS = {
     "minecraft:compass", "minecraft:paper", "minecraft:gunpowder", "minecraft:anvil", "minecraft:written_book",
     "vectorga:cupon", "vectorga:paquete", "vectorga:filtro", "vectorga:esporas_suelo", "vectorga:esporas_colgantes",
     "vectorga:chatarra", "vectorga:piezas_arma", "vectorga:tela", "vectorga:alcohol", "vectorga:cinta",
+    "vectorga:nota", "vectorga:papelito", "vectorga:casete",
     "tacz:gun_smith_table", "taczblueprints:blueprint_pistol", "taczblueprints:blueprint_rifle",
     "item_scrapper:scrapper_block", "item_scrapper:scrapping_hammer",
     "survival_instinct:gas_mask_helmet", "survival_instinct:hazmat_helmet", "survival_instinct:fire_fighter_helmet",

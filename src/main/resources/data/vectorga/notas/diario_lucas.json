@@ -1,0 +1,48 @@
+{
+  "historia": "Diario de Lucas",
+  "notas": [
+    {
+      "id": "lucas_1",
+      "titulo": "Diario, lunes",
+      "texto": "Suspendieron las clases por \"la gripe esa\". MEJOR, tenía prueba de matemática.\n\nMamá dice que no es joda, pero mamá dice eso de todo.",
+      "lugares": [
+        "ciudad_comun"
+      ]
+    },
+    {
+      "id": "lucas_2",
+      "titulo": "Diario, miércoles",
+      "texto": "Nico no contesta los mensajes. La vieja de Nico tampoco.\n\nEn la tele pasan todo el día el mismo cartel: QUÉDESE EN SU CASA.\n\nYa terminé la play dos veces.",
+      "lugares": [
+        "ciudad_comun"
+      ]
+    },
+    {
+      "id": "lucas_3",
+      "titulo": "Diario, viernes",
+      "texto": "Papá clavó tablas en las ventanas de abajo y me hizo ayudar. Le pregunté si era por la gripe y no me contestó.\n\nSe cortó la luz a las 9. Mi hermano no vino a cenar, dicen que está de guardia en la comisaría.",
+      "lugares": [
+        "ciudad_comun",
+        "ciudad_raro"
+      ]
+    },
+    {
+      "id": "lucas_4",
+      "titulo": "Diario, domingo",
+      "texto": "Hoy vi a Nico desde la ventana. Caminaba raro, con la cabeza de costado.\n\nLo llamé y se dio vuelta MUY rápido.\n\nPapá me tapó la boca. No dormí.",
+      "lugares": [
+        "ciudad_comun",
+        "ciudad_raro"
+      ]
+    },
+    {
+      "id": "lucas_5",
+      "titulo": "Diario, ¿martes?",
+      "texto": "Ya no sé qué día es. Nos vamos a lo de la tía en el auto.\n\nDejo el diario acá por si alguien lo encuentra: me llamo Lucas Ferreyra, tengo 14 años y la matemática no era tan grave.",
+      "lugares": [
+        "ciudad_raro",
+        "estacionamiento"
+      ]
+    }
+  ]
+}

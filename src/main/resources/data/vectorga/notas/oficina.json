@@ -1,0 +1,29 @@
+{
+  "historia": "La oficina",
+  "notas": [
+    {
+      "id": "oficina_1",
+      "titulo": "Mail impreso",
+      "texto": "De: Gerencia\nAsunto: RE: RE: ausencias\n\nLes recuerdo que la situación sanitaria no justifica no entregar el informe trimestral.\n\nEspero el Excel el lunes.\nSaludos.",
+      "lugares": [
+        "oficina"
+      ]
+    },
+    {
+      "id": "oficina_2",
+      "titulo": "Otro mail impreso",
+      "texto": "De: Gerencia\nAsunto: trabajo remoto\n\nDesde mañana trabajamos desde casa. Llévense sus plantas.\n\nEl que se lleve la cafetera tiene sumario.",
+      "lugares": [
+        "oficina"
+      ]
+    },
+    {
+      "id": "oficina_3",
+      "titulo": "Post-it en un monitor",
+      "texto": "Si alguien lee esto: estoy encerrado en el baño del 4º piso. Hay algo en el pasillo.\n\nMandé el Excel.",
+      "lugares": [
+        "oficina"
+      ]
+    }
+  ]
+}

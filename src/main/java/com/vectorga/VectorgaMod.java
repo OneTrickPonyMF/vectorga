@@ -21,6 +21,7 @@ public class VectorgaMod {
     public VectorgaMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.ITEMS.register(modBus);
+        ModItems.LOOT_MODIFIERS.register(modBus);
         modBus.addListener(ModItems::onCreativeTab);
         com.vectorga.registry.ModEntities.ENTITIES.register(modBus);
         com.vectorga.registry.ModBlocks.BLOCKS.register(modBus);
@@ -50,6 +51,8 @@ public class VectorgaMod {
         MinecraftForge.EVENT_BUS.register(com.vectorga.scrap.ScrapperGunEntries.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.scrap.ScrapperHits.class);
         MinecraftForge.EVENT_BUS.register(com.vectorga.spores.SporeCreatures.class);
+        MinecraftForge.EVENT_BUS.register(com.vectorga.notes.NoteData.class);
+        MinecraftForge.EVENT_BUS.register(com.vectorga.notes.TapeData.class);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, VectorgaConfig.SPEC);
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, com.vectorga.client.HudConfig.SPEC);

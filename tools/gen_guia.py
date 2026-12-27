@@ -79,6 +79,16 @@ ENTRIES = {
                  f"Revisar el arma: {k('key.tacz.inspect.desc')}$(br)Golpe cuerpo a cuerpo: {k('key.tacz.melee.desc')}"
                  f"$(br)Cambiar de arma: {k('key.taczaddon.switch_gun.desc')}"),
         ]),
+        ("notas", "Notas y casetes", "vectorga:nota", [
+            spot("vectorga:nota", "Papeles que dejó la gente antes y durante el brote. Salen en los cofres de la "
+                 "ciudad, y cada lugar tiene las suyas: la cocina, la farmacia, la comisaría, el hospital.", "Nota"),
+            text("Click derecho con la nota en la mano para leerla. Muchas son parte de una historia: abajo dice "
+                 "qué parte es y cuántas notas encontraste.$(br2)Se prefiere lo que todavía no leíste, así que "
+                 "seguir buscando vale la pena."),
+            spot("vectorga:papelito", "Más raros: frases escritas a mano por alguien que conocés.", "Papelito"),
+            spot("vectorga:casete", "Muy raros. Click derecho y suena: lo escuchan todos los que están cerca. "
+                 "Mientras suena no se puede poner otro.", "Casete"),
+        ]),
     ],
     "armas": [
         ("mesa_armas", "La mesa de armas", "tacz:gun_smith_table", [

@@ -1,6 +1,82 @@
 {
   "tos": {
     "subtitle": "vectorga.subtitulo.tos",
-    "sounds": ["vectorga:tos1", "vectorga:tos2", "vectorga:tos3"]
+    "sounds": [
+      "vectorga:tos1",
+      "vectorga:tos2",
+      "vectorga:tos3"
+    ]
+  },
+  "casete.sektor1": {
+    "subtitle": "vectorga.subtitulo.casete",
+    "sounds": [
+      {
+        "name": "vectorga:casetes/sektor1",
+        "stream": true
+      }
+    ]
+  },
+  "casete.sektor2": {
+    "subtitle": "vectorga.subtitulo.casete",
+    "sounds": [
+      {
+        "name": "vectorga:casetes/sektor2",
+        "stream": true
+      }
+    ]
+  },
+  "casete.sektor3": {
+    "subtitle": "vectorga.subtitulo.casete",
+    "sounds": [
+      {
+        "name": "vectorga:casetes/sektor3",
+        "stream": true
+      }
+    ]
+  },
+  "casete.sektor4": {
+    "subtitle": "vectorga.subtitulo.casete",
+    "sounds": [
+      {
+        "name": "vectorga:casetes/sektor4",
+        "stream": true
+      }
+    ]
+  },
+  "casete.sektor5": {
+    "subtitle": "vectorga.subtitulo.casete",
+    "sounds": [
+      {
+        "name": "vectorga:casetes/sektor5",
+        "stream": true
+      }
+    ]
+  },
+  "casete.sektor6": {
+    "subtitle": "vectorga.subtitulo.casete",
+    "sounds": [
+      {
+        "name": "vectorga:casetes/sektor6",
+        "stream": true
+      }
+    ]
+  },
+  "casete.sektor7": {
+    "subtitle": "vectorga.subtitulo.casete",
+    "sounds": [
+      {
+        "name": "vectorga:casetes/sektor7",
+        "stream": true
+      }
+    ]
+  },
+  "casete.sektor8": {
+    "subtitle": "vectorga.subtitulo.casete",
+    "sounds": [
+      {
+        "name": "vectorga:casetes/sektor8",
+        "stream": true
+      }
+    ]
   }
 }

@@ -280,8 +280,80 @@ def cinta():
     img.save(os.path.join(OUT, "cinta.png"))
 
 
+def nota():
+    """Hoja de papel con renglones escritos y una esquina doblada."""
+    img = _img()
+    px = img.load()
+    paper = (232, 221, 194, 255)
+    edge = (170, 150, 110, 255)
+    ink = (70, 60, 50, 255)
+    for x in range(3, 13):
+        for y in range(1, 15):
+            px[x, y] = edge if x in (3, 12) or y in (1, 14) else paper
+    for y in (4, 6, 8, 10):
+        for x in range(5, 11 if y != 10 else 8):
+            px[x, y] = ink
+    for x, y in ((11, 1), (12, 1), (12, 2)):  # esquina doblada
+        px[x, y] = (0, 0, 0, 0)
+    px[11, 2] = edge
+    img.save(os.path.join(OUT, "nota.png"))
+
+
+def papelito():
+    """Papelito amarillo rayado, un poco torcido."""
+    img = _img()
+    px = img.load()
+    yellow = (240, 220, 120, 255)
+    edge = (190, 165, 70, 255)
+    rule = (150, 175, 205, 255)
+    ink = (60, 50, 90, 255)
+    for x in range(2, 14):
+        for y in range(3, 13):
+            if (x + y) % 11 == 0 and y in (3, 12):
+                continue
+            px[x, y] = edge if x in (2, 13) or y in (3, 12) else yellow
+    for y in (5, 7, 9, 11):
+        for x in range(3, 13):
+            px[x, y] = rule
+    for x in range(4, 11):
+        px[x, 6] = ink
+    for x in range(4, 8):
+        px[x, 8] = ink
+    img.save(os.path.join(OUT, "papelito.png"))
+
+
+def casete():
+    """Casete negro con etiqueta clara y dos carretes."""
+    img = _img()
+    px = img.load()
+    body = (40, 40, 44, 255)
+    edge = (20, 20, 22, 255)
+    label = (225, 205, 160, 255)
+    stripe = (200, 70, 50, 255)
+    hole = (110, 110, 115, 255)
+    for x in range(1, 15):
+        for y in range(3, 13):
+            px[x, y] = edge if x in (1, 14) or y in (3, 12) else body
+    for x in range(3, 13):
+        for y in range(4, 9):
+            px[x, y] = label
+    for x in range(3, 13):
+        px[x, 5] = stripe
+    for cx in (5, 10):
+        px[cx, 7] = hole
+        px[cx + 1, 7] = hole
+    px[5, 7] = edge
+    px[11, 7] = edge
+    for x in range(5, 11):
+        px[x, 11] = (70, 70, 74, 255)
+    img.save(os.path.join(OUT, "casete.png"))
+
+
 chatarra()
 piezas_arma()
 tela()
 alcohol()
 cinta()
+nota()
+papelito()
+casete()

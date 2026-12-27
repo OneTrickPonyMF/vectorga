@@ -1,0 +1,48 @@
+{
+  "historia": "Comando FEDRA",
+  "notas": [
+    {
+      "id": "fedra_1",
+      "titulo": "Parte oficial N° 12",
+      "texto": "FEDRA - COMANDO CIUDAD\n\nToque de queda de 20 a 7 h. Toda persona en la calle será detenida y examinada.\n\nSíntomas: tos persistente, fiebre, conducta agresiva.\n\nDenuncie a los vecinos sospechosos.",
+      "lugares": [
+        "comisaria",
+        "ciudad_comun"
+      ]
+    },
+    {
+      "id": "fedra_2",
+      "titulo": "Orden de evacuación",
+      "texto": "Sector norte: presentarse en el puesto con documento y UN bolso por persona. No se admiten mascotas.\n\nQuien no pase el examen será derivado a cuarentena.\n\n(Abajo, escrito a mano: \"cuarentena\" = no vuelven)",
+      "lugares": [
+        "comisaria",
+        "ciudad_raro"
+      ]
+    },
+    {
+      "id": "fedra_3",
+      "titulo": "Libro de guardia",
+      "texto": "02:10 Ruidos en calabozo 3. Detenido: Ríos, con tos.\n02:40 Ruidos fuertes.\n03:15 Silencio.\n03:20 El cabo Ferreyra pide revisar. Denegado.\n05:00 Calabozo 3 vacío. La reja, doblada hacia afuera.",
+      "lugares": [
+        "comisaria"
+      ]
+    },
+    {
+      "id": "fedra_4",
+      "titulo": "Carta del cabo Ferreyra",
+      "texto": "Mamá:\nno le digas a Lucas que estoy acá. Nos mandan a revisar casas y a llevarnos a los que tosen.\n\nHoy me tocó un nene. No pude. Lo dejé ir por la ventana de atrás.\n\nSi me pasa algo, quiero que sepas que esa vez lo hice bien.",
+      "lugares": [
+        "comisaria"
+      ]
+    },
+    {
+      "id": "fedra_5",
+      "titulo": "Inventario de la armería",
+      "texto": "Escopetas: 4 de 12\nPistolas: 9 de 30\nMunición: poca\nChalecos: 2\n\nEl resto se lo llevó el teniente cuando se fue \"a buscar refuerzos\". No volvió.\nSgto. Medina",
+      "lugares": [
+        "comisaria",
+        "armeria"
+      ]
+    }
+  ]
+}

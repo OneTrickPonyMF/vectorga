@@ -87,7 +87,12 @@ public class VectorgaGameTests {
     static final Set<String> TREASURE = Set.of("minecraft:diamond", "minecraft:diamond_sword", "minecraft:emerald",
             "minecraft:gold_ingot", "minecraft:enchanted_golden_apple");
 
+    /** Lo que da la tabla, sin las notas y casetes que agrega el loot modifier (eso se prueba aparte). */
     static List<ItemStack> roll(GameTestHelper h, ResourceLocation id) {
+        return rollRaw(h, id).stream().filter(s -> !com.vectorga.notes.NoteStacks.isLore(s)).toList();
+    }
+
+    static List<ItemStack> rollRaw(GameTestHelper h, ResourceLocation id) {
         ServerLevel level = h.getLevel();
         LootTable table = level.getServer().getLootData().getLootTable(id);
         LootParams params = new LootParams.Builder(level)
@@ -1335,6 +1340,81 @@ public class VectorgaGameTests {
                     .anyMatch(s -> s.is(ModItems.PIEZAS_ARMA.get()));
         }
         h.assertTrue(parts, "la armería no dio piezas de arma en 20 tiradas");
+        h.succeed();
+    }
+
+    // ---------- notas, papelitos y casetes ----------
+
+    @GameTest(template = T, batch = "notas")
+    public static void noteLootComesFromThatPlace(GameTestHelper h) {
+        for (int i = 0; i < 30; i++) {
+            List<ItemStack> extra = com.vectorga.notes.NoteLoot.extras("comisaria", null,
+                    net.minecraft.util.RandomSource.create(i), 1.0, 0.0, 0.0);
+            h.assertTrue(extra.size() == 1, "dio " + extra.size() + " notas");
+            ItemStack s = extra.get(0);
+            h.assertTrue(s.is(ModItems.NOTA.get()), "no es una nota: " + s);
+            com.vectorga.notes.Note n = com.vectorga.notes.NoteData.find(com.vectorga.notes.NoteStacks.id(s));
+            h.assertTrue(n != null && com.vectorga.notes.NoteBook.fits(n, "comisaria"), "nota fuera de lugar: " + n);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "notas")
+    public static void tapesComeFromAnyCityChest(GameTestHelper h) {
+        List<ItemStack> extra = com.vectorga.notes.NoteLoot.extras("cocina", null,
+                net.minecraft.util.RandomSource.create(3), 0.0, 0.0, 1.0);
+        h.assertTrue(extra.size() == 1 && extra.get(0).is(ModItems.CASETE.get()), "no dio casete: " + extra);
+        h.assertTrue(com.vectorga.notes.TapeData.find(com.vectorga.notes.NoteStacks.id(extra.get(0))) != null,
+                "casete sin audio");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "notas")
+    public static void cityChestsGetNotesThroughTheModifier(GameTestHelper h) {
+        double before = com.vectorga.VectorgaConfig.NOTE_CHANCE.get();
+        com.vectorga.VectorgaConfig.NOTE_CHANCE.set(1.0);
+        boolean city;
+        boolean vanilla;
+        try {
+            city = rollRaw(h, new ResourceLocation(VectorgaMod.MOD_ID, "chests/cocina")).stream()
+                    .anyMatch(s -> s.is(ModItems.NOTA.get()));
+            vanilla = rollRaw(h, new ResourceLocation("minecraft", "chests/simple_dungeon")).stream()
+                    .anyMatch(com.vectorga.notes.NoteStacks::isLore);
+        } finally {
+            com.vectorga.VectorgaConfig.NOTE_CHANCE.set(before);
+        }
+        h.assertTrue(city, "la cocina no dio nota con chance 1");
+        h.assertTrue(!vanilla, "un cofre vanilla dio una nota");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "notas")
+    public static void readingANoteCountsItOnce(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2))), false);
+        com.vectorga.notes.Note n = com.vectorga.notes.NoteData.all().get(0);
+        ItemStack s = com.vectorga.notes.NoteStacks.note(n);
+        int first = com.vectorga.notes.NoteItem.read(p, s);
+        int second = com.vectorga.notes.NoteItem.read(p, s);
+        boolean kept = com.vectorga.notes.Reading.get(p, com.vectorga.notes.Reading.NOTES).contains(n.id());
+        removePlayer(h, p);
+        h.assertTrue(first == 1 && second == 1, "contó " + first + " y " + second);
+        h.assertTrue(kept, "no quedó guardada como leída");
+        h.succeed();
+    }
+
+    @GameTest(template = T, batch = "notas")
+    public static void tapePlaysAndWaitsUntilItEnds(GameTestHelper h) {
+        net.minecraft.server.level.ServerPlayer p = realPlayer(h, Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2))), false);
+        com.vectorga.notes.Tape t = com.vectorga.notes.TapeData.all().get(0);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.vectorga.notes.NoteStacks.tape(t));
+        var r = p.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND)
+                .use(h.getLevel(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        boolean waiting = p.getCooldowns().isOnCooldown(ModItems.CASETE.get());
+        boolean heard = com.vectorga.notes.Reading.get(p, com.vectorga.notes.Reading.TAPES).contains(t.id());
+        removePlayer(h, p);
+        h.assertTrue(r.getResult().consumesAction(), "el casete no hizo nada");
+        h.assertTrue(waiting, "el casete no quedó en espera");
+        h.assertTrue(heard, "no quedó como escuchado");
         h.succeed();
     }
 }

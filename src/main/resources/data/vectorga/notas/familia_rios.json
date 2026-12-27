@@ -1,0 +1,48 @@
+{
+  "historia": "Familia Ríos",
+  "notas": [
+    {
+      "id": "rios_1",
+      "titulo": "Lista del súper",
+      "texto": "Leche (la larga vida)\nPan\nArroz x2\nFideos\nYERBA!!!\nPilas para la radio\nBarbijos si quedan\nAlgo dulce para Tomi (si se porta bien)",
+      "lugares": [
+        "cocina",
+        "supermercado"
+      ]
+    },
+    {
+      "id": "rios_2",
+      "titulo": "Nota en la heladera",
+      "texto": "Chicos:\npapá tose desde el martes. Dice que es un resfrío, pero no entren a la pieza.\n\nLa comida está en el freezer, se calienta 3 minutos.\n\nLos quiero.\nMamá",
+      "lugares": [
+        "cocina",
+        "ciudad_comun"
+      ]
+    },
+    {
+      "id": "rios_3",
+      "titulo": "Dibujo con crayones",
+      "texto": "(Una casa, cuatro personas tomadas de la mano y un sol enorme. Al papá lo pintaron de verde.)\n\nMI FAMILIA\nTOMI 6 AÑOS",
+      "lugares": [
+        "ciudad_comun"
+      ]
+    },
+    {
+      "id": "rios_4",
+      "titulo": "Carta de Sofía",
+      "texto": "Caro:\nme sacaron el celu porque \"hay que ahorrar batería\". Papá no sale de la pieza. Mamá le puso cinta a la puerta por afuera.\n\nAnoche escuché golpes y no eran de la tele.\n\nSi leés esto, andá a casa. La llave está en la maceta.\nSofi",
+      "lugares": [
+        "ciudad_comun"
+      ]
+    },
+    {
+      "id": "rios_5",
+      "titulo": "Pegado en la puerta",
+      "texto": "NOS FUIMOS AL PUESTO DE FEDRA.\n\nTOMÁS: si volvés, no entres a la pieza de papá. Se lo llevaron, pero igual no entres.\n\nSeguí las flechas rojas. Te esperamos.\nM.",
+      "lugares": [
+        "ciudad_comun",
+        "ciudad_raro"
+      ]
+    }
+  ]
+}

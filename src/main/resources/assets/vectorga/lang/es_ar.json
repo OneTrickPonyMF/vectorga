@@ -101,5 +101,15 @@
   "vectorga.asedio.no_atiende": "El puesto está bajo ataque o quedó cerrado tras uno: hoy no se atiende.",
   "vectorga.asedio.sin_puesto": "No hay un puesto cerca.",
   "vectorga.asedio.no_hay": "No hay ningún ataque en curso.",
-  "vectorga.asedio.terminado": "Ataque terminado."
+  "vectorga.asedio.terminado": "Ataque terminado.",
+  "item.vectorga.nota": "Nota",
+  "item.vectorga.papelito": "Papelito",
+  "item.vectorga.casete": "Casete",
+  "vectorga.nota.encontradas": "Notas encontradas: %s de %s",
+  "vectorga.nota.papelitos": "Papelitos encontrados: %s de %s",
+  "vectorga.nota.historia": "%s · parte %s de %s",
+  "vectorga.nota.ilegible": "La tinta está corrida, no se lee nada.",
+  "vectorga.casete.suena": "♪ %s",
+  "vectorga.casete.rota": "La cinta está rota.",
+  "vectorga.subtitulo.casete": "Suena un casete"
 }

@@ -101,5 +101,15 @@
   "vectorga.asedio.no_atiende": "The outpost is under attack or closed after one: no trading today.",
   "vectorga.asedio.sin_puesto": "No outpost nearby.",
   "vectorga.asedio.no_hay": "No attack in progress.",
-  "vectorga.asedio.terminado": "Attack ended."
+  "vectorga.asedio.terminado": "Attack ended.",
+  "item.vectorga.nota": "Note",
+  "item.vectorga.papelito": "Scrap of paper",
+  "item.vectorga.casete": "Cassette",
+  "vectorga.nota.encontradas": "Notes found: %s of %s",
+  "vectorga.nota.papelitos": "Scraps found: %s of %s",
+  "vectorga.nota.historia": "%s · part %s of %s",
+  "vectorga.nota.ilegible": "The ink is smudged, you can't read anything.",
+  "vectorga.casete.suena": "♪ %s",
+  "vectorga.casete.rota": "The tape is broken.",
+  "vectorga.subtitulo.casete": "Cassette playing"
 }

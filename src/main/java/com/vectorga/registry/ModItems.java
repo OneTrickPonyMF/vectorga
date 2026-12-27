@@ -38,6 +38,20 @@ public final class ModItems {
     public static final RegistryObject<Item> CINTA = ITEMS.register("cinta",
             () -> new Item(new Item.Properties().stacksTo(32)));
 
+    /** Lore: notas de la vida común, papelitos con frases del grupo y casetes con sus audios (id en el NBT). */
+    public static final RegistryObject<Item> NOTA = ITEMS.register("nota",
+            () -> new com.vectorga.notes.NoteItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PAPELITO = ITEMS.register("papelito",
+            () -> new com.vectorga.notes.NoteItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CASETE = ITEMS.register("casete",
+            () -> new com.vectorga.notes.TapeItem(new Item.Properties().stacksTo(1)));
+
+    /** Serializadores de global loot modifiers (notas en los cofres de la ciudad). */
+    public static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>>
+            LOOT_MODIFIERS = DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, VectorgaMod.MOD_ID);
+    public static final RegistryObject<com.mojang.serialization.Codec<com.vectorga.notes.NoteLoot>> NOTAS_LOOT =
+            LOOT_MODIFIERS.register("notas", com.vectorga.notes.NoteLoot.CODEC);
+
     private ModItems() {}
 
     public static void onCreativeTab(BuildCreativeModeTabContentsEvent event) {

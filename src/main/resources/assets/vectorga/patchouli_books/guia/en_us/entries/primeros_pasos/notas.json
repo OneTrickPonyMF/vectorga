@@ -1,0 +1,30 @@
+{
+  "name": "Notas y casetes",
+  "icon": "vectorga:nota",
+  "category": "vectorga:primeros_pasos",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:nota",
+      "text": "Papeles que dejó la gente antes y durante el brote. Salen en los cofres de la ciudad, y cada lugar tiene las suyas: la cocina, la farmacia, la comisaría, el hospital.",
+      "title": "Nota"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Click derecho con la nota en la mano para leerla. Muchas son parte de una historia: abajo dice qué parte es y cuántas notas encontraste.$(br2)Se prefiere lo que todavía no leíste, así que seguir buscando vale la pena."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:papelito",
+      "text": "Más raros: frases escritas a mano por alguien que conocés.",
+      "title": "Papelito"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "vectorga:casete",
+      "text": "Muy raros. Click derecho y suena: lo escuchan todos los que están cerca. Mientras suena no se puede poner otro.",
+      "title": "Casete"
+    }
+  ]
+}

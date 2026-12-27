@@ -1,0 +1,52 @@
+{
+  "notas": [
+    {
+      "id": "suelta_perro",
+      "titulo": "Se busca perro",
+      "texto": "SE BUSCA: FIDEO\n\nSalchicha, marrón, le falta un diente. Responde a \"Fideo\" y al ruido del paquete de galletitas.\n\nRecompensa: un paquete de galletitas.",
+      "lugares": [
+        "ciudad_comun"
+      ]
+    },
+    {
+      "id": "suelta_noquis",
+      "titulo": "Receta de la abuela",
+      "texto": "Ñoquis del 29\n\nPapas, harina, un huevo, sal. Amasar con amor. Poner plata abajo del plato.\n\n(Este mes no hay plata. Pongan un cupón.)",
+      "lugares": [
+        "cocina"
+      ]
+    },
+    {
+      "id": "suelta_oferta",
+      "titulo": "Cartel de ofertas",
+      "texto": "¡SÚPER OFERTA!\n\nArroz: máximo 2 por persona\nAgua: máximo 1 por persona\nPapel higiénico: NO HAY Y NO VA A HABER\n\nGracias por su comprensión.",
+      "lugares": [
+        "supermercado"
+      ]
+    },
+    {
+      "id": "suelta_almacen",
+      "titulo": "Cartel del almacén",
+      "texto": "Don Rubén cierra el almacén hasta nuevo aviso.\n\nLos que deben, deben igual.\nLos que no deben, gracias.\nA los que me robaron la persiana: también deben.",
+      "lugares": [
+        "almacen"
+      ]
+    },
+    {
+      "id": "suelta_ticket",
+      "titulo": "Ticket de estacionamiento",
+      "texto": "PLAYA 24 HS - Ticket N° 4471\nEntrada: 18:32\nSalida: -\nPatente: AB 123 CD\n\nNo nos responsabilizamos por objetos dejados en el vehículo ni por lo que vive en el subsuelo.",
+      "lugares": [
+        "estacionamiento"
+      ]
+    },
+    {
+      "id": "suelta_esporas",
+      "titulo": "Advertencia",
+      "texto": "NO SIGAN BAJANDO.\n\nEl aire está lleno de polvo y te pica la garganta. Pablo bajó sin máscara a buscar agua. Volvió tosiendo.\n\nDespués no volvió.",
+      "lugares": [
+        "esporas"
+      ]
+    }
+  ]
+}

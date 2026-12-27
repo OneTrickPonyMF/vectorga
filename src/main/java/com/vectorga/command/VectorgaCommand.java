@@ -66,6 +66,18 @@ public final class VectorgaCommand {
                                                         BlockPosArgument.getLoadedBlockPos(c, "desde"),
                                                         BlockPosArgument.getLoadedBlockPos(c, "hasta"))))))
                         .then(Commands.literal("borrar").executes(c -> sporesDelete(c.getSource()))))
+                .then(Commands.literal("nota").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((c, sb) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        com.vectorga.notes.NoteData.all().stream().map(com.vectorga.notes.Note::id), sb))
+                                .executes(c -> giveLore(c.getSource(),
+                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "id"), false))))
+                .then(Commands.literal("casete").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((c, sb) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        com.vectorga.notes.TapeData.all().stream().map(com.vectorga.notes.Tape::id), sb))
+                                .executes(c -> giveLore(c.getSource(),
+                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "id"), true))))
                 .then(Commands.literal("asedio").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("empezar").executes(c -> siegeStart(c.getSource())))
                         .then(Commands.literal("terminar").executes(c -> siegeStop(c.getSource())))));
@@ -85,6 +97,28 @@ public final class VectorgaCommand {
             }
             return pj.jobs.size();
         })));
+    }
+
+    /** /vectorga nota|casete &lt;id&gt;: te da esa nota o casete para probarlo. */
+    private static int giveLore(CommandSourceStack src, String id, boolean tape)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer p = src.getPlayerOrException();
+        ItemStack stack;
+        if (tape) {
+            com.vectorga.notes.Tape t = com.vectorga.notes.TapeData.find(id);
+            stack = t != null ? com.vectorga.notes.NoteStacks.tape(t) : ItemStack.EMPTY;
+        } else {
+            com.vectorga.notes.Note n = com.vectorga.notes.NoteData.find(id);
+            stack = n != null ? com.vectorga.notes.NoteStacks.note(n) : ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) {
+            src.sendFailure(Component.literal("No existe '" + id + "'"));
+            return 0;
+        }
+        if (!p.getInventory().add(stack)) {
+            p.drop(stack, false);
+        }
+        return 1;
     }
 
     private static int reroll(CommandSourceStack src, ServerPlayer p) {

@@ -1,0 +1,52 @@
+{
+  "casetes": [
+    {
+      "id": "sektor1",
+      "nombre": "Sektor #1",
+      "sonido": "vectorga:casete.sektor1",
+      "segundos": 20
+    },
+    {
+      "id": "sektor2",
+      "nombre": "Sektor #2",
+      "sonido": "vectorga:casete.sektor2",
+      "segundos": 10
+    },
+    {
+      "id": "sektor3",
+      "nombre": "Sektor #3",
+      "sonido": "vectorga:casete.sektor3",
+      "segundos": 34
+    },
+    {
+      "id": "sektor4",
+      "nombre": "Sektor #4",
+      "sonido": "vectorga:casete.sektor4",
+      "segundos": 4
+    },
+    {
+      "id": "sektor5",
+      "nombre": "Sektor #5",
+      "sonido": "vectorga:casete.sektor5",
+      "segundos": 10
+    },
+    {
+      "id": "sektor6",
+      "nombre": "Sektor #6",
+      "sonido": "vectorga:casete.sektor6",
+      "segundos": 5
+    },
+    {
+      "id": "sektor7",
+      "nombre": "Sektor #7",
+      "sonido": "vectorga:casete.sektor7",
+      "segundos": 9
+    },
+    {
+      "id": "sektor8",
+      "nombre": "Sektor #8",
+      "sonido": "vectorga:casete.sektor8",
+      "segundos": 9
+    }
+  ]
+}

@@ -33,6 +33,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(ScrapperPlacePacket.class, 4, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ScrapperPlacePacket::encode).decoder(ScrapperPlacePacket::decode)
                 .consumerMainThread(ScrapperPlacePacket::handle).add();
+        CHANNEL.messageBuilder(OpenNotePacket.class, 5, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(OpenNotePacket::encode).decoder(OpenNotePacket::decode)
+                .consumerMainThread(OpenNotePacket::handle).add();
     }
 
     public static void send(ServerPlayer player, Object message) {
