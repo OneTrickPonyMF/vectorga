@@ -56,10 +56,30 @@ public final class OutpostEvents {
                 || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)) {
             return; // /kill y el vacío siguen funcionando
         }
+        Entity victim = event.getEntity();
         Entity attacker = event.getSource().getEntity();
-        if (inZone(event.getEntity()) || (attacker instanceof Player && inZone(attacker))) {
-            event.setCanceled(true);
+        Optional<Outpost> victimZone = zoneAt(victim.level(), victim.getX(), victim.getZ());
+        Optional<Outpost> attackerZone = attacker instanceof Player
+                ? zoneAt(attacker.level(), attacker.getX(), attacker.getZ()) : Optional.empty();
+        if (victimZone.isEmpty() && attackerZone.isEmpty()) {
+            return;
         }
+        // Los comerciantes nunca se lastiman, y entre jugadores no hay daño dentro de un puesto.
+        if (victim instanceof com.vectorga.entity.TraderEntity || (victim instanceof Player && attacker instanceof Player)) {
+            event.setCanceled(true);
+            return;
+        }
+        // Durante un ataque, la zona de ese puesto deja de proteger contra (y a) los monstruos.
+        if (!protects(victim.level(), victimZone) && !protects(victim.level(), attackerZone)) {
+            return;
+        }
+        event.setCanceled(true);
+    }
+
+    /** true si hay zona y no está bajo ataque. */
+    private static boolean protects(Level level, Optional<Outpost> zone) {
+        return zone.isPresent() && !(level instanceof ServerLevel sl
+                && com.vectorga.siege.SiegeService.underSiege(sl, zone.get().id()));
     }
 
     private static boolean mayBuild(Player p) {

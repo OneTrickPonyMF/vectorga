@@ -55,6 +55,42 @@ public class SiegeGameTests {
         });
     }
 
+    @GameTest(template = T, batch = "asedio_dano", timeoutTicks = 200)
+    public static void siegeLiftsZoneProtectionAgainstMonsters(GameTestHelper h) {
+        VectorgaGameTests.outpostReady(h, () -> {
+            Outpost o = VectorgaGameTests.openOutpost(h, Variant.FEDRA);
+            ServerPlayer p = VectorgaGameTests.realPlayer(h, VectorgaGameTests.inZone(o, 3, 0), false);
+            ServerPlayer friend = VectorgaGameTests.realPlayer(h, VectorgaGameTests.inZone(o, 4, 0), false);
+            net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+            net.minecraft.world.phys.Vec3 at = VectorgaGameTests.inZone(o, 5, 0);
+            z.moveTo(at.x, at.y, at.z);
+            h.getLevel().addFreshEntity(z);
+            com.vectorga.entity.TraderEntity trader = h.getLevel().getEntitiesOfClass(com.vectorga.entity.TraderEntity.class,
+                    new net.minecraft.world.phys.AABB(o.center()).inflate(40)).get(0);
+
+            boolean zombieSafeBefore = !z.hurt(h.getLevel().damageSources().playerAttack(p), 2F);
+            SiegeService.start(h.getLevel(), o);
+            boolean zombieHit = z.hurt(h.getLevel().damageSources().playerAttack(p), 2F);
+            boolean playerHit = p.hurt(h.getLevel().damageSources().mobAttack(z), 2F);
+            boolean friendSafe = !friend.hurt(h.getLevel().damageSources().playerAttack(p), 2F);
+            boolean traderSafe = !trader.hurt(h.getLevel().damageSources().mobAttack(z), 2F)
+                    && !trader.hurt(h.getLevel().damageSources().playerAttack(p), 2F);
+            SiegeService.end(h.getLevel(), SiegeData.get(h.getLevel()), null, false);
+
+            z.discard();
+            clear(h, o);
+            VectorgaGameTests.removePlayer(h, p);
+            VectorgaGameTests.removePlayer(h, friend);
+            VectorgaGameTests.removeOutpost(h, o);
+            h.assertTrue(zombieSafeBefore, "sin ataque, la zona segura protege");
+            h.assertTrue(zombieHit, "durante el ataque se le tiene que poder pegar a los infectados");
+            h.assertTrue(playerHit, "durante el ataque los infectados tienen que poder lastimar");
+            h.assertTrue(friendSafe, "entre jugadores no hay daño ni durante el ataque");
+            h.assertTrue(traderSafe, "los comerciantes no se lastiman");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = T, batch = "asedio_pierde", timeoutTicks = 200)
     public static void lostOutpostClosesForTheDay(GameTestHelper h) {
         VectorgaGameTests.outpostReady(h, () -> {
