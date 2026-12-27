@@ -55,12 +55,19 @@ public class SiegeGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "asedio_dano", timeoutTicks = 200)
+    @GameTest(template = T, batch = "asedio_dano", timeoutTicks = 300)
     public static void siegeLiftsZoneProtectionAgainstMonsters(GameTestHelper h) {
         VectorgaGameTests.outpostReady(h, () -> {
             Outpost o = VectorgaGameTests.openOutpost(h, Variant.FEDRA);
             ServerPlayer p = VectorgaGameTests.realPlayer(h, VectorgaGameTests.inZone(o, 3, 0), false);
             ServerPlayer friend = VectorgaGameTests.realPlayer(h, VectorgaGameTests.inZone(o, 4, 0), false);
+            // Un jugador recién entrado no recibe daño por 3 segundos: se espera a que se le pase.
+            h.runAfterDelay(65, () -> siegeDamage(h, o, p, friend));
+        });
+    }
+
+    private static void siegeDamage(GameTestHelper h, Outpost o, ServerPlayer p, ServerPlayer friend) {
+        {
             net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
             net.minecraft.world.phys.Vec3 at = VectorgaGameTests.inZone(o, 5, 0);
             z.moveTo(at.x, at.y, at.z);
@@ -88,7 +95,7 @@ public class SiegeGameTests {
             h.assertTrue(friendSafe, "entre jugadores no hay daño ni durante el ataque");
             h.assertTrue(traderSafe, "los comerciantes no se lastiman");
             h.succeed();
-        });
+        }
     }
 
     @GameTest(template = T, batch = "asedio_pierde", timeoutTicks = 200)
