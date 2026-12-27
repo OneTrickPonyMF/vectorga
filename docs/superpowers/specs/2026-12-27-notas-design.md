@@ -11,7 +11,7 @@ Lore escondido en la ciudad. Las notas cuentan la vida común antes y durante el
 ## Reglas
 - Contenido en datos: `data/vectorga/notas/<historia>.json`, `data/vectorga/notas/frases.json`, `data/vectorga/casetes/casetes.json` + `assets/vectorga/sounds/casetes/*.ogg` y su entrada en `sounds.json`. Agregar contenido = editar esos archivos (el audio requiere jar nuevo).
 - Reparto por un global loot modifier sobre `vectorga:chests/*`; el lugar es el nombre de la tabla. `"cualquiera"` vale para todas. Se prefiere lo que ese jugador todavía no leyó/escuchó.
-- Config `[notas]`: probNota 0.30, probPapelito 0.08, probCasete 0.03.
+- Config `[notas]`: probNota 0.30, probPapelito 0.08, probCasete 0.01.
 - Lo leído se guarda en los datos persistentes del jugador (sobrevive a la muerte).
 - Comandos de prueba: `/vectorga nota <id>`, `/vectorga casete <id>` (permiso 2).
 - La guía suma una entrada "Notas y casetes".

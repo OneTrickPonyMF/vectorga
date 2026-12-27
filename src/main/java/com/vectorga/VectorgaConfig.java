@@ -125,7 +125,7 @@ public final class VectorgaConfig {
         PAPELITO_CHANCE = b.comment("Chance de que un cofre de la ciudad traiga un papelito con una frase del grupo")
                 .defineInRange("probPapelito", 0.08, 0.0, 1.0);
         TAPE_CHANCE = b.comment("Chance de que un cofre de la ciudad traiga un casete (data/vectorga/casetes)")
-                .defineInRange("probCasete", 0.03, 0.0, 1.0);
+                .defineInRange("probCasete", 0.01, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }
