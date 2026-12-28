@@ -540,8 +540,8 @@ public class VectorgaGameTests {
         }
         if (ready || waited >= 150) {
             if (!ready) {
-                VectorgaMod.LOGGER.warn("Prueba {}: los chunks del puesto no terminaron de cargar en {} ticks",
-                        h.getTestInfo().getTestName(), waited);
+                VectorgaMod.LOGGER.warn("Prueba en {}: los chunks del puesto no terminaron de cargar en {} ticks",
+                        spot, waited);
             }
             body.run();
         } else {
