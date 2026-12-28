@@ -27,11 +27,12 @@ public class SiegeGameTests {
         return n;
     }
 
-    @GameTest(template = T, batch = "asedio_gana", timeoutTicks = 200)
+    @GameTest(template = T, batch = "asedio_gana", timeoutTicks = 400)
     public static void defendedOutpostRewardsDefenders(GameTestHelper h) {
         VectorgaGameTests.outpostReady(h, () -> {
             Outpost o = VectorgaGameTests.openOutpost(h, Variant.FEDRA);
             ServerPlayer p = VectorgaGameTests.realPlayer(h, VectorgaGameTests.inZone(o, 2, 2), false);
+            boolean loaded = h.getLevel().isPositionEntityTicking(o.center());
             SiegeService.start(h.getLevel(), o);
             boolean blocked = SiegeService.blocksTrade(h.getLevel(), o.id());
             int[] waves = new int[3];
@@ -47,7 +48,8 @@ public class SiegeGameTests {
             VectorgaGameTests.removeOutpost(h, o);
             h.assertTrue(blocked, "durante el ataque los comerciantes no deberían atender");
             h.assertTrue(waves[0] > 0 && waves[1] > 0 && waves[2] > 0,
-                    "olas: " + waves[0] + ", " + waves[1] + ", " + waves[2]);
+                    "olas: " + waves[0] + ", " + waves[1] + ", " + waves[2] + " (chunk del centro cargado: "
+                            + loaded + ")");
             h.assertTrue(over, "el ataque debería haber terminado");
             h.assertTrue(coupons == 6, "el defensor cobró " + coupons + " cupones");
             h.assertFalse(blockedAfter, "ganado el ataque, el puesto vuelve a atender");
@@ -55,7 +57,7 @@ public class SiegeGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "asedio_dano", timeoutTicks = 300)
+    @GameTest(template = T, batch = "asedio_dano", timeoutTicks = 500)
     public static void siegeLiftsZoneProtectionAgainstMonsters(GameTestHelper h) {
         VectorgaGameTests.outpostReady(h, () -> {
             Outpost o = VectorgaGameTests.openOutpost(h, Variant.FEDRA);
@@ -98,7 +100,7 @@ public class SiegeGameTests {
         }
     }
 
-    @GameTest(template = T, batch = "asedio_pierde", timeoutTicks = 200)
+    @GameTest(template = T, batch = "asedio_pierde", timeoutTicks = 400)
     public static void lostOutpostClosesForTheDay(GameTestHelper h) {
         VectorgaGameTests.outpostReady(h, () -> {
             Outpost o = VectorgaGameTests.openOutpost(h, Variant.LUCIERNAGAS);

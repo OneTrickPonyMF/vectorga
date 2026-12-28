@@ -432,7 +432,7 @@ public class SporeGameTests {
         h.succeed();
     }
 
-    @GameTest(template = T, batch = "esporas_recuperar", timeoutTicks = 200)
+    @GameTest(template = T, batch = "esporas_recuperar", timeoutTicks = 250)
     public static void recoverInSporesPaysMore(GameTestHelper h) {
         VectorgaGameTests.outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = VectorgaGameTests.openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);

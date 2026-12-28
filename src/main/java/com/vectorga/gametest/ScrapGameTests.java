@@ -129,7 +129,7 @@ public class ScrapGameTests {
         h.succeed();
     }
 
-    @GameTest(template = T, batch = "planos")
+    @GameTest(template = T, batch = "planos", timeoutTicks = 250)
     public static void armeroKeepsFixedOffersWithoutBlueprintMod(GameTestHelper h) {
         VectorgaGameTests.outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = VectorgaGameTests.openOutpost(h, com.vectorga.outpost.Variant.FEDRA);

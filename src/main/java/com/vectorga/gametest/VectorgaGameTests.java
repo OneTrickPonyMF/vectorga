@@ -538,7 +538,11 @@ public class VectorgaGameTests {
                 ready = h.getLevel().isPositionEntityTicking(spot.offset(dx * 16, 0, dz * 16));
             }
         }
-        if (ready || waited >= 60) {
+        if (ready || waited >= 150) {
+            if (!ready) {
+                VectorgaMod.LOGGER.warn("Prueba {}: los chunks del puesto no terminaron de cargar en {} ticks",
+                        h.getTestInfo().getTestName(), waited);
+            }
             body.run();
         } else {
             h.runAfterDelay(1, () -> waitEntityTicking(h, spot, waited + 1, body));
@@ -579,7 +583,7 @@ public class VectorgaGameTests {
         return out;
     }
 
-    @GameTest(template = T, batch = "puesto_fedra", timeoutTicks = 100)
+    @GameTest(template = T, batch = "puesto_fedra", timeoutTicks = 250)
     public static void placeFedraSpawnsThreeTraders(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
@@ -600,7 +604,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "puesto_luciernagas", timeoutTicks = 100)
+    @GameTest(template = T, batch = "puesto_luciernagas", timeoutTicks = 250)
     public static void placeLuciernagasSpawnsGeneral(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
@@ -612,7 +616,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "puesto_reponer", timeoutTicks = 100)
+    @GameTest(template = T, batch = "puesto_reponer", timeoutTicks = 250)
     public static void restockRespawnsMissingTraders(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
@@ -654,7 +658,7 @@ public class VectorgaGameTests {
         return new net.minecraft.world.phys.Vec3(o.center().getX() + 0.5 + dx, o.center().getY(), o.center().getZ() + 0.5 + dz);
     }
 
-    @GameTest(template = T, batch = "zona_dano", timeoutTicks = 100)
+    @GameTest(template = T, batch = "zona_dano", timeoutTicks = 250)
     public static void damageBlockedInZone(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
@@ -691,7 +695,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "zona_bloques", timeoutTicks = 100)
+    @GameTest(template = T, batch = "zona_bloques", timeoutTicks = 250)
     public static void breakBlockedInZone(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
@@ -714,7 +718,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "zona_monstruos", timeoutTicks = 120)
+    @GameTest(template = T, batch = "zona_monstruos", timeoutTicks = 250)
     public static void monsterPushedOut(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
@@ -734,7 +738,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "zona_cierre", timeoutTicks = 120)
+    @GameTest(template = T, batch = "zona_cierre", timeoutTicks = 250)
     public static void closedOutpostMovesPlayersOut(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
@@ -753,7 +757,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "zona_saqueadores", timeoutTicks = 160)
+    @GameTest(template = T, batch = "zona_saqueadores", timeoutTicks = 250)
     public static void saqueadoresIgnorePlayersInZone(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h),
@@ -810,7 +814,7 @@ public class VectorgaGameTests {
         return com.vectorga.outpost.OutpostPlacer.place(h.getLevel(), outpostSpot(h), v);
     }
 
-    @GameTest(template = T, batch = "comercio_comprar", timeoutTicks = 100)
+    @GameTest(template = T, batch = "comercio_comprar", timeoutTicks = 250)
     public static void buyRemovesCouponsAndStock(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
@@ -830,7 +834,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "comercio_sin_cupones", timeoutTicks = 100)
+    @GameTest(template = T, batch = "comercio_sin_cupones", timeoutTicks = 250)
     public static void buyWithoutCouponsFails(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
@@ -846,7 +850,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "comercio_lleno", timeoutTicks = 100)
+    @GameTest(template = T, batch = "comercio_lleno", timeoutTicks = 250)
     public static void buyWithFullInventoryDrops(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
@@ -869,7 +873,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "comercio_ultimo", timeoutTicks = 100)
+    @GameTest(template = T, batch = "comercio_ultimo", timeoutTicks = 250)
     public static void lastLotSellsOnce(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
@@ -890,7 +894,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "comercio_tope", timeoutTicks = 100)
+    @GameTest(template = T, batch = "comercio_tope", timeoutTicks = 250)
     public static void sellRespectsCap(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
@@ -918,7 +922,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "comercio_calibre", timeoutTicks = 100)
+    @GameTest(template = T, batch = "comercio_calibre", timeoutTicks = 250)
     public static void sellAmmoMatchesCaliber(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.FEDRA);
@@ -944,7 +948,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "comercio_cerrado", timeoutTicks = 100)
+    @GameTest(template = T, batch = "comercio_cerrado", timeoutTicks = 250)
     public static void tradeFailsWhenClosed(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
@@ -960,7 +964,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "comercio_reponer", timeoutTicks = 100)
+    @GameTest(template = T, batch = "comercio_reponer", timeoutTicks = 250)
     public static void restockAfterThreeDays(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
@@ -979,7 +983,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "zona_kill", timeoutTicks = 100)
+    @GameTest(template = T, batch = "zona_kill", timeoutTicks = 250)
     public static void killWorksInZone(GameTestHelper h) {
         outpostReady(h, () -> {
             // La zona segura frena el daño, pero /kill y caer al vacío tienen que seguir funcionando (para administrar).
@@ -1205,7 +1209,7 @@ public class VectorgaGameTests {
         h.succeed();
     }
 
-    @GameTest(template = T, batch = "encargos_entregar", timeoutTicks = 100)
+    @GameTest(template = T, batch = "encargos_entregar", timeoutTicks = 250)
     public static void deliverConseguirPays(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
@@ -1237,7 +1241,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "encargos_cobrar", timeoutTicks = 100)
+    @GameTest(template = T, batch = "encargos_cobrar", timeoutTicks = 250)
     public static void claimOnlyOnce(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);
@@ -1259,7 +1263,7 @@ public class VectorgaGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "encargos_racha", timeoutTicks = 100)
+    @GameTest(template = T, batch = "encargos_racha", timeoutTicks = 250)
     public static void streakAddsTenPercent(GameTestHelper h) {
         outpostReady(h, () -> {
             com.vectorga.outpost.Outpost o = openOutpost(h, com.vectorga.outpost.Variant.LUCIERNAGAS);

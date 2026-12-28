@@ -18,7 +18,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class RadioGameTests {
     static final String T = VectorgaGameTests.T;
 
-    @GameTest(template = T, batch = "radio_elegir")
+    @GameTest(template = T, batch = "radio_elegir", timeoutTicks = 250)
     public static void radioPicksNearestOutpost(GameTestHelper h) {
         VectorgaGameTests.outpostReady(h, () -> {
             Outpost o = VectorgaGameTests.openOutpost(h, Variant.FEDRA);
@@ -29,7 +29,7 @@ public class RadioGameTests {
         });
     }
 
-    @GameTest(template = T, batch = "radio_revelar")
+    @GameTest(template = T, batch = "radio_revelar", timeoutTicks = 250)
     public static void radioRevealMarksPlayer(GameTestHelper h) {
         VectorgaGameTests.outpostReady(h, () -> {
             Outpost o = VectorgaGameTests.openOutpost(h, Variant.LUCIERNAGAS);
